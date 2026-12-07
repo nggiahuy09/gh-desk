@@ -1,0 +1,21 @@
+# Normalise line endings so Windows checkouts (Phase 5 companion) do not rewrite every file.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+
+# Generated code: collapsed in GitHub diffs (GitHub still counts them in "Files changed");
+# per the plan, reviewers leave them out of the PR file budget (5-13 files, max 15).
+# Drift / build_runner
+*.g.dart linguist-generated=true
+*.drift.dart linguist-generated=true
+*.freezed.dart linguist-generated=true
+*.mocks.dart linguist-generated=true
+# Pigeon: Dart, Kotlin and Swift outputs are named *.g.<ext> (see GHD-011)
+*.g.kt linguist-generated=true
+*.g.swift linguist-generated=true
+# Lockfiles
+pubspec.lock linguist-generated=true
+ios/Podfile.lock linguist-generated=true
