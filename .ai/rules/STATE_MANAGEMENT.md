@@ -73,17 +73,17 @@ final class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
 
 ## Practices (apply every one that fits)
 
-| Practice              | Apply when                                                   |
-| --------------------- | ------------------------------------------------------------ |
+| Practice              | Apply when                                                       |
+| --------------------- | ---------------------------------------------------------------- |
 | Stream subscription   | Data arrives as a stream (battery, notifications, BLE, settings) |
-| Persistent-props      | 2+ states share non-nullable fields                          |
-| Debounce              | Text input drives a query                                    |
-| Navigation state      | The bloc decides when to route                               |
-| Typed error hierarchy | 2+ structurally different error categories                  |
-| Intermediate grouping | `buildWhen`/`listenWhen` matches 3+ state types              |
-| Initialized static UI | The whole page needs a non-nullable async-loaded session     |
-| Selection transition  | A selection is separate from whether a later action may run |
-| Validating reset      | Repeated submit can emit identical error states              |
+| Persistent-props      | 2+ states share non-nullable fields                              |
+| Debounce              | Text input drives a query                                        |
+| Navigation state      | The bloc decides when to route                                   |
+| Typed error hierarchy | 2+ structurally different error categories                       |
+| Intermediate grouping | `buildWhen`/`listenWhen` matches 3+ state types                  |
+| Initialized static UI | The whole page needs a non-nullable async-loaded session         |
+| Selection transition  | A selection is separate from whether a later action may run      |
+| Validating reset      | Repeated submit can emit identical error states                  |
 
 ### Stream subscription
 

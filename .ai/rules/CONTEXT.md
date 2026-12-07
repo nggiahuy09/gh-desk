@@ -8,21 +8,21 @@ Clean Architecture with feature-driven modules and BLoC.
 
 ## Tech Stack
 
-| Category           | Technology                                   | Status                       |
-| ------------------ | -------------------------------------------- | ---------------------------- |
-| Language/Framework | Dart 3, Flutter 3.35.6 (pinned in `.fvmrc`)  | in use                       |
-| State management   | flutter_bloc                                 | in use                       |
-| Routing            | go_router                                    | in use                       |
-| Logging            | logging (`GDLogging`, `GDBlocObserver`)      | in use                       |
-| Lint               | very_good_analysis                           | in use                       |
-| DI                 | get_it                                       | approved, add with first repo |
-| Either/Option      | fpdart                                       | approved, add with GHD-010   |
-| Equality           | equatable                                    | approved, add with GHD-010   |
-| Local DB           | Drift (SQLite)                               | planned GHD-007, ask first   |
-| Native bridge      | Pigeon (Kotlin/Swift)                        | planned GHD-011, ask first   |
-| HTTP               | dio (Open-Meteo)                             | planned, ask first           |
-| BLE                | flutter_blue_plus (phone is central)         | planned, ask first           |
-| Background         | flutter_foreground_task, wakelock_plus       | planned, ask first           |
+| Category           | Technology                                  | Status                        |
+| ------------------ | ------------------------------------------- | ----------------------------- |
+| Language/Framework | Dart 3, Flutter 3.35.6 (pinned in `.fvmrc`) | in use                        |
+| State management   | flutter_bloc                                | in use                        |
+| Routing            | go_router                                   | in use                        |
+| Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                        |
+| Lint               | very_good_analysis                          | in use                        |
+| DI                 | get_it                                      | approved, add with first repo |
+| Either/Option      | fpdart                                      | approved, add with GHD-010    |
+| Equality           | equatable                                   | approved, add with GHD-010    |
+| Local DB           | Drift (SQLite)                              | planned GHD-007, ask first    |
+| Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first    |
+| HTTP               | dio (Open-Meteo)                            | planned, ask first            |
+| BLE                | flutter_blue_plus (phone is central)        | planned, ask first            |
+| Background         | flutter_foreground_task, wakelock_plus      | planned, ask first            |
 
 Every package not marked "in use" or "approved" needs the user's OK before it is added.
 
@@ -37,12 +37,12 @@ Every package not marked "in use" or "approved" needs the user's OK before it is
 
 ## Entry Points
 
-| Entry     | Path                                  | Description                                          |
-| --------- | ------------------------------------- | ---------------------------------------------------- |
-| Main      | `lib/main.dart`                       | `bootstrap(GHDeckApp.new)`                           |
-| Bootstrap | `lib/base/bootstrap/bootstrap.dart`   | Guarded zone, global error hooks, logging, observer  |
-| App       | `lib/app.dart`                        | `MaterialApp.router`, owns the `GoRouter`            |
-| Routes    | `lib/base/routes/router.dart`         | `GDRoutes` paths and `createRouter()`                |
+| Entry     | Path                                | Description                                         |
+| --------- | ----------------------------------- | --------------------------------------------------- |
+| Main      | `lib/main.dart`                     | `bootstrap(GHDeckApp.new)`                          |
+| Bootstrap | `lib/base/bootstrap/bootstrap.dart` | Guarded zone, global error hooks, logging, observer |
+| App       | `lib/app.dart`                      | `MaterialApp.router`, owns the `GoRouter`           |
+| Routes    | `lib/base/routes/router.dart`       | `GDRoutes` paths and `createRouter()`               |
 
 ## Folder Map
 
@@ -69,21 +69,21 @@ pigeons/                   # Pigeon schemas (GHD-011)
 
 The task plan was written before this layout. Read its paths as:
 
-| Plan path                           | Path here                                                         |
-| ----------------------------------- | ----------------------------------------------------------------- |
-| `core/theme/*`                      | `lib/base/define/theme/`                                          |
-| `core/display/*`                    | `lib/base/gateway/display/`                                       |
-| `core/layout/*`                     | `lib/src/shared/helpers/layout/`                                  |
-| `core/result`, `data/cache`         | `lib/base/domain/` (`GDException`, `GDUseCase`), `lib/base/gateway/cache/` |
-| `core/features/*`                   | `lib/src/shared/feature_registry/`                                |
-| `core/permissions/*`                | `lib/src/shared/permissions/`                                     |
-| `data/db/*`, tables, DAOs           | `lib/base/gateway/database/`; feature local datasources wrap DAOs |
-| Pigeon APIs, Kotlin bridges         | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)     |
-| `services/*` (foreground, scheduler, ble, sync) | `lib/base/gateway/{background,ble}/`                  |
-| `protocol/*`                        | `lib/base/gateway/ble/protocol/`                                  |
-| `app/shell/*`                       | `lib/src/features/shell/`                                         |
-| `features/{name}/*`                 | `lib/src/features/{name}/`                                        |
-| provider, `ProviderScope`           | Bloc/Cubit, `BlocProvider`                                        |
+| Plan path                                       | Path here                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `core/theme/*`                                  | `lib/base/define/theme/`                                                   |
+| `core/display/*`                                | `lib/base/gateway/display/`                                                |
+| `core/layout/*`                                 | `lib/src/shared/helpers/layout/`                                           |
+| `core/result`, `data/cache`                     | `lib/base/domain/` (`GDException`, `GDUseCase`), `lib/base/gateway/cache/` |
+| `core/features/*`                               | `lib/src/shared/feature_registry/`                                         |
+| `core/permissions/*`                            | `lib/src/shared/permissions/`                                              |
+| `data/db/*`, tables, DAOs                       | `lib/base/gateway/database/`; feature local datasources wrap DAOs          |
+| Pigeon APIs, Kotlin bridges                     | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)              |
+| `services/*` (foreground, scheduler, ble, sync) | `lib/base/gateway/{background,ble}/`                                       |
+| `protocol/*`                                    | `lib/base/gateway/ble/protocol/`                                           |
+| `app/shell/*`                                   | `lib/src/features/shell/`                                                  |
+| `features/{name}/*`                             | `lib/src/features/{name}/`                                                 |
+| provider, `ProviderScope`                       | Bloc/Cubit, `BlocProvider`                                                 |
 
 ## When to Reference This File
 
