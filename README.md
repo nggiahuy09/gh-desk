@@ -1,5 +1,7 @@
 # GH Deck
 
+[![CI](https://github.com/nggiahuy09/gh-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/nggiahuy09/gh-desk/actions/workflows/ci.yml)
+
 GH Deck biến điện thoại Android cũ thành màn hình phụ đặt trên bàn: giờ, thời tiết, pin, nhắc nhở, quota Claude (ước tính), thông báo điện thoại và dữ liệu đẩy từ máy tính qua Bluetooth. Phase 1 chạy hoàn toàn local, không cần server.
 
 - Android trước (thiết bị chính: OnePlus Ace 3, ColorOS), iOS sau với tập tính năng hẹp hơn.
@@ -26,11 +28,13 @@ fvm flutter analyze
 fvm flutter test
 ```
 
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) chạy đúng các bước trên cộng `dart format --set-exit-if-changed` và build APK debug cho mỗi PR và mỗi push lên `main`; phiên bản Flutter đọc từ `.fvmrc`. APK chỉ được upload làm artifact khi chạy tay (tab Actions → CI → Run workflow). File sinh tự động (Drift, Pigeon, lockfile) được đánh dấu trong `.gitattributes` để thu gọn trong diff trên GitHub; GitHub vẫn đếm chúng trong "Files changed", nhưng theo quy ước của plan thì không tính vào ngân sách file của PR.
+
 Lint dùng [very_good_analysis](https://pub.dev/packages/very_good_analysis), cấu hình trong `analysis_options.yaml`.
 
 ## Quy ước
 
-- Mỗi task là một PR, tiêu đề bắt đầu bằng ID (`GHD-001 …`), nhánh `feat/GHD-001-<mô-tả-ngắn>`.
+- Mỗi task là một PR, tiêu đề bắt đầu bằng ID (`GHD-001 …`), nhánh `task/GHD-001` tạo từ `main` mới nhất.
 - Repo công khai: không commit khóa, token, khóa ghép đôi hay log thật.
 
 ## License
