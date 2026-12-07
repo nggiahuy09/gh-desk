@@ -1,0 +1,124 @@
+# Architecture Guide
+
+## Scope
+
+- This file owns layer boundaries, data flow, code placement and DI.
+- Tech stack and folder map: `CONTEXT.md`. Naming, ordering, constraints: `CLAUDE.md`. Blocs: `STATE_MANAGEMENT.md`.
+
+## Quick Reference
+
+- Dependency direction: presentation → domain → data → external systems.
+- Domain: immutable entities with equality; repositories return `Either<GDException, T>`; use cases `with GDUseCase<Input, Output>`.
+- Data: repositories map models to entities; datasources talk to the database, platform channels, BLE or HTTP.
+- Presentation: blocs handle events and emit states; no direct repository access.
+- Module path: `lib/src/features/{feature}/[data|domain|presentation]/**`.
+- Feature with several screens: `{group}/shared/[data|domain|presentation]` + `{group}/{screen}/[domain|presentation]`; never `data/`/`domain/` at the group root.
+
+## Data Flow
+
+1. A view dispatches an event to a bloc.
+2. The bloc calls a use case with an input built from the event fields.
+3. The use case calls a repository interface.
+4. The repository implementation delegates to one or more datasources.
+5. The datasource talks to the external system through a `lib/base/gateway/` client (Drift database, Pigeon API, BLE client, Dio).
+6. The datasource returns models; the repository maps them to entities and returns `Either<GDException, T>`.
+7. The bloc emits a success or failure state.
+
+Streams (battery level, notifications, BLE telemetry, settings) follow the same path: the datasource exposes a `Stream<Model>`, the repository maps it to `Stream<Entity>` (errors become `GDException`), the bloc subscribes with `emit.forEach` (see `STATE_MANAGEMENT.md`).
+
+## Layer Responsibilities
+
+### Data Layer
+
+**Repositories** (`data/repositories/`)
+
+- Implement the domain interface; map models to entities (mapper beside the impl: `{feature}_repo_mapper.dart`).
+- May coordinate several datasources but MUST NOT call other repositories.
+- Catch everything at the boundary: `on GDException catch (e) → Left(e)`, any other error → `Left(GDUnknownException(error: e))`. Nothing throws past a repository.
+- Own domain-level caching (what to cache, staleness/TTL).
+
+**Datasources** (`data/datasources/{local|remote|platform|ble}/`)
+
+- One datasource per source type: `{feature}_local_datasrc.dart` wraps a Drift DAO, `{feature}_platform_datasrc.dart` wraps a Pigeon API, `{feature}_remote_datasrc.dart` wraps Dio, `{feature}_ble_datasrc.dart` wraps the BLE client.
+- Return models, never entities. No business rules.
+- If a category has a single file, keep it directly under `datasources/` instead of a sub-folder.
+
+**Models** (`data/datasources/**/models/`)
+
+- Data-layer classes for wire or storage shapes. Files declaring `@JsonSerializable` classes are named `*_model.dart`. Never hand-edit `.g.dart`.
+
+### Domain Layer
+
+**Entities** (`domain/entities/`): `@immutable final class … with EquatableMixin`; no Flutter or data-layer imports (enum color/icon constants excepted, see `CLAUDE.md`).
+
+**Repository interfaces** (`domain/repositories/`): `abstract class`, returning `Either<GDException, T>` or `Stream<…>`.
+
+**Use cases** (`domain/usecases/`): one operation each, `with GDUseCase<Input, Output>`; call repositories only, never another use case.
+
+### Presentation Layer
+
+- **Blocs** (`presentation/blocs/`): event handlers call use cases and emit states.
+- **Pages** (`presentation/views/*_page.dart`): provide the `BlocProvider` and pass route params; no UI logic.
+- **Views** (`presentation/views/*_view.dart`): layout, `BlocBuilder`/`BlocListener`, navigation.
+- **Widgets** (`presentation/widgets/`): feature widgets.
+
+### Base and Shared
+
+- `lib/base/` holds contracts and infrastructure every feature may use: domain base types, extensions, logging, routes, and `gateway/` clients (database, platform, ble, api, display, background). It never imports a feature, except `routes/router.dart` which imports pages.
+- `lib/src/shared/` holds cross-feature presentation code and services that are not a feature: shared widgets, helpers, the feature registry, permission gate.
+- A gateway client is not a datasource: features wrap it in their own datasource.
+
+## Dependency Injection
+
+Added with the first repository (get_it is approved):
+
+- `lib/di/di.dart`: `final GetIt getIt = GetIt.instance;`
+- `lib/di/module/repositories_module.dart`: register datasources by concrete type (`getIt.registerLazySingleton(WeatherRemoteDatasource.new)`) and repositories by their abstract type (`getIt.registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new)`).
+- `GDInjection.inject()` runs in `bootstrap` before `runApp`.
+- Blocs build use cases at field declaration from `getIt.get<AbstractRepo>()`; repository impls resolve datasources with `getIt.get<ConcreteDatasource>()` at field declaration.
+- DI modules import each type directly, never through feature barrels. Concrete `*_repo_impl.dart` files are never exported from barrels.
+
+## Module Organization
+
+```
+lib/src/features/{feature}/
+├── data/
+│   ├── datasources/
+│   │   ├── local/{feature}_local_datasrc.dart
+│   │   ├── platform/{feature}_platform_datasrc.dart
+│   │   └── remote/{feature}_remote_datasrc.dart, models/
+│   └── repositories/{feature}_repo_impl.dart, {feature}_repo_mapper.dart
+├── domain/
+│   ├── entities/{feature}_entity.dart
+│   ├── repositories/{feature}_repo.dart
+│   └── usecases/{name}_uc.dart
+└── presentation/
+    ├── blocs/{feature}_bloc.dart, _event.dart, _state.dart
+    ├── views/{feature}_page.dart, {feature}_view.dart
+    └── widgets/
+```
+
+Feature groups with several screens:
+
+```
+{group}/
+├── shared/{data,domain,presentation}/   # used by more than one screen
+├── {screen_a}/{domain/usecases,presentation}/
+└── {screen_b}/{domain/usecases,presentation}/
+```
+
+- A one-screen feature, or a service with no screen, stays flat. It becomes a group when it gets a second screen.
+- Never `data/` or `domain/` at the group root; never a `{name}_shared/` folder.
+- A screen folder holds only the layers it owns.
+- Blocs always live in `presentation/blocs/`; several independent blocs get one sub-folder each.
+- Flutter widgets never go in `domain/`.
+- `test/` mirrors `lib/`.
+
+## Feature Modules
+
+Every feature is switchable in Settings through the feature registry (GHD-012). A feature that adds a page, a background job or a permission must register with it and stop cleanly when disabled.
+
+## Import Boundaries
+
+- A file exported by a barrel must not import that barrel; import the specific files.
+- `domain/` never imports `data/` or `presentation/`; `data/` never imports `presentation/`.

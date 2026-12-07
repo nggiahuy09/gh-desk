@@ -1,0 +1,90 @@
+# Project Context
+
+## Overview
+
+GH Deck turns an old Android phone into an always-on desk display: clock, weather, battery, reminders, Claude quota estimate, phone notifications and data pushed from a PC over Bluetooth LE. Phase 1 is fully local, no server. Android first (OnePlus Ace 3, ColorOS), iOS later with fewer features. Landscape, always on, pure-black dark theme; every feature is a module that can be switched off in Settings.
+
+Clean Architecture with feature-driven modules and BLoC.
+
+## Tech Stack
+
+| Category           | Technology                                  | Status                        |
+| ------------------ | ------------------------------------------- | ----------------------------- |
+| Language/Framework | Dart 3, Flutter 3.35.6 (pinned in `.fvmrc`) | in use                        |
+| State management   | flutter_bloc                                | in use                        |
+| Routing            | go_router                                   | in use                        |
+| Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                        |
+| Lint               | very_good_analysis                          | in use                        |
+| DI                 | get_it                                      | approved, add with first repo |
+| Either/Option      | fpdart                                      | approved, add with GHD-010    |
+| Equality           | equatable                                   | approved, add with GHD-010    |
+| Local DB           | Drift (SQLite)                              | planned GHD-007, ask first    |
+| Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first    |
+| HTTP               | dio (Open-Meteo)                            | planned, ask first            |
+| BLE                | flutter_blue_plus (phone is central)        | planned, ask first            |
+| Background         | flutter_foreground_task, wakelock_plus      | planned, ask first            |
+
+Every package not marked "in use" or "approved" needs the user's OK before it is added.
+
+## Documentation Ownership
+
+- `CONTEXT.md`: tech stack, entry points, folder map, plan path mapping.
+- `ARCHITECTURE.md`: layer boundaries, data flow, code placement, DI.
+- `STATE_MANAGEMENT.md`: bloc structure, state wiring, UI integration.
+- `WIDGET_GUIDE.md`: widget constraints, data shaping before rendering.
+- `LOGGING.md`: what, where and how to log.
+- `CLAUDE.md`: workflow, conventions, constraints, validation.
+
+## Entry Points
+
+| Entry     | Path                                | Description                                         |
+| --------- | ----------------------------------- | --------------------------------------------------- |
+| Main      | `lib/main.dart`                     | `bootstrap(GHDeckApp.new)`                          |
+| Bootstrap | `lib/base/bootstrap/bootstrap.dart` | Guarded zone, global error hooks, logging, observer |
+| App       | `lib/app.dart`                      | `MaterialApp.router`, owns the `GoRouter`           |
+| Routes    | `lib/base/routes/router.dart`       | `GDRoutes` paths and `createRouter()`               |
+
+## Folder Map
+
+```
+lib/
+├── main.dart, app.dart
+├── base/                  # App-wide contracts and infrastructure, no feature logic
+│   ├── bootstrap/         # Zone, error hooks
+│   ├── define/            # Constants, theme tokens, configs
+│   ├── domain/            # GDException, GDUseCase (GHD-010)
+│   ├── extensions/        # Dart/bloc extensions (maybeAdd)
+│   ├── gateway/           # Clients for external systems: database, platform (Pigeon), ble, api, display, background
+│   ├── logging/           # GDLogging, GDBlocObserver
+│   └── routes/            # GDRoutes, createRouter
+├── di/                    # get_it container and modules (with the first repository)
+└── src/
+    ├── features/          # {feature}/[data|domain|presentation] or {group}/{shared,screen}/…
+    └── shared/            # Cross-feature widgets, helpers, feature registry, permissions
+test/                      # Mirrors lib/
+pigeons/                   # Pigeon schemas (GHD-011)
+```
+
+## Plan Path Mapping
+
+The task plan was written before this layout. Read its paths as:
+
+| Plan path                                       | Path here                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `core/theme/*`                                  | `lib/base/define/theme/`                                                   |
+| `core/display/*`                                | `lib/base/gateway/display/`                                                |
+| `core/layout/*`                                 | `lib/src/shared/helpers/layout/`                                           |
+| `core/result`, `data/cache`                     | `lib/base/domain/` (`GDException`, `GDUseCase`), `lib/base/gateway/cache/` |
+| `core/features/*`                               | `lib/src/shared/feature_registry/`                                         |
+| `core/permissions/*`                            | `lib/src/shared/permissions/`                                              |
+| `data/db/*`, tables, DAOs                       | `lib/base/gateway/database/`; feature local datasources wrap DAOs          |
+| Pigeon APIs, Kotlin bridges                     | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)              |
+| `services/*` (foreground, scheduler, ble, sync) | `lib/base/gateway/{background,ble}/`                                       |
+| `protocol/*`                                    | `lib/base/gateway/ble/protocol/`                                           |
+| `app/shell/*`                                   | `lib/src/features/shell/`                                                  |
+| `features/{name}/*`                             | `lib/src/features/{name}/`                                                 |
+| provider, `ProviderScope`                       | Bloc/Cubit, `BlocProvider`                                                 |
+
+## When to Reference This File
+
+Use it when starting a task, choosing a library, or locating where a plan item lives. For layer rules see `ARCHITECTURE.md`; for conventions see `CLAUDE.md`.

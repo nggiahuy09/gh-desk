@@ -1,0 +1,27 @@
+# Widget Guide
+
+## Scope
+
+Widget constraints and data shaping. There are no shared `GD*` widgets yet; when they land (theme GHD-004, Home panels GHD-016), add an inventory section here and prefer them over raw Flutter widgets.
+
+## Screen Constraints
+
+- Landscape only, always on, pure-black background. Every page must fit the OnePlus Ace 3 screen without scrolling unless the page is a list.
+- Burn-in: avoid large static bright areas; prefer low-luminance text on black.
+- Sizes and spacing come from the theme tokens and the responsive helper (GHD-004, GHD-006), not literals.
+
+## Widget Constraints
+
+- Order constructor parameters and fields per `CLAUDE.md` (Collections → UI types → user-defined → enums → complex → primitives → callbacks; by name within a group; `key` first). Pass arguments in the callee's declaration order.
+- Avoid `Container`: use `DecoratedBox`, `Padding`, `SizedBox` or `ColoredBox` for a single concern.
+- No functions returning widgets; write a private widget class in the same file.
+- No `context.read()` in `build()` or builder callbacks (see `STATE_MANAGEMENT.md`).
+- Rebuild narrowly: wrap only the part that changes in `BlocBuilder`/`BlocSelector`; a ticking clock must not rebuild its neighbours.
+
+## Data Shaping Before Rendering
+
+- Transform raw data into the final renderable collection first, then render it in one pass.
+- Base fallbacks on the normalized output, not on raw fields.
+- Drop invalid or empty values early.
+- Use `List` (materialized with `.toList()`) when the UI needs indexing, `.length` or repeated traversal; `Iterable` only for one-pass transforms.
+- Keep edge cases correct before making rendering DRY.

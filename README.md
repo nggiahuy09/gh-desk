@@ -32,6 +32,21 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) chạy đúng các bư
 
 Lint dùng [very_good_analysis](https://pub.dev/packages/very_good_analysis), cấu hình trong `analysis_options.yaml`.
 
+## Kiến trúc
+
+Clean Architecture theo feature, BLoC (flutter_bloc), go_router:
+
+```text
+lib/
+  main.dart, app.dart
+  base/          contract và hạ tầng dùng chung: bootstrap, logging, routes, domain, gateway (database, platform, ble, api)
+  di/            get_it (thêm cùng repository đầu tiên)
+  src/features/  {feature}/data | domain | presentation
+  src/shared/    widget, helper, feature registry dùng chung
+```
+
+Quy ước code và quy tắc từng lớp nằm trong [CLAUDE.md](CLAUDE.md) và [.ai/rules/](.ai/rules); đọc trước khi viết code.
+
 ## Quy ước
 
 - Mỗi task là một PR, tiêu đề bắt đầu bằng ID (`GHD-001 …`), nhánh `task/GHD-001` tạo từ `main` mới nhất.
