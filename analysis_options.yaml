@@ -34,3 +34,6 @@ linter:
     lines_longer_than_80_chars: false
     # Single-method interfaces are deliberate seams for fakes.
     one_member_abstracts: false
+    # Relative imports inside lib/ (CLAUDE.md, Imports).
+    always_use_package_imports: false
+    prefer_relative_imports: true

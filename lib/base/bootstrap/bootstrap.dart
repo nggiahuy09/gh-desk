@@ -1,0 +1,44 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
+
+import '../logging/gd_bloc_observer.dart';
+import '../logging/gd_logging.dart';
+
+final _log = Logger('Bootstrap');
+
+// Binding and runApp must share one zone, or Flutter warns about a zone mismatch.
+void bootstrap(Widget Function() builder) {
+  runZonedGuarded(() {
+    WidgetsFlutterBinding.ensureInitialized();
+    GDLogging.init();
+    installGlobalErrorHandlers();
+    Bloc.observer = const GDBlocObserver();
+    _log.info('Starting GH Deck');
+    runApp(builder.call());
+  }, reportZoneError);
+}
+
+void installGlobalErrorHandlers() {
+  FlutterError.onError = reportFlutterError;
+  PlatformDispatcher.instance.onError = reportPlatformError;
+}
+
+@visibleForTesting
+void reportFlutterError(FlutterErrorDetails details) {
+  final context = details.context?.toDescription();
+  final message = context == null ? details.exceptionAsString() : '${details.exceptionAsString()} ($context)';
+  _log.log(details.silent ? Level.WARNING : Level.SEVERE, 'Flutter error: $message', details.exception, details.stack);
+}
+
+@visibleForTesting
+bool reportPlatformError(Object error, StackTrace stack) {
+  _log.severe('Uncaught platform error', error, stack);
+  return true; // Handled: the engine won't report it again.
+}
+
+@visibleForTesting
+void reportZoneError(Object error, StackTrace stack) => _log.severe('Uncaught zone error', error, stack);
