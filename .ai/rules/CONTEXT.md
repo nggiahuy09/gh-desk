@@ -20,7 +20,8 @@ Clean Architecture with feature-driven modules and BLoC.
 | DI                 | get_it                                      | approved, add with first repo     |
 | Either/Option      | fpdart                                      | approved, add with GHD-010        |
 | Equality           | equatable                                   | approved, add with GHD-010        |
-| Local DB           | Drift (SQLite)                              | planned GHD-007, ask first        |
+| Local DB           | drift ^2.31.0, drift_flutter ^0.2.8         | in use (newer need Dart 3.10)     |
+| Code generation    | build_runner ^2.15.1, drift_dev ^2.31.0     | in use (newer need Dart 3.10)     |
 | Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first        |
 | HTTP               | dio (Open-Meteo)                            | planned, ask first                |
 | BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
@@ -64,8 +65,17 @@ lib/
     ├── features/          # {feature}/[data|domain|presentation] or {group}/{shared,screen}/…
     └── shared/            # Cross-feature widgets, helpers, feature registry, permissions
 test/                      # Mirrors lib/
+drift_schemas/             # One JSON dump per database schema version, read by migration tests
 pigeons/                   # Pigeon schemas (GHD-011)
 ```
+
+## Database
+
+- `GDDatabase` (`lib/base/gateway/database/gd_database.dart`) lists every table and DAO; tables live in `tables/`, DAOs in `daos/`. Generated files are committed: `*.g.dart`, and from schema v2 `gd_database.steps.dart` and `test/drift/**/generated/`.
+- After changing a table or DAO: `fvm dart run build_runner build`. CI fails when generated code or the schema dump is stale.
+- Changing the schema: bump `schemaVersion`, run `fvm dart run build_runner build`, then `fvm dart run drift_dev make-migrations` (writes `drift_schemas/`, the step-by-step migration helper and migration tests from v2 on), then write the step in `onUpgrade`.
+- Tests open `GDDatabase(NativeDatabase.memory())`; on Linux this needs the system `libsqlite3-dev`.
+- `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`); read, watch, write and remove go through `SettingsDao`. Each `read`/`watch` passes a decoder that builds the typed value (`List<String>.from(json as List<Object?>)`), because JSON lists and maps decode as `dynamic`.
 
 ## Plan Path Mapping
 

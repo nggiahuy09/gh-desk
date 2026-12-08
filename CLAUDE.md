@@ -40,18 +40,18 @@ Rule files not written yet: `API_GUIDE.md` (with the first Dio client), `CACHING
 
 ## Naming Conventions
 
-| Component      | Pattern                 | Example                        |
-| -------------- | ----------------------- | ------------------------------ |
-| Bloc           | `{feature}_bloc.dart`   | `weather_bloc.dart`            |
-| Event          | `{feature}_event.dart`  | `weather_event.dart`           |
-| State          | `{feature}_state.dart`  | `weather_state.dart`           |
-| Widget         | `{name}_widget.dart`    | `weather_panel_widget.dart`    |
-| Page           | `{name}_page.dart`      | `home_page.dart`               |
-| UseCase        | `{name}_uc.dart`        | `get_current_weather_uc.dart`  |
-| Repo Interface | `{name}_repo.dart`      | `weather_repo.dart`            |
-| Repo Impl      | `{name}_repo_impl.dart` | `weather_repo_impl.dart`       |
-| Datasource     | `{name}_datasrc.dart`   | `weather_remote_datasrc.dart`  |
-| Extension      | `{type}_extension.dart` | `date_time_extension.dart`     |
+| Component      | Pattern                 | Example                       |
+| -------------- | ----------------------- | ----------------------------- |
+| Bloc           | `{feature}_bloc.dart`   | `weather_bloc.dart`           |
+| Event          | `{feature}_event.dart`  | `weather_event.dart`          |
+| State          | `{feature}_state.dart`  | `weather_state.dart`          |
+| Widget         | `{name}_widget.dart`    | `weather_panel_widget.dart`   |
+| Page           | `{name}_page.dart`      | `home_page.dart`              |
+| UseCase        | `{name}_uc.dart`        | `get_current_weather_uc.dart` |
+| Repo Interface | `{name}_repo.dart`      | `weather_repo.dart`           |
+| Repo Impl      | `{name}_repo_impl.dart` | `weather_repo_impl.dart`      |
+| Datasource     | `{name}_datasrc.dart`   | `weather_remote_datasrc.dart` |
+| Extension      | `{type}_extension.dart` | `date_time_extension.dart`    |
 
 ### Class Naming
 
@@ -110,6 +110,13 @@ Rule files not written yet: `API_GUIDE.md` (with the first Dio client), `CACHING
 
 - Use `?.` instead of checking `!= null` before a call.
 - Avoid chaining `!` and `?`; bind to a final local and null-check it.
+
+### Types
+
+- Never declare `dynamic`: not on fields, parameters, return types, locals, type arguments (`List<dynamic>`, `Map<String, dynamic>`) or casts (`as dynamic`). Use the real type; for a value of unknown shape use `Object?` and narrow it with `is` or a pattern. The `avoid_annotating_with_dynamic` lint only catches parameters; review the rest.
+- Untyped data (`jsonDecode`, platform channel, BLE payload, settings JSON) gets its type where it enters, in the datasource or model: `fromJson(Map<String, Object?> json)` or a decoder function. Nothing untyped reaches a repository.
+- JSON lists and maps decode as `List<dynamic>` / `Map<String, dynamic>`, so `as List<String>` throws at runtime. Build a typed copy (`List<String>.from(json as List<Object?>)`) instead of casting the collection.
+- Only exception: a signature you must match, such as an override of a package API (`BlocObserver.onError(BlocBase<dynamic> bloc, …)`) or generated code. Do not let that `dynamic` spread past the override.
 
 ### Parameters
 

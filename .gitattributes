@@ -13,6 +13,8 @@
 *.drift.dart linguist-generated=true
 *.freezed.dart linguist-generated=true
 *.mocks.dart linguist-generated=true
+*.steps.dart linguist-generated=true
+test/drift/**/generated/** linguist-generated=true
 # Pigeon: Dart, Kotlin and Swift outputs are named *.g.<ext> (see GHD-011)
 *.g.kt linguist-generated=true
 *.g.swift linguist-generated=true

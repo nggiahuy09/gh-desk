@@ -1,0 +1,31 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gh_deck/base/gateway/database/gd_database.dart';
+import 'package:logging/logging.dart';
+
+import '../../../helpers/log_capture.dart';
+
+void main() {
+  late GDDatabase database;
+
+  setUp(() {
+    database = GDDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+  });
+
+  test('a new database is created at schema v1 with the settings table', () async {
+    final records = captureLogs();
+
+    final columns = await database.customSelect("SELECT name FROM pragma_table_info('settings') ORDER BY cid").map((row) => row.read<String>('name')).get();
+
+    expect(columns, ['key', 'value']);
+    expect(await _pragma(database, 'user_version'), 1);
+    expect(records.where((r) => r.level == Level.INFO).map((r) => r.message), ['Database opened at v1 (was new)']);
+  });
+
+  test('foreign keys are enforced on every connection', () async {
+    expect(await _pragma(database, 'foreign_keys'), 1);
+  });
+}
+
+Future<Object?> _pragma(GDDatabase database, String name) async => (await database.customSelect('PRAGMA $name').getSingle()).data.values.single;

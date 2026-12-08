@@ -12,6 +12,9 @@ analyzer:
     - "**/*.freezed.dart"
     - "**/*.drift.dart"
     - "**/*.mocks.dart"
+    # Drift make-migrations output (from schema v2): migration steps and schema test helpers.
+    - "**/*.steps.dart"
+    - "test/drift/**/generated/**"
     - "lib/**/pigeon/*.g.dart"
 
   errors:
@@ -39,3 +42,5 @@ linter:
     prefer_relative_imports: true
     # Rounded doubles keep `.0` (CLAUDE.md, Formatting).
     prefer_int_literals: false
+    # No declared `dynamic` (CLAUDE.md, Types).
+    avoid_annotating_with_dynamic: true
