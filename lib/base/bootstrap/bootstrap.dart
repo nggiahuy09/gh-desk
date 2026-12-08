@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 
+import '../define/theme/gd_fonts.dart';
 import '../logging/gd_bloc_observer.dart';
 import '../logging/gd_logging.dart';
 
@@ -15,6 +16,7 @@ void bootstrap(Widget Function() builder) {
   runZonedGuarded(() {
     WidgetsFlutterBinding.ensureInitialized();
     GDLogging.init();
+    GDFonts.init();
     installGlobalErrorHandlers();
     Bloc.observer = const GDBlocObserver();
     _log.info('Starting GH Deck');
