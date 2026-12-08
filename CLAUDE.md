@@ -35,6 +35,7 @@ Rule files not written yet: `API_GUIDE.md` (with the first Dio client), `CACHING
 - Branch `task/GHD-xxx` from the latest `main`; PR title starts with the task ID.
 - Every Dart/Flutter command goes through FVM: `fvm flutter …`, `fvm dart …`.
 - **Ask before adding any package** (dependency or dev_dependency), naming the package and why. Packages already approved but not added yet: `get_it`, `fpdart`, `equatable` (add with their first real use).
+- In `pubspec.yaml`, every package (SDK ones included) has a one-line comment above it saying what it does, plus any version-pin reason; one blank line between packages.
 - Public repository: never commit keys, tokens, pairing keys, real notification content or real logs.
 
 ## Naming Conventions

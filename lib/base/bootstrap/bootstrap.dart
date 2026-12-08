@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 
 import '../define/theme/gd_fonts.dart';
+import '../gateway/display/gd_display_service.dart';
 import '../logging/gd_bloc_observer.dart';
 import '../logging/gd_logging.dart';
 
@@ -13,15 +14,18 @@ final _log = Logger('Bootstrap');
 
 // Binding and runApp must share one zone, or Flutter warns about a zone mismatch.
 void bootstrap(Widget Function() builder) {
-  runZonedGuarded(() {
-    WidgetsFlutterBinding.ensureInitialized();
-    GDLogging.init();
-    GDFonts.init();
-    installGlobalErrorHandlers();
-    Bloc.observer = const GDBlocObserver();
-    _log.info('Starting GH Deck');
-    runApp(builder.call());
-  }, reportZoneError);
+  unawaited(
+    runZonedGuarded(() async {
+      WidgetsFlutterBinding.ensureInitialized();
+      GDLogging.init();
+      GDFonts.init();
+      installGlobalErrorHandlers();
+      Bloc.observer = const GDBlocObserver();
+      _log.info('Starting GH Deck');
+      await GDDisplayService().start();
+      runApp(builder.call());
+    }, reportZoneError),
+  );
 }
 
 void installGlobalErrorHandlers() {

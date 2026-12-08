@@ -8,22 +8,23 @@ Clean Architecture with feature-driven modules and BLoC.
 
 ## Tech Stack
 
-| Category           | Technology                                  | Status                           |
-| ------------------ | ------------------------------------------- | -------------------------------- |
-| Language/Framework | Dart 3, Flutter 3.35.6 (pinned in `.fvmrc`) | in use                           |
-| State management   | flutter_bloc                                | in use                           |
-| Routing            | go_router                                   | in use                           |
-| Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                           |
-| Fonts              | google_fonts ^8.1.0, files bundled offline  | in use (8.2+ needs Flutter 3.38) |
-| Lint               | very_good_analysis                          | in use                           |
-| DI                 | get_it                                      | approved, add with first repo    |
-| Either/Option      | fpdart                                      | approved, add with GHD-010       |
-| Equality           | equatable                                   | approved, add with GHD-010       |
-| Local DB           | Drift (SQLite)                              | planned GHD-007, ask first       |
-| Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first       |
-| HTTP               | dio (Open-Meteo)                            | planned, ask first               |
-| BLE                | flutter_blue_plus (phone is central)        | planned, ask first               |
-| Background         | flutter_foreground_task, wakelock_plus      | planned, ask first               |
+| Category           | Technology                                  | Status                            |
+| ------------------ | ------------------------------------------- | --------------------------------- |
+| Language/Framework | Dart 3, Flutter 3.35.6 (pinned in `.fvmrc`) | in use                            |
+| State management   | flutter_bloc                                | in use                            |
+| Routing            | go_router                                   | in use                            |
+| Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                            |
+| Fonts              | google_fonts ^8.1.0, files bundled offline  | in use (8.2+ needs Flutter 3.38)  |
+| Screen wakelock    | wakelock_plus ^1.4.0 (`GDDisplayService`)   | in use (1.5+ needs newer Flutter) |
+| Lint               | very_good_analysis                          | in use                            |
+| DI                 | get_it                                      | approved, add with first repo     |
+| Either/Option      | fpdart                                      | approved, add with GHD-010        |
+| Equality           | equatable                                   | approved, add with GHD-010        |
+| Local DB           | Drift (SQLite)                              | planned GHD-007, ask first        |
+| Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first        |
+| HTTP               | dio (Open-Meteo)                            | planned, ask first                |
+| BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
+| Background         | flutter_foreground_task                     | planned, ask first                |
 
 Every package not marked "in use" or "approved" needs the user's OK before it is added.
 
@@ -38,12 +39,12 @@ Every package not marked "in use" or "approved" needs the user's OK before it is
 
 ## Entry Points
 
-| Entry     | Path                                | Description                                         |
-| --------- | ----------------------------------- | --------------------------------------------------- |
-| Main      | `lib/main.dart`                     | `bootstrap(GHDeckApp.new)`                          |
-| Bootstrap | `lib/base/bootstrap/bootstrap.dart` | Guarded zone, global error hooks, logging, observer |
-| App       | `lib/app.dart`                      | `MaterialApp.router`, owns the `GoRouter`           |
-| Routes    | `lib/base/routes/router.dart`       | `GDRoutes` paths and `createRouter()`               |
+| Entry     | Path                                | Description                                                       |
+| --------- | ----------------------------------- | ----------------------------------------------------------------- |
+| Main      | `lib/main.dart`                     | `bootstrap(GHDeckApp.new)`                                        |
+| Bootstrap | `lib/base/bootstrap/bootstrap.dart` | Guarded zone, global error hooks, logging, observer, display mode |
+| App       | `lib/app.dart`                      | `MaterialApp.router`, owns the `GoRouter`                         |
+| Routes    | `lib/base/routes/router.dart`       | `GDRoutes` paths and `createRouter()`                             |
 
 ## Folder Map
 
