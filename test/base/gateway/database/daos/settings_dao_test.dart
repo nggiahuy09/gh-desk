@@ -17,7 +17,7 @@ void main() {
   });
 
   test('a key never written reads as null', () async {
-    expect(await dao.read(_key), isNull);
+    expect(await dao.read(_key, _asBool), isNull);
   });
 
   test('every JSON value type reads back as written', () async {
@@ -34,15 +34,30 @@ void main() {
     }
 
     for (final entry in values.entries) {
-      expect(await dao.read(entry.key), entry.value, reason: entry.key);
+      expect(await dao.read(entry.key, _asIs), entry.value, reason: entry.key);
     }
+  });
+
+  test('a list reads back as the typed list its decoder builds', () async {
+    await dao.write('app.page_order', ['home', 'weather']);
+
+    final order = await dao.read('app.page_order', _asStringList);
+
+    expect(order, isA<List<String>>());
+    expect(order, ['home', 'weather']);
+  });
+
+  test('a value read with the wrong decoder fails instead of reading as something else', () async {
+    await dao.write(_key, 'yes');
+
+    await expectLater(dao.read(_key, _asBool), throwsA(isA<TypeError>()));
   });
 
   test('writing an existing key replaces its value without adding a row', () async {
     await dao.write(_key, true);
     await dao.write(_key, false);
 
-    expect(await dao.read(_key), false);
+    expect(await dao.read(_key, _asBool), false);
     expect(await database.select(database.settingsTable).get(), hasLength(1));
   });
 
@@ -52,12 +67,12 @@ void main() {
 
     expect(await dao.remove(_key), isTrue);
     expect(await dao.remove(_key), isFalse);
-    expect(await dao.read(_key), isNull);
-    expect(await dao.read('app.locale'), 'vi');
+    expect(await dao.read(_key, _asBool), isNull);
+    expect(await dao.read('app.locale', _asString), 'vi');
   });
 
   test('watch emits the current value, every change, then null once removed', () async {
-    final emitted = expectLater(dao.watch(_key), emitsInOrder(<Object?>[null, true, false, null]));
+    final emitted = expectLater(dao.watch(_key, _asBool), emitsInOrder(<Object?>[null, true, false, null]));
 
     await pumpEventQueue();
     await dao.write(_key, true);
@@ -76,6 +91,14 @@ void main() {
   test('a stored value that is not valid JSON fails instead of reading as something else', () async {
     await database.customStatement("INSERT INTO settings (key, value) VALUES ('$_key', 'not json')");
 
-    await expectLater(dao.read(_key), throwsFormatException);
+    await expectLater(dao.read(_key, _asBool), throwsFormatException);
   });
 }
+
+Object _asIs(Object json) => json;
+
+bool _asBool(Object json) => json as bool;
+
+String _asString(Object json) => json as String;
+
+List<String> _asStringList(Object json) => List<String>.from(json as List<Object?>);
