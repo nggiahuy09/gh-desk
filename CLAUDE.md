@@ -18,16 +18,17 @@
 | `.ai/rules/STATE_MANAGEMENT.md` | Creating blocs, wiring UI with state, debugging state issues                          |
 | `.ai/rules/WIDGET_GUIDE.md`     | Building UI, data shaping before rendering                                            |
 | `.ai/rules/LOGGING.md`          | Adding logs, auditing error paths, deciding what/where to log                         |
+| `.ai/rules/LOCALIZATION.md`     | Adding or changing user-facing text, showing dates, numbers or durations              |
 | `CLAUDE.md`                     | **(This file)** Workflow, code conventions, naming, ordering, validation              |
 
 Minimum reads per task type:
 
 - New feature end to end: `ARCHITECTURE.md` + `STATE_MANAGEMENT.md` + `WIDGET_GUIDE.md`
 - New bloc/use case/repo: `ARCHITECTURE.md` + `STATE_MANAGEMENT.md`
-- UI-only change: `WIDGET_GUIDE.md` + `STATE_MANAGEMENT.md`
+- UI-only change: `WIDGET_GUIDE.md` + `STATE_MANAGEMENT.md` (+ `LOCALIZATION.md` when it adds or changes text)
 - Logging or error paths: `LOGGING.md` + `ARCHITECTURE.md`
 
-Rule files not written yet: `API_GUIDE.md` (with the first Dio client), `CACHING.md` (with GHD-010), `LOCALIZATION.md` (if the UI gets a second language). Write each one when the first task needs it.
+Rule files not written yet: `API_GUIDE.md` (with the first Dio client), `CACHING.md` (with GHD-010). Write each one when the first task needs it.
 
 ## Workflow
 

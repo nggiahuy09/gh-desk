@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'base/define/theme/gd_theme.dart';
 import 'base/routes/router.dart';
+import 'l10n/gd_strings.dart';
 
 final class GHDeckApp extends StatefulWidget {
   const GHDeckApp({super.key});
@@ -20,6 +21,14 @@ final class _GHDeckAppState extends State<GHDeckApp> {
     super.dispose();
   }
 
+  // No `locale`: Flutter picks the phone language when it is en or vi, else the first supported locale (en).
   @override
-  Widget build(BuildContext context) => MaterialApp.router(title: 'GH Deck', debugShowCheckedModeBanner: false, theme: GDTheme.lock, routerConfig: _router);
+  Widget build(BuildContext context) => MaterialApp.router(
+    debugShowCheckedModeBanner: false,
+    localizationsDelegates: GDLocalizations.localizationsDelegates,
+    onGenerateTitle: (context) => context.gdStrings.appTitle,
+    routerConfig: _router,
+    supportedLocales: GDLocalizations.supportedLocales,
+    theme: GDTheme.lock,
+  );
 }
