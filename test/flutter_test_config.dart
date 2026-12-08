@@ -1,33 +1,32 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// Goldens are recorded on macOS; CI renders on Linux with slightly different anti-aliasing.
-const double _goldenTolerance = 0.005;
-
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   final comparator = goldenFileComparator;
-  if (comparator is LocalFileComparator) {
-    goldenFileComparator = _TolerantGoldenComparator(comparator.basedir.resolve('golden_test.dart'));
+  if (comparator is LocalFileComparator && !Platform.isLinux) {
+    goldenFileComparator = _LinuxOnlyGoldenComparator(comparator.basedir.resolve('golden_test.dart'));
   }
   await testMain();
 }
 
-final class _TolerantGoldenComparator extends LocalFileComparator {
-  _TolerantGoldenComparator(super.testFile);
+// Goldens are recorded on Linux to match CI; macOS rasterizes text edges differently (~2.4% of pixels),
+// so other platforms skip the pixel comparison and must not overwrite the Linux files.
+final class _LinuxOnlyGoldenComparator extends LocalFileComparator {
+  _LinuxOnlyGoldenComparator(super.testFile);
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
-    final result = await GoldenFileComparator.compareLists(imageBytes, await getGoldenBytes(golden));
-    if (result.passed || result.diffPercent <= _goldenTolerance) {
-      result.dispose();
-      return true;
-    }
-    final error = await generateFailureOutput(result, golden, basedir);
-    result.dispose();
-    throw FlutterError(error);
+    debugPrint('Golden ${golden.path} not compared on ${Platform.operatingSystem}; CI compares it on Linux.');
+    return true;
+  }
+
+  @override
+  Future<void> update(Uri golden, Uint8List imageBytes) {
+    throw FlutterError('Goldens are recorded on Linux. Run the CI workflow with update_goldens, or run --update-goldens in a Linux container.');
   }
 }

@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: Re-record golden files on Linux and upload them as the "goldens" artifact
+        type: boolean
+        default: false
 
 # A newer push to the same PR cancels its run still in progress; runs on main and manual runs
 # (which upload the APK) each get their own group and are never cancelled.
@@ -52,8 +57,21 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # Goldens are recorded here, on Linux, because other platforms rasterize text differently.
+      - name: Update goldens
+        if: github.event_name == 'workflow_dispatch' && inputs.update_goldens
+        run: flutter test --update-goldens
+
       - name: Test
         run: flutter test
+
+      - name: Upload goldens
+        if: github.event_name == 'workflow_dispatch' && inputs.update_goldens
+        uses: actions/upload-artifact@v7
+        with:
+          name: goldens
+          path: test/**/goldens/*.png
+          retention-days: 7
 
       - name: Build debug APK
         run: flutter build apk --debug

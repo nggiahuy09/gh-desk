@@ -15,6 +15,7 @@ The design canvas is the source of truth; `lib/base/define/theme/` mirrors it.
 - Lock screen has no shadows: separate with a 1 px `line` or 8 dp of black.
 - Vietnamese copy runs 20–30% longer: let layouts grow, never shrink text; tile labels may wrap to two lines, values and buttons never truncate.
 - Fonts are bundled in `assets/google_fonts/` with runtime fetching off. A new weight needs its `.ttf` there (named as google_fonts expects, e.g. `SourceSerif4-SemiBold.ttf`) or it will fail to load.
+- Goldens are recorded and compared on Linux only (CI); macOS skips the pixel check and refuses `--update-goldens`. To re-record: Actions → CI → Run workflow with `update_goldens`, then commit the PNGs from the `goldens` artifact.
 
 ## Screen Constraints
 
