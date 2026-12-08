@@ -19,9 +19,19 @@ The design canvas is the source of truth; `lib/base/define/theme/` mirrors it.
 
 ## Screen Constraints
 
-- Landscape only, always on; the lock screen is pure black. Every page must fit the OnePlus Ace 3 screen without scrolling unless the page is a list.
+- Landscape only, always on; the lock screen is pure black. Every page must fit any landscape screen, from a small phone to a tablet, without scrolling unless the page is a list. Never tune a size for one device: the OnePlus Ace 3 is only where PR screenshots come from.
 - Burn-in: avoid large static bright areas; prefer low-luminance text on black.
-- Sizes and spacing come from the theme tokens and the responsive helper (GHD-006), not literals.
+- Sizes and spacing come from the theme tokens and the responsive helper, not literals.
+
+## Responsive Layout
+
+`context.gdLayout` (`lib/src/shared/helpers/layout/gd_layout.dart`) maps the 800×360 dp design canvas to the real screen. It reads `MediaQuery.sizeOf`, so a widget rebuilds only when the screen size changes.
+
+- `scale`: the canvas-to-screen ratio on the tighter side, clamped to 0.8–1.5. `scaled(112.0)` turns a canvas size into a screen size.
+- Scale display sizes only: the clock, tile values, tile padding and gaps. Body and label text keep their token size and never shrink.
+- `breakpoint`, by the screen's shortest side: `compact` < 360 (small phones), `regular` 360–599 (phones, the design target), `expanded` ≥ 600 (tablets). Past the scale clamp, adapt by breakpoint: `compact` drops secondary lines, `expanded` shows more content instead of a bigger one.
+- Always use the whole screen, never a panel's constraints, so every panel uses the same scale.
+- Layout widget tests run on the three screens in `test/helpers/test_screen.dart` (`TestScreen.smallPhone`, `design`, `tablet`), set with `setTestScreen(tester, screen)`.
 
 ## Widget Constraints
 
