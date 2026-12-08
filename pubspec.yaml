@@ -28,25 +28,31 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  # Flutter SDK
   flutter:
     sdk: flutter
+
+  # Bloc/Cubit state management and widgets
   flutter_bloc: ^9.1.2
+
+  # Declarative routing (GDRoutes)
   go_router: ^17.2.3
+
+  # Design fonts, bundled offline in assets/google_fonts (8.2+ needs Flutter 3.38)
   google_fonts: ^8.1.0
+
+  # Named loggers behind GDLogging
   logging: ^1.3.0
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
+  # Keeps the screen on (GDDisplayService; 1.5+ needs a newer Flutter)
+  wakelock_plus: ^1.4.0
 
 dev_dependencies:
+  # Widget, unit and golden tests
   flutter_test:
     sdk: flutter
 
-  # The "flutter_lints" package below contains a set of recommended lints to
-  # encourage good coding practices. The lint set provided by the package is
-  # activated in the `analysis_options.yaml` file located at the root of your
-  # package. See that file for information about deactivating specific lint
-  # rules and activating additional ones.
+  # Lint rule set used by analysis_options.yaml
   very_good_analysis: ^10.0.0
 
 # For information on the generic Dart part of this file, see the
