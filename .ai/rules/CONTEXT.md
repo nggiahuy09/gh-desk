@@ -2,27 +2,28 @@
 
 ## Overview
 
-GH Deck turns an old Android phone into an always-on desk display: clock, weather, battery, reminders, Claude quota estimate, phone notifications and data pushed from a PC over Bluetooth LE. Phase 1 is fully local, no server. Android first (OnePlus Ace 3, ColorOS), iOS later with fewer features. Landscape, always on, pure-black dark theme; every feature is a module that can be switched off in Settings.
+GH Deck turns an old Android phone into an always-on desk display: clock, weather, battery, reminders, Claude quota estimate, phone notifications and data pushed from a PC over Bluetooth LE. Phase 1 is fully local, no server. Android first (OnePlus Ace 3, ColorOS), iOS later with fewer features. Landscape, always on; pure-black lock screen and ivory Settings; every feature is a module that can be switched off in Settings.
 
 Clean Architecture with feature-driven modules and BLoC.
 
 ## Tech Stack
 
-| Category           | Technology                                  | Status                        |
-| ------------------ | ------------------------------------------- | ----------------------------- |
-| Language/Framework | Dart 3, Flutter 3.35.6 (pinned in `.fvmrc`) | in use                        |
-| State management   | flutter_bloc                                | in use                        |
-| Routing            | go_router                                   | in use                        |
-| Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                        |
-| Lint               | very_good_analysis                          | in use                        |
-| DI                 | get_it                                      | approved, add with first repo |
-| Either/Option      | fpdart                                      | approved, add with GHD-010    |
-| Equality           | equatable                                   | approved, add with GHD-010    |
-| Local DB           | Drift (SQLite)                              | planned GHD-007, ask first    |
-| Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first    |
-| HTTP               | dio (Open-Meteo)                            | planned, ask first            |
-| BLE                | flutter_blue_plus (phone is central)        | planned, ask first            |
-| Background         | flutter_foreground_task, wakelock_plus      | planned, ask first            |
+| Category           | Technology                                  | Status                           |
+| ------------------ | ------------------------------------------- | -------------------------------- |
+| Language/Framework | Dart 3, Flutter 3.35.6 (pinned in `.fvmrc`) | in use                           |
+| State management   | flutter_bloc                                | in use                           |
+| Routing            | go_router                                   | in use                           |
+| Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                           |
+| Fonts              | google_fonts ^8.1.0, files bundled offline  | in use (8.2+ needs Flutter 3.38) |
+| Lint               | very_good_analysis                          | in use                           |
+| DI                 | get_it                                      | approved, add with first repo    |
+| Either/Option      | fpdart                                      | approved, add with GHD-010       |
+| Equality           | equatable                                   | approved, add with GHD-010       |
+| Local DB           | Drift (SQLite)                              | planned GHD-007, ask first       |
+| Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first       |
+| HTTP               | dio (Open-Meteo)                            | planned, ask first               |
+| BLE                | flutter_blue_plus (phone is central)        | planned, ask first               |
+| Background         | flutter_foreground_task, wakelock_plus      | planned, ask first               |
 
 Every package not marked "in use" or "approved" needs the user's OK before it is added.
 

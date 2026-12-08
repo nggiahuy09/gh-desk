@@ -37,3 +37,5 @@ linter:
     # Relative imports inside lib/ (CLAUDE.md, Imports).
     always_use_package_imports: false
     prefer_relative_imports: true
+    # Rounded doubles keep `.0` (CLAUDE.md, Formatting).
+    prefer_int_literals: false

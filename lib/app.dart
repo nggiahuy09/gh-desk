@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'base/define/theme/gd_theme.dart';
 import 'base/routes/router.dart';
 
 final class GHDeckApp extends StatefulWidget {
@@ -20,14 +21,5 @@ final class _GHDeckAppState extends State<GHDeckApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'GH Deck',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal, brightness: Brightness.dark),
-      ),
-      routerConfig: _router,
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp.router(title: 'GH Deck', debugShowCheckedModeBanner: false, theme: GDTheme.lock, routerConfig: _router);
 }

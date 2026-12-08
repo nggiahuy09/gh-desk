@@ -2,13 +2,26 @@
 
 ## Scope
 
-Widget constraints and data shaping. There are no shared `GD*` widgets yet; when they land (theme GHD-004, Home panels GHD-016), add an inventory section here and prefer them over raw Flutter widgets.
+Theme tokens, widget constraints and data shaping. There are no shared `GD*` widgets yet; when they land (Home panels GHD-016), add an inventory section here and prefer them over raw Flutter widgets.
+
+## Theme Tokens
+
+The design canvas is the source of truth; `lib/base/define/theme/` mirrors it.
+
+- Two themes: `GDTheme.lock` (pure black, the app default) and `GDTheme.settings` (ivory). A Settings page wraps its subtree in `Theme(data: GDTheme.settings, …)`.
+- Colours: `context.gdColors` — `background`, `surface`, `fill`, `line`, `lineStrong`, `text` / `textSecondary` / `textTertiary` (the 3 text levels), status `ok` / `warn` / `error`, and `clay` for Claude quota only. Never a `Color(0x…)` literal in a widget.
+- Text: `context.gdTextStyles` — `clock`, `display`, `value`, `title` (Source Serif 4, tabular figures), `body`, `label` (Be Vietnam Pro), `mono` (JetBrains Mono, units/IDs). Styles default to `text`; switch level with `.copyWith(color: colors.textTertiary)`.
+- Spacing `GDSpacing` (4/8/12/16/24/32), radius `GDRadius` (control 8, tile 14, sheet 20, pill), motion `GDMotion` (page 200 ms, toggle 120 ms, ease-out).
+- Lock screen has no shadows: separate with a 1 px `line` or 8 dp of black.
+- Vietnamese copy runs 20–30% longer: let layouts grow, never shrink text; tile labels may wrap to two lines, values and buttons never truncate.
+- Fonts are bundled in `assets/google_fonts/` with runtime fetching off. A new weight needs its `.ttf` there (named as google_fonts expects, e.g. `SourceSerif4-SemiBold.ttf`) or it will fail to load.
+- Goldens are recorded and compared on Linux only (CI); macOS skips the pixel check and refuses `--update-goldens`. To re-record: Actions → CI → Run workflow with `update_goldens`, then commit the PNGs from the `goldens` artifact.
 
 ## Screen Constraints
 
-- Landscape only, always on, pure-black background. Every page must fit the OnePlus Ace 3 screen without scrolling unless the page is a list.
+- Landscape only, always on; the lock screen is pure black. Every page must fit the OnePlus Ace 3 screen without scrolling unless the page is a list.
 - Burn-in: avoid large static bright areas; prefer low-luminance text on black.
-- Sizes and spacing come from the theme tokens and the responsive helper (GHD-004, GHD-006), not literals.
+- Sizes and spacing come from the theme tokens and the responsive helper (GHD-006), not literals.
 
 ## Widget Constraints
 
