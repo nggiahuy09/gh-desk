@@ -28,6 +28,12 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  # SQLite database, tables and DAOs (GDDatabase; 2.32+ needs Dart 3.10)
+  drift: ^2.31.0
+
+  # Opens the Drift database file in app storage with bundled SQLite (0.3+ needs Dart 3.10)
+  drift_flutter: ^0.2.8
+
   # Flutter SDK
   flutter:
     sdk: flutter
@@ -48,6 +54,12 @@ dependencies:
   wakelock_plus: ^1.4.0
 
 dev_dependencies:
+  # Runs code generators (Drift) through `fvm dart run build_runner build` (2.16+ needs Dart 3.10)
+  build_runner: ^2.15.1
+
+  # Drift code generator and schema/migration tooling (2.32+ needs Dart 3.10)
+  drift_dev: ^2.31.0
+
   # Widget, unit and golden tests
   flutter_test:
     sdk: flutter
