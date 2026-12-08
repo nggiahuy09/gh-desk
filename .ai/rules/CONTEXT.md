@@ -71,11 +71,11 @@ pigeons/                   # Pigeon schemas (GHD-011)
 
 ## Database
 
-- `GDDatabase` (`lib/base/gateway/database/gd_database.dart`) lists every table and DAO; tables live in `tables/`, DAOs in `daos/`. Generated `*.g.dart` files are committed.
+- `GDDatabase` (`lib/base/gateway/database/gd_database.dart`) lists every table and DAO; tables live in `tables/`, DAOs in `daos/`. Generated files are committed: `*.g.dart`, and from schema v2 `gd_database.steps.dart` and `test/drift/**/generated/`.
 - After changing a table or DAO: `fvm dart run build_runner build`. CI fails when generated code or the schema dump is stale.
 - Changing the schema: bump `schemaVersion`, run `fvm dart run build_runner build`, then `fvm dart run drift_dev make-migrations` (writes `drift_schemas/`, the step-by-step migration helper and migration tests from v2 on), then write the step in `onUpgrade`.
 - Tests open `GDDatabase(NativeDatabase.memory())`; on Linux this needs the system `libsqlite3-dev`.
-- `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`); read, watch, write and remove go through `SettingsDao`.
+- `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`); read, watch, write and remove go through `SettingsDao`. Each `read`/`watch` passes a decoder that builds the typed value (`List<String>.from(json as List<Object?>)`), because JSON lists and maps decode as `dynamic`.
 
 ## Plan Path Mapping
 

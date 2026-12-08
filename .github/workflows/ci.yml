@@ -64,7 +64,7 @@ jobs:
 
       # Hand-written files only: Drift/Pigeon output is not formatted to this repo's page_width.
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' ':!:*.g.dart' ':!:*.drift.dart' ':!:*.freezed.dart' ':!:*.mocks.dart')
+        run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' ':!:*.g.dart' ':!:*.drift.dart' ':!:*.freezed.dart' ':!:*.mocks.dart' ':!:*.steps.dart' ':!:test/drift/*/generated/*')
 
       - name: Analyze
         run: flutter analyze
