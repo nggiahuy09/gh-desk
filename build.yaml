@@ -1,0 +1,15 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        # Only the database folder holds Drift tables; skipping the rest keeps build_runner fast.
+        generate_for:
+          - lib/base/gateway/database/**
+        options:
+          # Read by `drift_dev make-migrations`, which dumps each schema version to drift_schemas/.
+          databases:
+            gd_database: lib/base/gateway/database/gd_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
+          # ISO-8601 text keeps the timezone and reads in the sqlite3 shell; switching later needs a migration.
+          store_date_time_values_as_text: true
