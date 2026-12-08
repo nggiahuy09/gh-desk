@@ -16,6 +16,7 @@ Clean Architecture with feature-driven modules and BLoC.
 | Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                            |
 | Fonts              | google_fonts ^8.1.0, files bundled offline  | in use (8.2+ needs Flutter 3.38)  |
 | Screen wakelock    | wakelock_plus ^1.4.0 (`GDDisplayService`)   | in use (1.5+ needs newer Flutter) |
+| Localization       | flutter_localizations, intl ^0.20.2         | in use (intl pinned by the SDK)   |
 | Lint               | very_good_analysis                          | in use                            |
 | DI                 | get_it                                      | approved, add with first repo     |
 | Either/Option      | fpdart                                      | approved, add with GHD-010        |
@@ -36,6 +37,7 @@ Every package not marked "in use" or "approved" needs the user's OK before it is
 - `STATE_MANAGEMENT.md`: bloc structure, state wiring, UI integration.
 - `WIDGET_GUIDE.md`: widget constraints, data shaping before rendering.
 - `LOGGING.md`: what, where and how to log.
+- `LOCALIZATION.md`: ARB files, key naming, translation, date and number formats.
 - `CLAUDE.md`: workflow, conventions, constraints, validation.
 
 ## Entry Points
@@ -61,6 +63,7 @@ lib/
 │   ├── logging/           # GDLogging, GDBlocObserver
 │   └── routes/            # GDRoutes, createRouter
 ├── di/                    # get_it container and modules (with the first repository)
+├── l10n/                  # app_en.arb / app_vi.arb, gen/ (gen-l10n output), gd_strings.dart (context.gdStrings)
 └── src/
     ├── features/          # {feature}/[data|domain|presentation] or {group}/{shared,screen}/…
     └── shared/            # Cross-feature widgets, helpers, feature registry, permissions
