@@ -41,11 +41,18 @@ dependencies:
   # Bloc/Cubit state management and widgets
   flutter_bloc: ^9.1.2
 
+  # Material/Cupertino strings in en and vi, and the delegates gen-l10n wires into the app
+  flutter_localizations:
+    sdk: flutter
+
   # Declarative routing (GDRoutes)
   go_router: ^17.2.3
 
   # Design fonts, bundled offline in assets/google_fonts (8.2+ needs Flutter 3.38)
   google_fonts: ^8.1.0
+
+  # Plurals, dates and numbers for gen-l10n output and locale formatters (pinned to 0.20.2 by flutter_localizations)
+  intl: ^0.20.2
 
   # Named loggers behind GDLogging
   logging: ^1.3.0
@@ -72,6 +79,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Runs `flutter gen-l10n` (l10n.yaml) on pub get and run.
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
