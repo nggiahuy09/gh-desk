@@ -1,0 +1,10 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: gd_localizations.dart
+output-class: GDLocalizations
+# GDLocalizations.of(context) is never null: the app always installs the delegate.
+nullable-getter: false
+# Every key in app_en.arb needs an @key entry with a description for translators.
+required-resource-attributes: true
+format: true

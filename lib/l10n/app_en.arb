@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "GH Deck",
+  "@appTitle": {
+    "description": "App name in the task switcher and on the placeholder home. Brand name, never translated."
+  },
+  "appTagline": "Turns an old phone into a desk display.",
+  "@appTagline": {
+    "description": "One-line description of what the app does, shown under the app name."
+  }
+}
