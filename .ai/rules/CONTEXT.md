@@ -99,10 +99,11 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
   - Dart: `lib/base/gateway/platform/pigeon/{name}_api.g.dart`, `dartPackageName: 'gh_deck'`.
   - Kotlin: `android/app/src/main/kotlin/com/gh/deck/pigeon/{Name}Api.g.kt`, package `com.gh.deck.pigeon`, with `errorClassName: '{Name}ApiError'` and `fileSpecificClassNameComponent: '{Name}Api'` so files sharing the package do not clash.
   - Swift (`ios/Runner/{Name}Api.g.swift`) is added by the iOS task for that API. Until then a call on iOS fails with `PlatformException(channel-error)`.
-- After editing a schema: `fvm dart run tool/pigeon.dart`. The output is committed and never edited by hand; CI fails when it is stale.
-- Kotlin implementations live in `android/app/src/main/kotlin/com/gh/deck/{feature}/{Name}ApiImpl.kt`, registered in `MainActivity.configureFlutterEngine` and cleared in `cleanUpFlutterEngine`.
+- After editing a schema: `fvm dart run tool/pigeon.dart` (it first deletes old output, so a removed schema leaves nothing behind). The output is committed and never edited by hand; CI fails when it is stale.
+- Generated Dart imports `package:meta`, which is not in `pubspec.yaml`: it resolves through Flutter's own dependency. Add it directly (asking first) if a Flutter upgrade stops providing it.
+- Kotlin implementations live in `android/app/src/main/kotlin/com/gh/deck/{feature}/{Name}ApiImpl.kt`, registered in `MainActivity.configureFlutterEngine` and cleared in `cleanUpFlutterEngine`. That only covers the UI engine: an API called from an engine started without the activity (foreground service, boot receiver) must also be set up on that engine, or every call there fails with `channel-error`.
 - Host errors reach Dart as `PlatformException`. Only a feature's `{feature}_platform_datasrc.dart` calls a generated API; the repository's `guard` turns errors into `Left`.
-- Each API gets an on-device test in `integration_test/pigeon/`, skipped on platforms with no host side yet. `fvm flutter test` does not run them.
+- Each API gets an on-device test in `integration_test/pigeon/`, skipped on platforms with no host side yet. `fvm flutter test` does not run them; the `Device tests` workflow runs them on an Android emulator when native, Pigeon or integration test files change.
 - `PingApi` is the smoke test: the Kotlin side answers `pong`.
 
 ## Plan Path Mapping
