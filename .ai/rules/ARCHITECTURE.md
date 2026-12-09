@@ -124,7 +124,7 @@ Every feature is switchable in Settings through the feature registry (`lib/src/s
 - The user's switch is stored as a bool under the settings key `feature.<id>.enabled`; a module never switched uses `enabledByDefault`.
 - `WatchFeatureStatusesUseCase` emits a `FeatureStatusEntity` per module on every switch change: `isEnabled` is the switch Settings shows, `isActive` is enabled with every dependency active. Pages, services and permission requests follow `isActive`.
 - `SetFeatureEnabledUseCase` writes only that module's switch. Modules depending on it keep their own switch and stop or resume through `isActive`.
-- A stored flag that is not a bool arrives as a `Left`; the stream goes on and recovers once the flag is written again.
+- A stored flag that is not a bool is left out with a warning, so that module falls back to `enabledByDefault`. A row that is not valid JSON still fails the read as a `Left`, as everywhere in `SettingsDao`.
 
 ## Import Boundaries
 

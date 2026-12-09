@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/base/gateway/database/gd_database.dart';
 import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/src/shared/feature_registry/data/datasources/feature_registry_local_datasrc.dart';
 import 'package:gh_deck/src/shared/feature_registry/data/repositories/feature_registry_repo_impl.dart';
+
+import '../../../../../helpers/log_capture.dart';
 
 const _ids = ['clock', 'pcLink'];
 
@@ -61,13 +62,16 @@ void main() {
     expect((await launch.repository.watchEnabledFlags(const []).first).toNullable(), isEmpty);
   });
 
-  test('a stored flag that is not a bool comes back as Left instead of a default', () async {
+  test('a stored flag that is not a bool is left out and logged, so only that module falls back to its default', () async {
+    final records = captureLogs();
     launch = _Launch(file);
     await launch.database.settingsDao.write('feature.clock.enabled', 'yes');
+    await launch.repository.setEnabled('pcLink', isEnabled: false);
 
     final result = await launch.repository.watchEnabledFlags(_ids).first;
 
-    expect(result.getLeft().toNullable(), isA<GDUnknownException>());
+    expect(result.toNullable(), {'pcLink': false});
+    expect(records.map((record) => record.message), contains('Ignored non-bool value under feature.clock.enabled (String)'));
   });
 }
 

@@ -1,3 +1,5 @@
+import 'package:logging/logging.dart';
+
 import '../../../../../base/gateway/database/daos/settings_dao.dart';
 
 final class FeatureRegistryLocalDatasource {
@@ -7,12 +9,26 @@ final class FeatureRegistryLocalDatasource {
 
   static String _keyOf(String id) => 'feature.$id.enabled';
 
-  // A stored value that is not a bool fails the read instead of passing as a default.
-  static bool _asFlag(Object json) => json as bool;
+  static Object _asIs(Object json) => json;
+
+  // A stored value that is not a bool is left out, so that module falls back to its default instead of failing every status.
+  static Map<String, bool> _flagsOf(Map<String, String> idsByKey, Map<String, Object> values) {
+    final flags = <String, bool>{};
+    for (final MapEntry(:key, :value) in values.entries) {
+      if (value is bool) {
+        flags[idsByKey[key]!] = value;
+      } else {
+        _log.warning('Ignored non-bool value under $key (${value.runtimeType})');
+      }
+    }
+    return flags;
+  }
+
+  static final _log = Logger('FeatureRegistry');
 
   Stream<Map<String, bool>> watchEnabledFlags(List<String> ids) {
     final idsByKey = {for (final id in ids) _keyOf(id): id};
-    return _settings.watchMany(idsByKey.keys, _asFlag).map((flags) => {for (final MapEntry(:key, :value) in flags.entries) idsByKey[key]!: value});
+    return _settings.watchMany(idsByKey.keys, _asIs).map((values) => _flagsOf(idsByKey, values));
   }
 
   Future<void> writeEnabled(String id, {required bool isEnabled}) => _settings.write(_keyOf(id), isEnabled);
