@@ -82,6 +82,10 @@ pigeons/                   # Pigeon schemas (GHD-011)
 - `reminders` (`RemindersDao`): built-in types have a null title (the UI shows the localized name); the rule is `interval` (`interval_minutes`) or `daily` (`daily_at_minute`); times of day are minutes after midnight, and active hours with from > to run past midnight. CHECK constraints reject any other combination.
 - `reminder_logs` (`RemindersDao`): one row per firing; `outcome` (done, snoozed, skipped, missed) and `resolved_at` stay null until it is answered, and `resolveLog` changes only an unresolved log. Deleting a reminder deletes its logs.
 - `water_logs` (`WaterLogsDao`): one row per glass (ml > 0). Daily goal and glass size are `settings` keys.
+- `notif_events` (`NotifEventsDao`): one row per phone notification, keyed by Android's `StatusBarNotification` key (`source_key`). A re-post with the same key replaces title, body and time and makes it unseen again. Holds message content: never log it, and never commit real notifications as fixtures.
+- `cache_items` (`CacheItemsDao`): the last API response per key as JSON, with `fetched_at` and a TTL in whole seconds. Expired entries are kept so the UI can show stale data offline; the caller decides what is stale.
+- `settings.value` and `cache_items.json` share `JsonValueConverter`; the DAO returns the decoded JSON as `Object` and the datasource builds the typed value.
+- `devices`, `usage_snapshots` and `pomodoro_logs` are added by the tasks that first use them (GHD-078, GHD-101, GHD-110), each with its own migration.
 - DateTimes are stored as text with their own UTC offset. Drift's `where` comparisons already compare instants; `ORDER BY` sees the text, so order by `column.julianday`. Day ranges are `[from, to)`, computed by the caller in local time.
 - Enums stored with `textEnum` are saved by name: renaming a value needs a migration.
 
