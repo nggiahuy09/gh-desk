@@ -13,4 +13,7 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get appTagline => 'Turns an old phone into a desk display.';
+
+  @override
+  String get appUnknownError => 'Something went wrong. Please try again.';
 }

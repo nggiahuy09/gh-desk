@@ -1,5 +1,6 @@
 {
   "@@locale": "vi",
   "appTitle": "GH Deck",
-  "appTagline": "Biến điện thoại cũ thành màn hình phụ trên bàn."
+  "appTagline": "Biến điện thoại cũ thành màn hình phụ trên bàn.",
+  "appUnknownError": "Đã có lỗi xảy ra. Vui lòng thử lại."
 }
