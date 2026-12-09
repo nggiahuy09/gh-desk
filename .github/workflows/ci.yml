@@ -40,6 +40,11 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
+          # Plugin Gradle files live in the pub cache, so pubspec.lock is what changes when their dependencies do.
+          cache-dependency-path: |
+            android/**/*.gradle*
+            android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.lock
 
       - uses: subosito/flutter-action@v2
         with:
