@@ -14,12 +14,10 @@ const _taglineEn = 'Turns an old phone into a desk display.';
 const _taglineVi = 'Biến điện thoại cũ thành màn hình phụ trên bàn.';
 
 void main() {
-  testWidgets('GHDeckApp boots on the home route once the language is read', (tester) async {
+  testWidgets('GHDeckApp boots on the home route before the language is read', (tester) async {
     registerLocaleRepository(FakeLocaleRepository());
 
     await tester.pumpWidget(const GHDeckApp());
-    expect(find.byType(HomePage), findsNothing);
-    await tester.pumpAndSettle();
 
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.text('GH Deck'), findsOneWidget);

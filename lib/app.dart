@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'base/define/theme/gd_colors.dart';
 import 'base/define/theme/gd_theme.dart';
 import 'base/routes/router.dart';
 import 'l10n/gd_strings.dart';
@@ -29,15 +28,10 @@ final class _GHDeckAppState extends State<GHDeckApp> {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => AppLocaleBloc(),
-    child: BlocBuilder<AppLocaleBloc, AppLocaleState>(
-      buildWhen: (previous, next) => previous is AppLocaleLoadingState || previous.preference != next.preference,
-      builder: (_, state) => switch (state) {
-        AppLocaleLoadingState() => ColoredBox(color: GDColors.lock.background),
-        AppLocaleLoadedState() || AppLocaleLoadErrorState() || AppLocaleSavingState() || AppLocaleChangeErrorState() => _LocalizedApp(
-          router: _router,
-          languageCode: state.preference.languageCode,
-        ),
-      },
+    // Shown at once in the phone language, so a slow or failing database never keeps the screen empty.
+    child: BlocSelector<AppLocaleBloc, AppLocaleState, String?>(
+      selector: (state) => state.preference.languageCode,
+      builder: (_, languageCode) => _LocalizedApp(router: _router, languageCode: languageCode),
     ),
   );
 }

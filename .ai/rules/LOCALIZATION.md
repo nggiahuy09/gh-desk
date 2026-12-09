@@ -21,7 +21,7 @@ GH Deck ships in English and Vietnamese. This file owns where strings live, how 
 - `lib/l10n/gd_strings.dart`: the `context.gdStrings` accessor; it also re-exports `GDLocalizations`, so import this file, not `gen/`.
 - `lib/l10n/gd_formatters.dart`: `GDFormatters` and the `context.gdFormats` accessor (see Formats).
 - The app follows the phone language: vi when the phone prefers Vietnamese, otherwise en. Settings › Display can override it with System / EN / VI, stored as `en` or `vi` under `app.locale` in the `settings` table (System removes the key).
-- `AppLocaleBloc` (`lib/src/shared/locale/`) is provided above `MaterialApp` and sets its `locale`, so a change applies at once. Until the first read the app shows a black screen instead of flashing the phone language.
+- `AppLocaleBloc` (`lib/src/shared/locale/`) is provided above `MaterialApp` and sets its `locale`, so a change applies at once. Until the first read the app shows the phone language, so a stored override can flash in a frame later.
 
 ## Key Naming
 

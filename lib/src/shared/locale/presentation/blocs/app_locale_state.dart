@@ -11,7 +11,6 @@ sealed class AppLocaleState with Equatable {
   List<Object?> get props => [preference];
 }
 
-// Before the first read the app shows nothing, so it never flashes the phone language first.
 final class AppLocaleLoadingState extends AppLocaleState {
   const AppLocaleLoadingState() : super(preference: LocalePreference.system);
 }
