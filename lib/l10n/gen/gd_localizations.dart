@@ -103,6 +103,12 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Turns an old phone into a desk display.'**
   String get appTagline;
+
+  /// Shown when an action fails for a reason the app does not recognise.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get appUnknownError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

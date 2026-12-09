@@ -7,7 +7,7 @@ State is managed with BLoC via `flutter_bloc`. This file owns bloc structure, st
 ## Quick Reference
 
 - Events: `{Noun}{Verb}Event`; internal events start with `_`.
-- States: `final`, `@immutable`, `with EquatableMixin`.
+- States: `final`, `@immutable`, `with Equatable`.
 - Dispatch with `context.read<XBloc>().add(...)` only from one-shot callbacks.
 - After an `await`, use `maybeAdd()` (from `lib/base/extensions/bloc_extension.dart`, created with the first bloc); sync handlers may use `add()`.
 - Streams: subscribe with `emit.forEach` / `emit.onEach`, never a manual `StreamSubscription` field.
@@ -36,7 +36,7 @@ State is managed with BLoC via `flutter_bloc`. This file owns bloc structure, st
 
 > **Agent — ask before implementing a new bloc:** "Which state pattern? 1. **Reconstruction** (default): several `final` subclasses, each one a transition, no `_copyWith`. 2. **Single-state**: one class with a private `_copyWith`, only for a complex, field-heavy form." Skip the question when the user named a pattern or the answer is obvious (a simple load/display bloc → Reconstruction). Then apply every fitting practice below without asking.
 
-States are `final`, `@immutable`, `with EquatableMixin`; subclasses override `props` as `[...super.props, …]`.
+States are `final`, `@immutable`, `with Equatable`; subclasses override `props` as `[...super.props, …]`.
 
 ### Reconstruction (default)
 
@@ -106,7 +106,7 @@ Future<void> _watchEventHandler(_WatchEvent event, Emitter<BatteryState> emit) {
 When 2+ states share non-nullable fields, the sealed base carries them; each subclass still names the transition. Not for a field only one subclass needs.
 
 ```dart
-sealed class ReminderListState with EquatableMixin {
+sealed class ReminderListState with Equatable {
   const ReminderListState({required List<ReminderEntity> reminders}) : _reminders = reminders;
 
   final List<ReminderEntity> _reminders;

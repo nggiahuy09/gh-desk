@@ -13,4 +13,7 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get appTagline => 'Biến điện thoại cũ thành màn hình phụ trên bàn.';
+
+  @override
+  String get appUnknownError => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 }

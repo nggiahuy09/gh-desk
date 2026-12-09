@@ -34,6 +34,9 @@ dependencies:
   # Opens the Drift database file in app storage with bundled SQLite (0.3+ needs Dart 3.10)
   drift_flutter: ^0.2.8
 
+  # Value equality for entities, bloc states and GDException (3.0 drops the runtimeType check, so sibling states with equal props would compare equal)
+  equatable: ^2.1.0
+
   # Flutter SDK
   flutter:
     sdk: flutter
@@ -44,6 +47,9 @@ dependencies:
   # Material/Cupertino strings in en and vi, and the delegates gen-l10n wires into the app
   flutter_localizations:
     sdk: flutter
+
+  # Either<GDException, T> returned by repositories and use cases
+  fpdart: ^1.2.0
 
   # Declarative routing (GDRoutes)
   go_router: ^17.2.3

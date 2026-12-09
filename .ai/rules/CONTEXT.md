@@ -19,8 +19,8 @@ Clean Architecture with feature-driven modules and BLoC.
 | Localization       | flutter_localizations, intl ^0.20.2         | in use (intl pinned by the SDK)   |
 | Lint               | very_good_analysis                          | in use                            |
 | DI                 | get_it                                      | approved, add with first repo     |
-| Either/Option      | fpdart                                      | approved, add with GHD-010        |
-| Equality           | equatable                                   | approved, add with GHD-010        |
+| Either/Option      | fpdart ^1.2.0                               | in use                            |
+| Equality           | equatable ^2.1.0, `with Equatable`          | in use (3.0 drops runtimeType ==) |
 | Local DB           | drift ^2.31.0, drift_flutter ^0.2.8         | in use (newer need Dart 3.10)     |
 | Code generation    | build_runner ^2.15.1, drift_dev ^2.31.0     | in use (newer need Dart 3.10)     |
 | Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first        |
@@ -38,6 +38,7 @@ Every package not marked "in use" or "approved" needs the user's OK before it is
 - `WIDGET_GUIDE.md`: widget constraints, data shaping before rendering.
 - `LOGGING.md`: what, where and how to log.
 - `LOCALIZATION.md`: ARB files, key naming, translation, date and number formats.
+- `CACHING.md`: the persistent API cache, keys, TTL, stale data offline.
 - `CLAUDE.md`: workflow, conventions, constraints, validation.
 
 ## Entry Points
@@ -57,9 +58,9 @@ lib/
 ├── base/                  # App-wide contracts and infrastructure, no feature logic
 │   ├── bootstrap/         # Zone, error hooks
 │   ├── define/            # Constants, theme tokens, configs
-│   ├── domain/            # GDException, GDUseCase (GHD-010)
+│   ├── domain/            # GDException, GDUseCase/GDStreamUseCase, GDRepository (guard)
 │   ├── extensions/        # Dart/bloc extensions (maybeAdd)
-│   ├── gateway/           # Clients for external systems: database, platform (Pigeon), ble, api, display, background
+│   ├── gateway/           # Clients for external systems: database, cache, platform (Pigeon), ble, api, display, background
 │   ├── logging/           # GDLogging, GDBlocObserver
 │   └── routes/            # GDRoutes, createRouter
 ├── di/                    # get_it container and modules (with the first repository)
@@ -83,7 +84,7 @@ pigeons/                   # Pigeon schemas (GHD-011)
 - `reminder_logs` (`RemindersDao`): one row per firing; `outcome` (done, snoozed, skipped, missed) and `resolved_at` stay null until it is answered, and `resolveLog` changes only an unresolved log. Deleting a reminder deletes its logs.
 - `water_logs` (`WaterLogsDao`): one row per glass (ml > 0). Daily goal and glass size are `settings` keys.
 - `notif_events` (`NotifEventsDao`): one row per phone notification, keyed by Android's `StatusBarNotification` key (`source_key`). A re-post with the same key replaces title, body and time and makes it unseen again. Holds message content: never log it, and never commit real notifications as fixtures.
-- `cache_items` (`CacheItemsDao`): the last API response per key as JSON, with `fetched_at` and a TTL in whole seconds. Expired entries are kept so the UI can show stale data offline; the caller decides what is stale.
+- `cache_items` (`CacheItemsDao`): the last API response per key as JSON, with `fetched_at` and a TTL in whole seconds. Expired entries are kept so the UI can show stale data offline. Features read and write it through `GDCacheStore` (`lib/base/gateway/cache/`), which marks an entry stale; see `CACHING.md`.
 - `settings.value` and `cache_items.json` share `JsonValueConverter`; the DAO returns the decoded JSON as `Object` and the datasource builds the typed value.
 - `devices`, `usage_snapshots` and `pomodoro_logs` are added by the tasks that first use them (GHD-078, GHD-101, GHD-110), each with its own migration.
 - DateTimes are stored as text with their own UTC offset. Drift's `where` comparisons already compare instants; `ORDER BY` sees the text, so order by `column.julianday`. Day ranges are `[from, to)`, computed by the caller in local time.
@@ -93,21 +94,22 @@ pigeons/                   # Pigeon schemas (GHD-011)
 
 The task plan was written before this layout. Read its paths as:
 
-| Plan path                                       | Path here                                                                  |
-| ----------------------------------------------- | -------------------------------------------------------------------------- |
-| `core/theme/*`                                  | `lib/base/define/theme/`                                                   |
-| `core/display/*`                                | `lib/base/gateway/display/`                                                |
-| `core/layout/*`                                 | `lib/src/shared/helpers/layout/`                                           |
-| `core/result`, `data/cache`                     | `lib/base/domain/` (`GDException`, `GDUseCase`), `lib/base/gateway/cache/` |
-| `core/features/*`                               | `lib/src/shared/feature_registry/`                                         |
-| `core/permissions/*`                            | `lib/src/shared/permissions/`                                              |
-| `data/db/*`, tables, DAOs                       | `lib/base/gateway/database/`; feature local datasources wrap DAOs          |
-| Pigeon APIs, Kotlin bridges                     | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)              |
-| `services/*` (foreground, scheduler, ble, sync) | `lib/base/gateway/{background,ble}/`                                       |
-| `protocol/*`                                    | `lib/base/gateway/ble/protocol/`                                           |
-| `app/shell/*`                                   | `lib/src/features/shell/`                                                  |
-| `features/{name}/*`                             | `lib/src/features/{name}/`                                                 |
-| provider, `ProviderScope`                       | Bloc/Cubit, `BlocProvider`                                                 |
+| Plan path                                       | Path here                                                         |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| `core/theme/*`                                  | `lib/base/define/theme/`                                          |
+| `core/display/*`                                | `lib/base/gateway/display/`                                       |
+| `core/layout/*`                                 | `lib/src/shared/helpers/layout/`                                  |
+| `core/result`, repository base                  | `lib/base/domain/` (`GDException`, `GDUseCase`, `GDRepository`)   |
+| `data/cache`, `CacheRepository`                 | `lib/base/gateway/cache/` (`GDCacheStore`, `GDCacheEntry`)        |
+| `core/features/*`                               | `lib/src/shared/feature_registry/`                                |
+| `core/permissions/*`                            | `lib/src/shared/permissions/`                                     |
+| `data/db/*`, tables, DAOs                       | `lib/base/gateway/database/`; feature local datasources wrap DAOs |
+| Pigeon APIs, Kotlin bridges                     | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)     |
+| `services/*` (foreground, scheduler, ble, sync) | `lib/base/gateway/{background,ble}/`                              |
+| `protocol/*`                                    | `lib/base/gateway/ble/protocol/`                                  |
+| `app/shell/*`                                   | `lib/src/features/shell/`                                         |
+| `features/{name}/*`                             | `lib/src/features/{name}/`                                        |
+| provider, `ProviderScope`                       | Bloc/Cubit, `BlocProvider`                                        |
 
 ## When to Reference This File
 
