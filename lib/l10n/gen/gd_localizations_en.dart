@@ -16,4 +16,35 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get appUnknownError => 'Something went wrong. Please try again.';
+
+  @override
+  String get homeSettingsAction => 'Settings';
+
+  @override
+  String get settingsBackAction => 'Dashboard';
+
+  @override
+  String get settingsModulesNavLabel => 'Modules';
+
+  @override
+  String get settingsModulesTitle => 'Modules';
+
+  @override
+  String settingsModulesSummary(int active, int total) {
+    return '$active of $total on · off = no service, no page';
+  }
+
+  @override
+  String settingsModuleBlockedLabel(String module) {
+    return 'Turn on $module first';
+  }
+
+  @override
+  String get settingsModulesEmptyBody => 'No modules yet.';
+
+  @override
+  String get settingsModulesLoadError => 'Couldn\'t load the modules. Please try again.';
+
+  @override
+  String get settingsModuleToggleError => 'Couldn\'t save the change. Please try again.';
 }
