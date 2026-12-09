@@ -1,0 +1,79 @@
+name: Device tests
+
+# integration_test/ calls the real Kotlin side through Pigeon, so it needs an Android device;
+# it runs only when that side, a Pigeon schema or a device test changes.
+on:
+  pull_request:
+    paths:
+      - android/**
+      - integration_test/**
+      - lib/base/gateway/platform/**
+      - pigeons/**
+      - tool/pigeon.dart
+      - pubspec.yaml
+      - pubspec.lock
+      - .github/workflows/device-tests.yml
+  push:
+    branches: [main]
+    paths:
+      - android/**
+      - integration_test/**
+      - lib/base/gateway/platform/**
+      - pigeons/**
+      - tool/pigeon.dart
+      - pubspec.yaml
+      - pubspec.lock
+      - .github/workflows/device-tests.yml
+  workflow_dispatch:
+
+concurrency:
+  group: device-tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Integration tests on Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read Flutter version from .fvmrc
+        id: fvm
+        run: |
+          version=$(jq -re .flutter .fvmrc)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Lets the emulator use hardware acceleration on the Linux runner.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # API 34 (Android 14), the version the OnePlus Ace 3 shipped with.
+      - name: Run integration tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: flutter test integration_test -d emulator-5554
