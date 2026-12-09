@@ -19,6 +19,7 @@
 | `.ai/rules/WIDGET_GUIDE.md`     | Building UI, data shaping before rendering                                            |
 | `.ai/rules/LOGGING.md`          | Adding logs, auditing error paths, deciding what/where to log                         |
 | `.ai/rules/LOCALIZATION.md`     | Adding or changing user-facing text, showing dates, numbers or durations              |
+| `.ai/rules/CACHING.md`          | Caching an API response, reading `GDCacheStore`, showing stale data offline           |
 | `CLAUDE.md`                     | **(This file)** Workflow, code conventions, naming, ordering, validation              |
 
 Minimum reads per task type:
@@ -28,14 +29,14 @@ Minimum reads per task type:
 - UI-only change: `WIDGET_GUIDE.md` + `STATE_MANAGEMENT.md` (+ `LOCALIZATION.md` when it adds or changes text)
 - Logging or error paths: `LOGGING.md` + `ARCHITECTURE.md`
 
-Rule files not written yet: `API_GUIDE.md` (with the first Dio client), `CACHING.md` (with GHD-010). Write each one when the first task needs it.
+Rule file not written yet: `API_GUIDE.md` (with the first Dio client). Write it when the first task needs it.
 
 ## Workflow
 
 - Work is split into tasks `GHD-xxx`. One task = one PR = one goal, 5–13 files (cap 15) including tests, excluding generated files (Drift, Pigeon, `pubspec.lock`). Over 15 → split into `GHD-xxxa`, `GHD-xxxb`.
 - Branch `task/GHD-xxx` from the latest `main`; PR title starts with the task ID.
 - Every Dart/Flutter command goes through FVM: `fvm flutter …`, `fvm dart …`.
-- **Ask before adding any package** (dependency or dev_dependency), naming the package and why. Packages already approved but not added yet: `get_it`, `fpdart`, `equatable` (add with their first real use).
+- **Ask before adding any package** (dependency or dev_dependency), naming the package and why. Packages already approved but not added yet: `get_it` (add with its first real use).
 - In `pubspec.yaml`, every package (SDK ones included) has a one-line comment above it saying what it does, plus any version-pin reason; one blank line between packages.
 - Public repository: never commit keys, tokens, pairing keys, real notification content or real logs.
 
@@ -104,7 +105,7 @@ Rule files not written yet: `API_GUIDE.md` (with the first Dio client), `CACHING
 
 ### UseCase Pattern
 
-- Input classes are plain immutable classes, not `EquatableMixin`, not records.
+- Input classes are plain immutable classes, not `Equatable`, not records.
 - The input class lives at the end of the use-case file unless a repository reuses it.
 
 ### Null Safety

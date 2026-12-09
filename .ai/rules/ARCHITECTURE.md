@@ -34,8 +34,8 @@ Streams (battery level, notifications, BLE telemetry, settings) follow the same 
 
 - Implement the domain interface; map models to entities (mapper beside the impl: `{feature}_repo_mapper.dart`).
 - May coordinate several datasources but MUST NOT call other repositories.
-- Catch everything at the boundary: `on GDException catch (e) → Left(e)`, any other error → `Left(GDUnknownException(error: e))`. Nothing throws past a repository.
-- Own domain-level caching (what to cache, staleness/TTL).
+- Catch everything at the boundary: impls mix in `GDRepository` and wrap each call in `guard(() async => …)` (or a stream in `guardStream`). A thrown `GDException` comes back as that `Left`, any other error as `Left(GDUnknownException(error, stackTrace))`. Nothing throws past a repository.
+- Own domain-level caching (what to cache, staleness/TTL) through a local datasource over `GDCacheStore` (`CACHING.md`).
 
 **Datasources** (`data/datasources/{local|remote|platform|ble}/`)
 
@@ -49,11 +49,13 @@ Streams (battery level, notifications, BLE telemetry, settings) follow the same 
 
 ### Domain Layer
 
-**Entities** (`domain/entities/`): `@immutable final class … with EquatableMixin`; no Flutter or data-layer imports (enum color/icon constants excepted, see `CLAUDE.md`).
+**Entities** (`domain/entities/`): `@immutable final class … with Equatable`; no Flutter or data-layer imports (enum color/icon constants excepted, see `CLAUDE.md`).
 
 **Repository interfaces** (`domain/repositories/`): `abstract class`, returning `Either<GDException, T>` or `Stream<…>`.
 
-**Use cases** (`domain/usecases/`): one operation each, `with GDUseCase<Input, Output>`; call repositories only, never another use case.
+**Use cases** (`domain/usecases/`): one operation each, `with GDUseCase<Input, Output>` (a stream: `GDStreamUseCase`); call repositories only, never another use case.
+
+**Failures** (`lib/base/domain/exceptions/gd_exception.dart`): `GDException` is sealed; add a `final` subtype in that file for each failure the UI tells apart, with its own `getMessage(GDLocalizations strings)` key (`LOCALIZATION.md`). Anything unrecognised is `GDUnknownException`.
 
 ### Presentation Layer
 
