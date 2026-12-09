@@ -12,6 +12,57 @@
   "@appUnknownError": {
     "description": "Shown when an action fails for a reason the app does not recognise."
   },
+  "appDurationMinutes": "{minutes}m",
+  "@appDurationMinutes": {
+    "description": "A duration under an hour, e.g. 52m. m is the short unit for minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "appDurationHours": "{hours}h",
+  "@appDurationHours": {
+    "description": "A duration of whole hours, e.g. 2h. h is the short unit for hours.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "appDurationHoursMinutes": "{hours}h {minutes}m",
+  "@appDurationHoursMinutes": {
+    "description": "A duration under a day, e.g. 1h 52m.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "appDurationDays": "{days}d",
+  "@appDurationDays": {
+    "description": "A duration of whole days, e.g. 3d. d is the short unit for days.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "appDurationDaysHours": "{days}d {hours}h",
+  "@appDurationDaysHours": {
+    "description": "A duration of a day or more, e.g. 3d 4h.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "homeSettingsAction": "Settings",
   "@homeSettingsAction": {
     "description": "Tooltip and screen-reader label of the gear button on the home screen that opens Settings."
@@ -60,5 +111,33 @@
   "settingsModuleToggleError": "Couldn't save the change. Please try again.",
   "@settingsModuleToggleError": {
     "description": "Brief message after switching a feature on or off fails to save."
+  },
+  "settingsDisplayNavLabel": "Display",
+  "@settingsDisplayNavLabel": {
+    "description": "Settings side menu item for screen and language options."
+  },
+  "settingsDisplayTitle": "Display",
+  "@settingsDisplayTitle": {
+    "description": "Heading of the Settings section with screen and language options."
+  },
+  "settingsLanguageLabel": "Language",
+  "@settingsLanguageLabel": {
+    "description": "Label above the choice of app language in Settings › Display."
+  },
+  "settingsLanguageSystemLabel": "System",
+  "@settingsLanguageSystemLabel": {
+    "description": "Language choice that follows the phone language. Short: it shares a row with EN and VI."
+  },
+  "settingsLanguageEnglishLabel": "EN",
+  "@settingsLanguageEnglishLabel": {
+    "description": "Language choice for English, shown as its two-letter code in every language."
+  },
+  "settingsLanguageVietnameseLabel": "VI",
+  "@settingsLanguageVietnameseLabel": {
+    "description": "Language choice for Vietnamese, shown as its two-letter code in every language."
+  },
+  "settingsLanguageSaveError": "Couldn't change the language. Please try again.",
+  "@settingsLanguageSaveError": {
+    "description": "Brief message after picking a language fails to save."
   }
 }

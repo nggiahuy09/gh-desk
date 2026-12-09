@@ -18,6 +18,21 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appUnknownError => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 
   @override
+  String appDurationMinutes(int minutes) => '${minutes}p';
+
+  @override
+  String appDurationHours(int hours) => '${hours}g';
+
+  @override
+  String appDurationHoursMinutes(int hours, int minutes) => '${hours}g ${minutes}p';
+
+  @override
+  String appDurationDays(int days) => '${days}n';
+
+  @override
+  String appDurationDaysHours(int days, int hours) => '${days}n ${hours}g';
+
+  @override
   String get homeSettingsAction => 'Cài đặt';
 
   @override
@@ -30,14 +45,10 @@ class GDLocalizationsVi extends GDLocalizations {
   String get settingsModulesTitle => 'Tính năng';
 
   @override
-  String settingsModulesSummary(int active, int total) {
-    return 'Bật $active/$total · tắt = không chạy, ẩn trang';
-  }
+  String settingsModulesSummary(int active, int total) => 'Bật $active/$total · tắt = không chạy, ẩn trang';
 
   @override
-  String settingsModuleBlockedLabel(String module) {
-    return 'Cần bật $module trước';
-  }
+  String settingsModuleBlockedLabel(String module) => 'Cần bật $module trước';
 
   @override
   String get settingsModulesEmptyBody => 'Chưa có tính năng nào.';
@@ -47,4 +58,25 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get settingsModuleToggleError => 'Không lưu được thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get settingsDisplayNavLabel => 'Hiển thị';
+
+  @override
+  String get settingsDisplayTitle => 'Hiển thị';
+
+  @override
+  String get settingsLanguageLabel => 'Ngôn ngữ';
+
+  @override
+  String get settingsLanguageSystemLabel => 'Hệ thống';
+
+  @override
+  String get settingsLanguageEnglishLabel => 'EN';
+
+  @override
+  String get settingsLanguageVietnameseLabel => 'VI';
+
+  @override
+  String get settingsLanguageSaveError => 'Không đổi được ngôn ngữ. Vui lòng thử lại.';
 }

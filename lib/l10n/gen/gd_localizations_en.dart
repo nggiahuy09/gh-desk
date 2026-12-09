@@ -18,6 +18,21 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appUnknownError => 'Something went wrong. Please try again.';
 
   @override
+  String appDurationMinutes(int minutes) => '${minutes}m';
+
+  @override
+  String appDurationHours(int hours) => '${hours}h';
+
+  @override
+  String appDurationHoursMinutes(int hours, int minutes) => '${hours}h ${minutes}m';
+
+  @override
+  String appDurationDays(int days) => '${days}d';
+
+  @override
+  String appDurationDaysHours(int days, int hours) => '${days}d ${hours}h';
+
+  @override
   String get homeSettingsAction => 'Settings';
 
   @override
@@ -30,14 +45,10 @@ class GDLocalizationsEn extends GDLocalizations {
   String get settingsModulesTitle => 'Modules';
 
   @override
-  String settingsModulesSummary(int active, int total) {
-    return '$active of $total on · off = no service, no page';
-  }
+  String settingsModulesSummary(int active, int total) => '$active of $total on · off = no service, no page';
 
   @override
-  String settingsModuleBlockedLabel(String module) {
-    return 'Turn on $module first';
-  }
+  String settingsModuleBlockedLabel(String module) => 'Turn on $module first';
 
   @override
   String get settingsModulesEmptyBody => 'No modules yet.';
@@ -47,4 +58,25 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get settingsModuleToggleError => 'Couldn\'t save the change. Please try again.';
+
+  @override
+  String get settingsDisplayNavLabel => 'Display';
+
+  @override
+  String get settingsDisplayTitle => 'Display';
+
+  @override
+  String get settingsLanguageLabel => 'Language';
+
+  @override
+  String get settingsLanguageSystemLabel => 'System';
+
+  @override
+  String get settingsLanguageEnglishLabel => 'EN';
+
+  @override
+  String get settingsLanguageVietnameseLabel => 'VI';
+
+  @override
+  String get settingsLanguageSaveError => 'Couldn\'t change the language. Please try again.';
 }
