@@ -120,9 +120,9 @@ Feature groups with several screens:
 
 Every feature is switchable in Settings through the feature registry (`lib/src/shared/feature_registry/`). A feature that adds a page, a background job or a permission must register with it and stop cleanly when it is not active.
 
-- Each feature declares one `FeatureModuleEntity(dependsOn, id, enabledByDefault: …)` and adds it to the `FeatureRegistry` list in `GDInjection`; that order is the Settings order. Ids are lowerCamelCase; a module may only depend on modules declared before it. `FeatureRegistry` throws `ArgumentError` otherwise, so a bad declaration fails at startup and in tests.
+- Each feature declares one `FeatureModuleEntity(dependsOn: …, id: …, enabledByDefault: …, title: …)` and adds it to the `FeatureRegistry` list in `GDInjection`; `title` is a top-level function returning the feature's ARB string (`String _weatherTitle(GDLocalizations strings) => strings.weatherModuleTitle;`), so the declaration stays `const`. The list order is the Settings order. Ids are lowerCamelCase; a module may only depend on modules declared before it. `FeatureRegistry` throws `ArgumentError` otherwise, so a bad declaration fails at startup and in tests.
 - The user's switch is stored as a bool under the settings key `feature.<id>.enabled`; a module never switched uses `enabledByDefault`.
-- `WatchFeatureStatusesUseCase` emits a `FeatureStatusEntity` per module on every switch change: `isEnabled` is the switch Settings shows, `isActive` is enabled with every dependency active. Pages, services and permission requests follow `isActive`.
+- `WatchFeatureStatusesUseCase` emits a `FeatureStatusEntity` per module on every switch change: `isEnabled` is the switch Settings shows, `blockedBy` is the first dependency that is not active, and `isActive` is enabled and not blocked. Pages, services and permission requests follow `isActive`.
 - `SetFeatureEnabledUseCase` writes only that module's switch. Modules depending on it keep their own switch and stop or resume through `isActive`.
 - A stored flag that is not a bool is left out with a warning, so that module falls back to `enabledByDefault`. A row that is not valid JSON still fails the read as a `Left`, as everywhere in `SettingsDao`.
 

@@ -1,13 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_registry.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_status_entity.dart';
 
-const _clock = FeatureModuleEntity([], 'clock', enabledByDefault: true);
-const _notifications = FeatureModuleEntity([], 'notifications', enabledByDefault: false);
-const _pcLink = FeatureModuleEntity([], 'pcLink', enabledByDefault: true);
-const _pcClipboard = FeatureModuleEntity(['pcLink'], 'pcClipboard', enabledByDefault: true);
-const _pcClipboardHistory = FeatureModuleEntity(['pcClipboard'], 'pcClipboardHistory', enabledByDefault: true);
+const _clock = FeatureModuleEntity(dependsOn: [], id: 'clock', enabledByDefault: true, title: _title);
+const _notifications = FeatureModuleEntity(dependsOn: [], id: 'notifications', enabledByDefault: false, title: _title);
+const _pcLink = FeatureModuleEntity(dependsOn: [], id: 'pcLink', enabledByDefault: true, title: _title);
+const _pcClipboard = FeatureModuleEntity(dependsOn: ['pcLink'], id: 'pcClipboard', enabledByDefault: true, title: _title);
+const _pcClipboardHistory = FeatureModuleEntity(dependsOn: ['pcClipboard'], id: 'pcClipboardHistory', enabledByDefault: true, title: _title);
 
 void main() {
   group('construction', () {
@@ -38,17 +39,21 @@ void main() {
 
     test('rejects an id that is not lowerCamelCase', () {
       for (final id in ['', 'Clock', 'pc_link', 'pc.link', 'pc-link', '1clock']) {
-        expect(() => FeatureRegistry([FeatureModuleEntity(const [], id, enabledByDefault: true)]), throwsArgumentError, reason: id);
+        expect(
+          () => FeatureRegistry([FeatureModuleEntity(dependsOn: const [], id: id, enabledByDefault: true, title: _title)]),
+          throwsArgumentError,
+          reason: id,
+        );
       }
     });
 
     test('rejects an id declared twice', () {
-      expect(() => FeatureRegistry(const [_clock, FeatureModuleEntity([], 'clock', enabledByDefault: false)]), throwsArgumentError);
+      expect(() => FeatureRegistry(const [_clock, FeatureModuleEntity(dependsOn: [], id: 'clock', enabledByDefault: false, title: _title)]), throwsArgumentError);
     });
 
     test('rejects a dependency that is unknown, declared later or the module itself', () {
-      const selfDependent = FeatureModuleEntity(['clock'], 'clock', enabledByDefault: true);
-      const unknownDependency = FeatureModuleEntity(['weather'], 'clock', enabledByDefault: true);
+      const selfDependent = FeatureModuleEntity(dependsOn: ['clock'], id: 'clock', enabledByDefault: true, title: _title);
+      const unknownDependency = FeatureModuleEntity(dependsOn: ['weather'], id: 'clock', enabledByDefault: true, title: _title);
 
       expect(() => FeatureRegistry(const [unknownDependency]), throwsArgumentError);
       expect(() => FeatureRegistry(const [_pcClipboard, _pcLink]), throwsArgumentError);
@@ -60,40 +65,52 @@ void main() {
     final registry = FeatureRegistry(const [_clock, _notifications, _pcLink, _pcClipboard, _pcClipboardHistory]);
 
     test('a module never switched uses its default', () {
-      expect(registry.resolve(const {}), const [
-        FeatureStatusEntity(_clock, isActive: true, isEnabled: true),
-        FeatureStatusEntity(_notifications, isActive: false, isEnabled: false),
-        FeatureStatusEntity(_pcLink, isActive: true, isEnabled: true),
-        FeatureStatusEntity(_pcClipboard, isActive: true, isEnabled: true),
-        FeatureStatusEntity(_pcClipboardHistory, isActive: true, isEnabled: true),
+      final statuses = registry.resolve(const {});
+
+      expect(statuses, const [
+        FeatureStatusEntity(module: _clock, isEnabled: true),
+        FeatureStatusEntity(module: _notifications, isEnabled: false),
+        FeatureStatusEntity(module: _pcLink, isEnabled: true),
+        FeatureStatusEntity(module: _pcClipboard, isEnabled: true),
+        FeatureStatusEntity(module: _pcClipboardHistory, isEnabled: true),
       ]);
+      expect(statuses.map((status) => status.isActive), [true, false, true, true, true]);
     });
 
     test('a stored switch overrides the default either way', () {
       final statuses = registry.resolve(const {'clock': false, 'notifications': true});
 
-      expect(statuses[0], const FeatureStatusEntity(_clock, isActive: false, isEnabled: false));
-      expect(statuses[1], const FeatureStatusEntity(_notifications, isActive: true, isEnabled: true));
+      expect(statuses[0], const FeatureStatusEntity(module: _clock, isEnabled: false));
+      expect(statuses[0].isActive, isFalse);
+      expect(statuses[1], const FeatureStatusEntity(module: _notifications, isEnabled: true));
+      expect(statuses[1].isActive, isTrue);
     });
 
-    test('a disabled dependency stops the whole chain below it but leaves their switches on', () {
+    test('a disabled dependency blocks the whole chain below it but leaves their switches on', () {
       final statuses = registry.resolve(const {'pcLink': false});
 
       expect(statuses.sublist(2), const [
-        FeatureStatusEntity(_pcLink, isActive: false, isEnabled: false),
-        FeatureStatusEntity(_pcClipboard, isActive: false, isEnabled: true),
-        FeatureStatusEntity(_pcClipboardHistory, isActive: false, isEnabled: true),
+        FeatureStatusEntity(module: _pcLink, isEnabled: false),
+        FeatureStatusEntity(module: _pcClipboard, isEnabled: true, blockedBy: _pcLink),
+        FeatureStatusEntity(module: _pcClipboardHistory, isEnabled: true, blockedBy: _pcClipboard),
       ]);
+      expect(statuses.sublist(2).map((status) => status.isActive), [false, false, false]);
     });
 
-    test('a disabled middle module stops only the modules below it', () {
+    test('a disabled middle module blocks only the modules below it', () {
       final statuses = registry.resolve(const {'pcClipboard': false});
 
       expect(statuses.sublist(2), const [
-        FeatureStatusEntity(_pcLink, isActive: true, isEnabled: true),
-        FeatureStatusEntity(_pcClipboard, isActive: false, isEnabled: false),
-        FeatureStatusEntity(_pcClipboardHistory, isActive: false, isEnabled: true),
+        FeatureStatusEntity(module: _pcLink, isEnabled: true),
+        FeatureStatusEntity(module: _pcClipboard, isEnabled: false),
+        FeatureStatusEntity(module: _pcClipboardHistory, isEnabled: true, blockedBy: _pcClipboard),
       ]);
+    });
+
+    test('a module switched off is still reported as blocked when its dependency is off', () {
+      final statuses = registry.resolve(const {'pcLink': false, 'pcClipboard': false});
+
+      expect(statuses[3], const FeatureStatusEntity(module: _pcClipboard, isEnabled: false, blockedBy: _pcLink));
     });
 
     test('flags for ids the registry does not declare are ignored', () {
@@ -105,3 +122,5 @@ void main() {
     });
   });
 }
+
+String _title(GDLocalizations strings) => 'Module';

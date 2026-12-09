@@ -5,14 +5,17 @@ import 'feature_module_entity.dart';
 
 @immutable
 final class FeatureStatusEntity with Equatable {
-  const FeatureStatusEntity(this.module, {required this.isActive, required this.isEnabled});
+  const FeatureStatusEntity({required this.module, required this.isEnabled, this.blockedBy});
 
+  // The first module this one depends on that is not active; null when nothing blocks it.
+  final FeatureModuleEntity? blockedBy;
   final FeatureModuleEntity module;
-  // Enabled and every module it depends on is active: only then may it show a page or run a service.
-  final bool isActive;
   // The user's switch, or the module's default until it is first switched.
   final bool isEnabled;
 
+  // Only an active module may show a page or run a service.
+  bool get isActive => isEnabled && blockedBy == null;
+
   @override
-  List<Object?> get props => [module, isActive, isEnabled];
+  List<Object?> get props => [blockedBy, module, isEnabled];
 }
