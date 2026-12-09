@@ -1,0 +1,48 @@
+import 'package:flutter/foundation.dart';
+
+import 'feature_module_entity.dart';
+import 'feature_status_entity.dart';
+
+// Every switchable module, in the order Settings and the page shell list them.
+@immutable
+final class FeatureRegistry {
+  // Throws ArgumentError for an id that is not lowerCamelCase or is declared twice, and for a dependency not declared earlier in the list.
+  FeatureRegistry(List<FeatureModuleEntity> modules) : _modules = List.unmodifiable(modules) {
+    _validate();
+  }
+
+  final List<FeatureModuleEntity> _modules;
+
+  // One segment of the settings key `feature.<id>.enabled`, and the same style as cache keys.
+  static final _idPattern = RegExp(r'^[a-z][a-zA-Z0-9]*$');
+
+  List<String> get ids => List.unmodifiable(_modules.map((module) => module.id));
+
+  List<FeatureModuleEntity> get modules => _modules;
+
+  // A flag missing from enabledFlags falls back to the module's default. Dependencies are declared earlier, so one pass in order settles each chain.
+  List<FeatureStatusEntity> resolve(Map<String, bool> enabledFlags) {
+    final activeIds = <String>{};
+    final statuses = <FeatureStatusEntity>[];
+    for (final module in _modules) {
+      final isEnabled = enabledFlags[module.id] ?? module.enabledByDefault;
+      final isActive = isEnabled && module.dependsOn.every(activeIds.contains);
+      if (isActive) activeIds.add(module.id);
+      statuses.add(FeatureStatusEntity(module, isActive: isActive, isEnabled: isEnabled));
+    }
+    return List.unmodifiable(statuses);
+  }
+
+  // Requiring dependencies to come first also rules out self-dependencies and cycles.
+  void _validate() {
+    final declaredIds = <String>{};
+    for (final module in _modules) {
+      if (!_idPattern.hasMatch(module.id)) throw ArgumentError.value(module.id, 'id', 'must be lowerCamelCase');
+      if (declaredIds.contains(module.id)) throw ArgumentError.value(module.id, 'id', 'is declared twice');
+      for (final dependency in module.dependsOn) {
+        if (!declaredIds.contains(dependency)) throw ArgumentError.value(dependency, 'dependsOn', '${module.id} may only depend on modules declared before it');
+      }
+      declaredIds.add(module.id);
+    }
+  }
+}
