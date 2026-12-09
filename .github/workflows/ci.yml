@@ -54,12 +54,13 @@ jobs:
       - name: Install SQLite
         run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends libsqlite3-dev
 
-      # Generated Drift code, the schema dump and gen-l10n output are committed, so they must match their sources.
+      # Generated Drift code, the schema dump, gen-l10n and Pigeon output are committed, so they must match their sources.
       - name: Check generated code
         run: |
           dart run build_runner build
           dart run drift_dev make-migrations
           flutter gen-l10n
+          dart run tool/pigeon.dart
           git status --porcelain
           test -z "$(git status --porcelain)"
 
