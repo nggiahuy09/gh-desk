@@ -97,6 +97,24 @@ void main() {
     await states;
     expect(repository.writes, [('clock', false), ('clock', false)]);
   });
+  test('a failed toggle while a read error is showing keeps the error instead of an empty list', () async {
+    await getIt.reset();
+    repository = FakeFeatureRegistryRepository(_failure);
+    registerFeatureRegistry(_modules, repository);
+    final bloc = SettingsModulesBloc();
+    addTearDown(bloc.close);
+    await bloc.stream.first;
+    await pumpEventQueue();
+    repository.emitFailure(_failure);
+    await pumpEventQueue();
+    expect(bloc.state, const SettingsModulesLoadErrorState());
+
+    bloc.add(const SettingsModuleToggleEvent(_clock, isEnabled: false));
+    await pumpEventQueue();
+
+    expect(repository.writes, [('clock', false)]);
+    expect(bloc.state, const SettingsModulesLoadErrorState());
+  });
 }
 
 String _title(GDLocalizations strings) => 'Module';

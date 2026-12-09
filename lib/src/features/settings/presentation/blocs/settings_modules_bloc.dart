@@ -41,14 +41,15 @@ final class SettingsModulesBloc extends Bloc<SettingsModulesEvent, SettingsModul
 
   // The switch follows the watched statuses, so a successful write needs no emit here.
   // Re-emitting the loaded list first lets a repeated failure reach the listener again.
+  // With no statuses a read error is showing, so neither emit may replace it with an empty list.
   Future<void> _toggleEventHandler(SettingsModuleToggleEvent event, Emitter<SettingsModulesState> emit) async {
-    emit(SettingsModulesLoadedState(statuses: state.statuses));
+    if (state.statuses.isNotEmpty) emit(SettingsModulesLoadedState(statuses: state.statuses));
 
     final result = await _setEnabled.execute(SetFeatureEnabledInput(event.module, isEnabled: event.isEnabled));
     result.fold(
       (failure) {
         _log.severe('Switching module ${event.module.id} failed', failure.error, failure.stackTrace);
-        emit(SettingsModuleToggleErrorState(statuses: state.statuses));
+        if (state.statuses.isNotEmpty) emit(SettingsModuleToggleErrorState(statuses: state.statuses));
       },
       (_) => _log.info('Module ${event.module.id} switched ${event.isEnabled ? 'on' : 'off'}'),
     );
