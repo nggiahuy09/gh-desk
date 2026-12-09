@@ -13,14 +13,17 @@ void main() {
     addTearDown(database.close);
   });
 
-  test('a new database is created at schema v1 with the settings table', () async {
+  test('a new database is created at schema v2 with every table', () async {
     final records = captureLogs();
 
-    final columns = await database.customSelect("SELECT name FROM pragma_table_info('settings') ORDER BY cid").map((row) => row.read<String>('name')).get();
+    final tables = await database
+        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+        .map((row) => row.read<String>('name'))
+        .get();
 
-    expect(columns, ['key', 'value']);
-    expect(await _pragma(database, 'user_version'), 1);
-    expect(records.where((r) => r.level == Level.INFO).map((r) => r.message), ['Database opened at v1 (was new)']);
+    expect(tables, ['reminder_logs', 'reminders', 'settings', 'water_logs']);
+    expect(await _pragma(database, 'user_version'), 2);
+    expect(records.where((r) => r.level == Level.INFO).map((r) => r.message), ['Database opened at v2 (was new)']);
   });
 
   test('foreign keys are enforced on every connection', () async {

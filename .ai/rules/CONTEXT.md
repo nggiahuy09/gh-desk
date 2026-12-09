@@ -79,6 +79,11 @@ pigeons/                   # Pigeon schemas (GHD-011)
 - Changing the schema: bump `schemaVersion`, run `fvm dart run build_runner build`, then `fvm dart run drift_dev make-migrations` (writes `drift_schemas/`, the step-by-step migration helper and migration tests from v2 on), then write the step in `onUpgrade`.
 - Tests open `GDDatabase(NativeDatabase.memory())`; on Linux this needs the system `libsqlite3-dev`.
 - `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`); read, watch, write and remove go through `SettingsDao`. Each `read`/`watch` passes a decoder that builds the typed value (`List<String>.from(json as List<Object?>)`), because JSON lists and maps decode as `dynamic`.
+- `reminders` (`RemindersDao`): built-in types have a null title (the UI shows the localized name); the rule is `interval` (`interval_minutes`) or `daily` (`daily_at_minute`); times of day are minutes after midnight, and active hours with from > to run past midnight. CHECK constraints reject any other combination.
+- `reminder_logs` (`RemindersDao`): one row per firing; `outcome` (done, snoozed, skipped, missed) and `resolved_at` stay null until it is answered, and `resolveLog` changes only an unresolved log. Deleting a reminder deletes its logs.
+- `water_logs` (`WaterLogsDao`): one row per glass (ml > 0). Daily goal and glass size are `settings` keys.
+- DateTimes are stored as text with their own UTC offset. Drift's `where` comparisons already compare instants; `ORDER BY` sees the text, so order by `column.julianday`. Day ranges are `[from, to)`, computed by the caller in local time.
+- Enums stored with `textEnum` are saved by name: renaming a value needs a migration.
 
 ## Plan Path Mapping
 
