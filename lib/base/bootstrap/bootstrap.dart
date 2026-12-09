@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 
+import '../../di/injection.dart';
 import '../define/theme/gd_fonts.dart';
 import '../gateway/display/gd_display_service.dart';
 import '../logging/gd_bloc_observer.dart';
@@ -21,6 +22,7 @@ void bootstrap(Widget Function() builder) {
       GDFonts.init();
       installGlobalErrorHandlers();
       Bloc.observer = const GDBlocObserver();
+      GDInjection.inject();
       _log.info('Starting GH Deck');
       await GDDisplayService().start();
       runApp(builder.call());

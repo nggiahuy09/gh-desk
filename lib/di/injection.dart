@@ -1,0 +1,18 @@
+import '../base/gateway/database/gd_database.dart';
+import '../src/shared/feature_registry/data/datasources/feature_registry_local_datasrc.dart';
+import '../src/shared/feature_registry/data/repositories/feature_registry_repo_impl.dart';
+import '../src/shared/feature_registry/domain/entities/feature_registry.dart';
+import '../src/shared/feature_registry/domain/repositories/feature_registry_repo.dart';
+import 'di.dart';
+
+abstract final class GDInjection {
+  // Lazy singletons: the database file opens on its first query, not before runApp.
+  static void inject() {
+    getIt
+      ..registerLazySingleton(GDDatabase.open, dispose: (database) => database.close())
+      // Every feature's module, in the order Settings lists them.
+      ..registerSingleton(FeatureRegistry(const []))
+      ..registerLazySingleton(() => FeatureRegistryLocalDatasource(getIt.get<GDDatabase>().settingsDao))
+      ..registerLazySingleton<FeatureRegistryRepository>(FeatureRegistryRepositoryImpl.new);
+  }
+}

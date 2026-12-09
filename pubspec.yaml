@@ -51,6 +51,9 @@ dependencies:
   # Either<GDException, T> returned by repositories and use cases
   fpdart: ^1.2.0
 
+  # Service locator for the database, datasources and repositories (lib/di)
+  get_it: ^9.3.0
+
   # Declarative routing (GDRoutes)
   go_router: ^17.2.3
 
