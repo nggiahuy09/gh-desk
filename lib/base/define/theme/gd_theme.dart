@@ -36,6 +36,11 @@ abstract final class GDTheme {
       ),
       dividerColor: colors.line,
       scaffoldBackgroundColor: colors.background,
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStatePropertyAll(colors.surface),
+        trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? colors.text : colors.line),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
     );
   }
 }
