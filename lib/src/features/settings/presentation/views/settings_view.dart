@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../base/define/theme/gd_dimens.dart';
+import '../../../../../base/define/theme/gd_theme.dart';
+import '../../../../../base/routes/router.dart';
+import '../../../../../l10n/gd_strings.dart';
+import '../../../../shared/feature_registry/domain/entities/feature_status_entity.dart';
+import '../../../../shared/helpers/layout/gd_layout.dart';
+import '../blocs/settings_modules_bloc.dart';
+
+final class SettingsView extends StatelessWidget {
+  const SettingsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.gdStrings;
+
+    return BlocListener<SettingsModulesBloc, SettingsModulesState>(
+      listenWhen: (_, next) => next is SettingsModuleToggleErrorState,
+      listener: (context, _) => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(strings.settingsModuleToggleError))),
+      child: const Scaffold(
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SettingsNav(),
+            Expanded(child: SafeArea(left: false, child: _ModulesSection())),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _SettingsNav extends StatelessWidget {
+  const _SettingsNav();
+
+  // Pushed from Home it pops back; opened directly it has nothing to pop.
+  void _onBackTap(BuildContext context) => context.canPop() ? context.pop() : context.go(GDRoutes.home);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.gdStrings;
+
+    return ColoredBox(
+      color: context.gdColors.fill,
+      child: SafeArea(
+        right: false,
+        child: SizedBox(
+          width: context.gdLayout.scaled(184.0),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GDSpacing.s, vertical: GDSpacing.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: GDSpacing.xs,
+              children: [
+                _SettingsNavItem(label: strings.settingsBackAction, icon: Icons.chevron_left, onTap: () => _onBackTap(context)),
+                _SettingsNavItem(label: strings.settingsModulesNavLabel, isSelected: true),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _SettingsNavItem extends StatelessWidget {
+  const _SettingsNavItem({required this.label, this.icon, this.isSelected = false, this.onTap});
+
+  final IconData? icon;
+  final String label;
+  final bool isSelected;
+  final void Function()? onTap;
+
+  // Shorter than a list row, still an easy tap target.
+  static const double _minHeight = 40.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.gdColors;
+    final borderRadius = BorderRadius.circular(GDRadius.control);
+    final color = isSelected || icon != null ? colors.text : colors.textSecondary;
+
+    return Material(
+      color: isSelected ? colors.surface : Colors.transparent,
+      borderRadius: borderRadius,
+      child: InkWell(
+        borderRadius: borderRadius,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _minHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GDSpacing.s),
+            child: Row(
+              spacing: GDSpacing.s,
+              children: [
+                if (icon != null) Icon(icon, color: color, size: GDSpacing.l),
+                Flexible(
+                  child: Text(label, style: context.gdTextStyles.label.copyWith(color: color)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _ModulesSection extends StatelessWidget {
+  const _ModulesSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.gdStrings;
+    final textStyles = context.gdTextStyles;
+
+    return BlocBuilder<SettingsModulesBloc, SettingsModulesState>(
+      builder: (_, state) {
+        final statuses = state.statuses;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(GDSpacing.xl, GDSpacing.l, GDSpacing.xl, GDSpacing.xl),
+          children: [
+            Text(strings.settingsModulesTitle, style: textStyles.value),
+            if (statuses.isNotEmpty)
+              Text(
+                strings.settingsModulesSummary(statuses.where((status) => status.isActive).length, statuses.length),
+                style: textStyles.label.copyWith(color: context.gdColors.textSecondary, fontWeight: FontWeight.w400),
+              ),
+            const SizedBox(height: GDSpacing.m),
+            switch (state) {
+              SettingsModulesLoadingState() => const SizedBox.shrink(),
+              SettingsModulesLoadErrorState() => _SectionMessage(text: strings.settingsModulesLoadError),
+              SettingsModulesLoadedState() ||
+              SettingsModuleToggleErrorState() => statuses.isEmpty ? _SectionMessage(text: strings.settingsModulesEmptyBody) : _ModuleList(statuses: statuses),
+            },
+          ],
+        );
+      },
+    );
+  }
+}
+
+final class _SectionMessage extends StatelessWidget {
+  const _SectionMessage({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text, style: context.gdTextStyles.body.copyWith(color: context.gdColors.textSecondary));
+}
+
+final class _ModuleList extends StatelessWidget {
+  const _ModuleList({required this.statuses});
+
+  final List<FeatureStatusEntity> statuses;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.gdColors;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.line),
+        borderRadius: BorderRadius.circular(GDRadius.tile),
+      ),
+      child: Column(
+        children: [
+          for (final (index, status) in statuses.indexed) ...[
+            if (index > 0) Divider(color: colors.line, height: 1.0, thickness: 1.0),
+            _ModuleRow(status: status),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+final class _ModuleRow extends StatelessWidget {
+  const _ModuleRow({required this.status});
+
+  final FeatureStatusEntity status;
+
+  static const double _blockedOpacity = 0.55;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.gdStrings;
+    final textStyles = context.gdTextStyles;
+    final blockedBy = status.blockedBy;
+    final row = MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: GDSpacing.l, vertical: GDSpacing.xs),
+        child: Row(
+          spacing: GDSpacing.m,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(status.module.title.call(strings), style: textStyles.body.copyWith(fontWeight: FontWeight.w500)),
+                  if (blockedBy != null)
+                    Text(
+                      strings.settingsModuleBlockedLabel(blockedBy.title.call(strings)),
+                      style: textStyles.label.copyWith(color: context.gdColors.textSecondary, fontWeight: FontWeight.w400),
+                    ),
+                ],
+              ),
+            ),
+            Switch(
+              value: status.isEnabled,
+              onChanged: blockedBy == null ? (value) => context.read<SettingsModulesBloc>().add(SettingsModuleToggleEvent(status.module, isEnabled: value)) : null,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return blockedBy == null ? row : Opacity(opacity: _blockedOpacity, child: row);
+  }
+}

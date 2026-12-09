@@ -23,12 +23,13 @@ final class FeatureRegistry {
   // A flag missing from enabledFlags falls back to the module's default. Dependencies are declared earlier, so one pass in order settles each chain.
   List<FeatureStatusEntity> resolve(Map<String, bool> enabledFlags) {
     final activeIds = <String>{};
+    final modulesById = {for (final module in _modules) module.id: module};
     final statuses = <FeatureStatusEntity>[];
     for (final module in _modules) {
-      final isEnabled = enabledFlags[module.id] ?? module.enabledByDefault;
-      final isActive = isEnabled && module.dependsOn.every(activeIds.contains);
-      if (isActive) activeIds.add(module.id);
-      statuses.add(FeatureStatusEntity(module, isActive: isActive, isEnabled: isEnabled));
+      final blockedById = module.dependsOn.where((id) => !activeIds.contains(id)).firstOrNull;
+      final status = FeatureStatusEntity(module: module, isEnabled: enabledFlags[module.id] ?? module.enabledByDefault, blockedBy: modulesById[blockedById]);
+      if (status.isActive) activeIds.add(module.id);
+      statuses.add(status);
     }
     return List.unmodifiable(statuses);
   }

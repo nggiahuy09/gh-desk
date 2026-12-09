@@ -109,6 +109,60 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get appUnknownError;
+
+  /// Tooltip and screen-reader label of the gear button on the home screen that opens Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get homeSettingsAction;
+
+  /// First item of the Settings side menu; goes back to the dashboard (home screen).
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get settingsBackAction;
+
+  /// Settings side menu item for the list of features the user can switch on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get settingsModulesNavLabel;
+
+  /// Heading of the Settings section listing every feature with an on/off switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get settingsModulesTitle;
+
+  /// Line under the Modules heading: how many features are running, and what switching one off does.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {total} on · off = no service, no page'**
+  String settingsModulesSummary(int active, int total);
+
+  /// Shown under a feature that cannot run because a feature it needs is off; module is that other feature's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on {module} first'**
+  String settingsModuleBlockedLabel(String module);
+
+  /// Shown in the Modules section when the app has no switchable features.
+  ///
+  /// In en, this message translates to:
+  /// **'No modules yet.'**
+  String get settingsModulesEmptyBody;
+
+  /// Shown in the Modules section when the on/off states cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the modules. Please try again.'**
+  String get settingsModulesLoadError;
+
+  /// Brief message after switching a feature on or off fails to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the change. Please try again.'**
+  String get settingsModuleToggleError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

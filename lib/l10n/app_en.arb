@@ -11,5 +11,54 @@
   "appUnknownError": "Something went wrong. Please try again.",
   "@appUnknownError": {
     "description": "Shown when an action fails for a reason the app does not recognise."
+  },
+  "homeSettingsAction": "Settings",
+  "@homeSettingsAction": {
+    "description": "Tooltip and screen-reader label of the gear button on the home screen that opens Settings."
+  },
+  "settingsBackAction": "Dashboard",
+  "@settingsBackAction": {
+    "description": "First item of the Settings side menu; goes back to the dashboard (home screen)."
+  },
+  "settingsModulesNavLabel": "Modules",
+  "@settingsModulesNavLabel": {
+    "description": "Settings side menu item for the list of features the user can switch on and off."
+  },
+  "settingsModulesTitle": "Modules",
+  "@settingsModulesTitle": {
+    "description": "Heading of the Settings section listing every feature with an on/off switch."
+  },
+  "settingsModulesSummary": "{active} of {total} on · off = no service, no page",
+  "@settingsModulesSummary": {
+    "description": "Line under the Modules heading: how many features are running, and what switching one off does.",
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsModuleBlockedLabel": "Turn on {module} first",
+  "@settingsModuleBlockedLabel": {
+    "description": "Shown under a feature that cannot run because a feature it needs is off; module is that other feature's name.",
+    "placeholders": {
+      "module": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsModulesEmptyBody": "No modules yet.",
+  "@settingsModulesEmptyBody": {
+    "description": "Shown in the Modules section when the app has no switchable features."
+  },
+  "settingsModulesLoadError": "Couldn't load the modules. Please try again.",
+  "@settingsModulesLoadError": {
+    "description": "Shown in the Modules section when the on/off states cannot be read."
+  },
+  "settingsModuleToggleError": "Couldn't save the change. Please try again.",
+  "@settingsModuleToggleError": {
+    "description": "Brief message after switching a feature on or off fails to save."
   }
 }

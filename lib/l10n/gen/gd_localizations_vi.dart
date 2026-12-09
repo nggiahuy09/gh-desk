@@ -16,4 +16,35 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get appUnknownError => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
+
+  @override
+  String get homeSettingsAction => 'Cài đặt';
+
+  @override
+  String get settingsBackAction => 'Màn chính';
+
+  @override
+  String get settingsModulesNavLabel => 'Tính năng';
+
+  @override
+  String get settingsModulesTitle => 'Tính năng';
+
+  @override
+  String settingsModulesSummary(int active, int total) {
+    return 'Bật $active/$total · tắt = không chạy, ẩn trang';
+  }
+
+  @override
+  String settingsModuleBlockedLabel(String module) {
+    return 'Cần bật $module trước';
+  }
+
+  @override
+  String get settingsModulesEmptyBody => 'Chưa có tính năng nào.';
+
+  @override
+  String get settingsModulesLoadError => 'Không tải được danh sách tính năng. Vui lòng thử lại.';
+
+  @override
+  String get settingsModuleToggleError => 'Không lưu được thay đổi. Vui lòng thử lại.';
 }

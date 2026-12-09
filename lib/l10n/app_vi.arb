@@ -2,5 +2,14 @@
   "@@locale": "vi",
   "appTitle": "GH Deck",
   "appTagline": "Biến điện thoại cũ thành màn hình phụ trên bàn.",
-  "appUnknownError": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  "appUnknownError": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+  "homeSettingsAction": "Cài đặt",
+  "settingsBackAction": "Màn chính",
+  "settingsModulesNavLabel": "Tính năng",
+  "settingsModulesTitle": "Tính năng",
+  "settingsModulesSummary": "Bật {active}/{total} · tắt = không chạy, ẩn trang",
+  "settingsModuleBlockedLabel": "Cần bật {module} trước",
+  "settingsModulesEmptyBody": "Chưa có tính năng nào.",
+  "settingsModulesLoadError": "Không tải được danh sách tính năng. Vui lòng thử lại.",
+  "settingsModuleToggleError": "Không lưu được thay đổi. Vui lòng thử lại."
 }
