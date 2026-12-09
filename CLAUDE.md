@@ -36,7 +36,7 @@ Rule file not written yet: `API_GUIDE.md` (with the first Dio client). Write it 
 - Work is split into tasks `GHD-xxx`. One task = one PR = one goal, 5–13 files (cap 15) including tests, excluding generated files (Drift, Pigeon, `pubspec.lock`). Over 15 → split into `GHD-xxxa`, `GHD-xxxb`.
 - Branch `task/GHD-xxx` from the latest `main`; PR title starts with the task ID.
 - Every Dart/Flutter command goes through FVM: `fvm flutter …`, `fvm dart …`.
-- **Ask before adding any package** (dependency or dev_dependency), naming the package and why. Packages already approved but not added yet: `get_it` (add with its first real use).
+- **Ask before adding any package** (dependency or dev_dependency), naming the package and why.
 - In `pubspec.yaml`, every package (SDK ones included) has a one-line comment above it saying what it does, plus any version-pin reason; one blank line between packages.
 - Public repository: never commit keys, tokens, pairing keys, real notification content or real logs.
 

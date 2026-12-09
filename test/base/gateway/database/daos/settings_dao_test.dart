@@ -84,6 +84,50 @@ void main() {
     await emitted;
   });
 
+  test('watchMany emits the written keys among those asked for, then again on every change to any of them', () async {
+    await dao.write('app.locale', 'vi');
+    final emitted = expectLater(
+      dao.watchMany([_key, 'feature.clock.enabled'], _asBool),
+      emitsInOrder(const <Map<String, bool>>[
+        {},
+        {_key: true},
+        {_key: true, 'feature.clock.enabled': false},
+        {'feature.clock.enabled': false},
+      ]),
+    );
+
+    await pumpEventQueue();
+    await dao.write(_key, true);
+    await pumpEventQueue();
+    await dao.write('feature.clock.enabled', false);
+    await pumpEventQueue();
+    await dao.remove(_key);
+
+    await emitted;
+  });
+
+  test('watchMany with no keys emits an empty map', () async {
+    await dao.write(_key, true);
+
+    expect(await dao.watchMany(const [], _asBool).first, isEmpty);
+  });
+
+  test('watchMany reports a value its decoder rejects as an error, then emits again once the value is fixed', () async {
+    await dao.write(_key, 'yes');
+    final emitted = expectLater(
+      dao.watchMany([_key], _asBool),
+      emitsInOrder(<Object>[
+        emitsError(isA<TypeError>()),
+        const {_key: true},
+      ]),
+    );
+
+    await pumpEventQueue();
+    await dao.write(_key, true);
+
+    await emitted;
+  });
+
   test('an empty key is rejected', () async {
     await expectLater(dao.write('', true), throwsA(isA<InvalidDataException>()));
   });

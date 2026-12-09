@@ -72,13 +72,13 @@ Streams (battery level, notifications, BLE telemetry, settings) follow the same 
 
 ## Dependency Injection
 
-Added with the first repository (get_it is approved):
-
 - `lib/di/di.dart`: `final GetIt getIt = GetIt.instance;`
-- `lib/di/module/repositories_module.dart`: register datasources by concrete type (`getIt.registerLazySingleton(WeatherRemoteDatasource.new)`) and repositories by their abstract type (`getIt.registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new)`).
-- `GDInjection.inject()` runs in `bootstrap` before `runApp`.
+- `lib/di/injection.dart`: `GDInjection.inject()` registers everything and runs in `bootstrap` before `runApp`. Split it into `lib/di/module/{gateways,repositories}_module.dart` once the list grows.
+- Gateway clients with no abstraction are registered by concrete type as lazy singletons, with a `dispose` when they hold a resource: `getIt.registerLazySingleton(GDDatabase.open, dispose: (database) => database.close())`. Nothing opens before its first use.
+- Datasources by concrete type, built in the factory from their gateway client (`getIt.registerLazySingleton(() => FeatureRegistryLocalDatasource(getIt.get<GDDatabase>().settingsDao))`); repositories by their abstract type (`getIt.registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new)`).
 - Blocs build use cases at field declaration from `getIt.get<AbstractRepo>()`; repository impls resolve datasources with `getIt.get<ConcreteDatasource>()` at field declaration.
 - DI modules import each type directly, never through feature barrels. Concrete `*_repo_impl.dart` files are never exported from barrels.
+- Tests register only what the class under test resolves (a datasource over `GDDatabase(NativeDatabase.memory())`) and call `getIt.reset()` in `tearDown`.
 
 ## Module Organization
 
@@ -118,7 +118,13 @@ Feature groups with several screens:
 
 ## Feature Modules
 
-Every feature is switchable in Settings through the feature registry (GHD-012). A feature that adds a page, a background job or a permission must register with it and stop cleanly when disabled.
+Every feature is switchable in Settings through the feature registry (`lib/src/shared/feature_registry/`). A feature that adds a page, a background job or a permission must register with it and stop cleanly when it is not active.
+
+- Each feature declares one `FeatureModuleEntity(dependsOn, id, enabledByDefault: …)` and adds it to the `FeatureRegistry` list in `GDInjection`; that order is the Settings order. Ids are lowerCamelCase; a module may only depend on modules declared before it. `FeatureRegistry` throws `ArgumentError` otherwise, so a bad declaration fails at startup and in tests.
+- The user's switch is stored as a bool under the settings key `feature.<id>.enabled`; a module never switched uses `enabledByDefault`.
+- `WatchFeatureStatusesUseCase` emits a `FeatureStatusEntity` per module on every switch change: `isEnabled` is the switch Settings shows, `isActive` is enabled with every dependency active. Pages, services and permission requests follow `isActive`.
+- `SetFeatureEnabledUseCase` writes only that module's switch. Modules depending on it keep their own switch and stop or resume through `isActive`.
+- A stored flag that is not a bool is left out with a warning, so that module falls back to `enabledByDefault`. A row that is not valid JSON still fails the read as a `Left`, as everywhere in `SettingsDao`.
 
 ## Import Boundaries
 
