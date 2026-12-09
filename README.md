@@ -28,6 +28,12 @@ fvm flutter analyze
 fvm flutter test
 ```
 
+Test chạy trên máy Android thật (gọi Pigeon sang Kotlin), lấy id máy từ `fvm flutter devices`:
+
+```bash
+fvm flutter test integration_test -d <id máy>
+```
+
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) chạy đúng các bước trên cộng `dart format --set-exit-if-changed` và build APK debug cho mỗi PR và mỗi push lên `main`; phiên bản Flutter đọc từ `.fvmrc`. APK chỉ được upload làm artifact khi chạy tay (tab Actions → CI → Run workflow). File sinh tự động (Drift, Pigeon, lockfile) được đánh dấu trong `.gitattributes` để thu gọn trong diff trên GitHub; GitHub vẫn đếm chúng trong "Files changed", nhưng theo quy ước của plan thì không tính vào ngân sách file của PR.
 
 Lint dùng [very_good_analysis](https://pub.dev/packages/very_good_analysis), cấu hình trong `analysis_options.yaml`.

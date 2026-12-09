@@ -23,7 +23,8 @@ Clean Architecture with feature-driven modules and BLoC.
 | Equality           | equatable ^2.1.0, `with Equatable`          | in use (3.0 drops runtimeType ==) |
 | Local DB           | drift ^2.31.0, drift_flutter ^0.2.8         | in use (newer need Dart 3.10)     |
 | Code generation    | build_runner ^2.15.1, drift_dev ^2.31.0     | in use (newer need Dart 3.10)     |
-| Native bridge      | Pigeon (Kotlin/Swift)                       | planned GHD-011, ask first        |
+| Native bridge      | pigeon ^26.3.4 (Kotlin; Swift later)        | in use (27+ needs Dart 3.10)      |
+| On-device tests    | integration_test (SDK)                      | in use                            |
 | HTTP               | dio (Open-Meteo)                            | planned, ask first                |
 | BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
 | Background         | flutter_foreground_task                     | planned, ask first                |
@@ -70,7 +71,9 @@ lib/
     └── shared/            # Cross-feature widgets, helpers, feature registry, permissions
 test/                      # Mirrors lib/
 drift_schemas/             # One JSON dump per database schema version, read by migration tests
-pigeons/                   # Pigeon schemas (GHD-011)
+integration_test/          # On-device tests, run with `fvm flutter test integration_test -d <device>`
+pigeons/                   # Pigeon schemas, one API per file
+tool/                      # pigeon.dart: regenerates every Pigeon API
 ```
 
 ## Database
@@ -89,6 +92,18 @@ pigeons/                   # Pigeon schemas (GHD-011)
 - `devices`, `usage_snapshots` and `pomodoro_logs` are added by the tasks that first use them (GHD-078, GHD-101, GHD-110), each with its own migration.
 - DateTimes are stored as text with their own UTC offset. Drift's `where` comparisons already compare instants; `ORDER BY` sees the text, so order by `column.julianday`. Day ranges are `[from, to)`, computed by the caller in local time.
 - Enums stored with `textEnum` are saved by name: renaming a value needs a migration.
+
+## Platform Channels (Pigeon)
+
+- One API per schema, `pigeons/{name}_api.dart`, each with its own `@ConfigurePigeon`:
+  - Dart: `lib/base/gateway/platform/pigeon/{name}_api.g.dart`, `dartPackageName: 'gh_deck'`.
+  - Kotlin: `android/app/src/main/kotlin/com/gh/deck/pigeon/{Name}Api.g.kt`, package `com.gh.deck.pigeon`, with `errorClassName: '{Name}ApiError'` and `fileSpecificClassNameComponent: '{Name}Api'` so files sharing the package do not clash.
+  - Swift (`ios/Runner/{Name}Api.g.swift`) is added by the iOS task for that API. Until then a call on iOS fails with `PlatformException(channel-error)`.
+- After editing a schema: `fvm dart run tool/pigeon.dart`. The output is committed and never edited by hand; CI fails when it is stale.
+- Kotlin implementations live in `android/app/src/main/kotlin/com/gh/deck/{feature}/{Name}ApiImpl.kt`, registered in `MainActivity.configureFlutterEngine` and cleared in `cleanUpFlutterEngine`.
+- Host errors reach Dart as `PlatformException`. Only a feature's `{feature}_platform_datasrc.dart` calls a generated API; the repository's `guard` turns errors into `Left`.
+- Each API gets an on-device test in `integration_test/pigeon/`, skipped on platforms with no host side yet. `fvm flutter test` does not run them.
+- `PingApi` is the smoke test: the Kotlin side answers `pong`.
 
 ## Plan Path Mapping
 
