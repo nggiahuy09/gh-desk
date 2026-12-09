@@ -18,19 +18,29 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appUnknownError => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 
   @override
-  String appDurationMinutes(int minutes) => '${minutes}p';
+  String appDurationMinutes(int minutes) {
+    return '${minutes}p';
+  }
 
   @override
-  String appDurationHours(int hours) => '${hours}g';
+  String appDurationHours(int hours) {
+    return '${hours}g';
+  }
 
   @override
-  String appDurationHoursMinutes(int hours, int minutes) => '${hours}g ${minutes}p';
+  String appDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}g ${minutes}p';
+  }
 
   @override
-  String appDurationDays(int days) => '${days}n';
+  String appDurationDays(int days) {
+    return '${days}n';
+  }
 
   @override
-  String appDurationDaysHours(int days, int hours) => '${days}n ${hours}g';
+  String appDurationDaysHours(int days, int hours) {
+    return '${days}n ${hours}g';
+  }
 
   @override
   String get homeSettingsAction => 'Cài đặt';
@@ -45,10 +55,14 @@ class GDLocalizationsVi extends GDLocalizations {
   String get settingsModulesTitle => 'Tính năng';
 
   @override
-  String settingsModulesSummary(int active, int total) => 'Bật $active/$total · tắt = không chạy, ẩn trang';
+  String settingsModulesSummary(int active, int total) {
+    return 'Bật $active/$total · tắt = không chạy, ẩn trang';
+  }
 
   @override
-  String settingsModuleBlockedLabel(String module) => 'Cần bật $module trước';
+  String settingsModuleBlockedLabel(String module) {
+    return 'Cần bật $module trước';
+  }
 
   @override
   String get settingsModulesEmptyBody => 'Chưa có tính năng nào.';
