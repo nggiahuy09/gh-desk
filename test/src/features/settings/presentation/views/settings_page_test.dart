@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gh_deck/base/define/theme/gd_theme.dart';
+import 'package:gh_deck/app.dart';
 import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/base/routes/router.dart';
+import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
 import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
-import 'package:go_router/go_router.dart';
+import 'package:gh_deck/src/shared/locale/domain/entities/locale_preference_enum.dart';
 
 import '../../../../../helpers/fake_feature_registry.dart';
+import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
 const _clock = FeatureModuleEntity(dependsOn: [], id: 'clock', enabledByDefault: true, title: _clockTitle);
@@ -17,10 +19,17 @@ const _pcLink = FeatureModuleEntity(dependsOn: [], id: 'pcLink', enabledByDefaul
 const _macroPad = FeatureModuleEntity(dependsOn: ['pcLink'], id: 'macroPad', enabledByDefault: true, title: _macroPadTitle);
 const List<FeatureModuleEntity> _modules = [_clock, _pcLink, _macroPad];
 
+final _failure = GDUnknownException(StateError('disk'), StackTrace.empty);
+
 void main() {
   late FakeFeatureRegistryRepository repository;
+  late FakeLocaleRepository localeRepository;
 
-  setUp(() => repository = FakeFeatureRegistryRepository());
+  setUp(() {
+    repository = FakeFeatureRegistryRepository();
+    localeRepository = FakeLocaleRepository();
+    registerLocaleRepository(localeRepository);
+  });
 
   testWidgets('every registered module shows with its switch, and the summary counts the active ones', (tester) async {
     registerFeatureRegistry(_modules, repository);
@@ -59,7 +68,7 @@ void main() {
   });
 
   testWidgets('a switch that fails to save stays as it was and shows a message', (tester) async {
-    repository = FakeFeatureRegistryRepository(GDUnknownException(StateError('disk'), StackTrace.empty));
+    repository = FakeFeatureRegistryRepository(_failure);
     registerFeatureRegistry(_modules, repository);
     await _pumpSettings(tester);
 
@@ -83,7 +92,7 @@ void main() {
     registerFeatureRegistry(_modules, repository);
     await _pumpSettings(tester);
 
-    repository.emitFailure(GDUnknownException(StateError('disk'), StackTrace.empty));
+    repository.emitFailure(_failure);
     await tester.pumpAndSettle();
 
     expect(find.text("Couldn't load the modules. Please try again."), findsOneWidget);
@@ -117,9 +126,87 @@ void main() {
     }
   }
 
+  group('Display', () {
+    testWidgets('opens from the side menu with the language following the phone', (tester) async {
+      registerFeatureRegistry(_modules, repository);
+      await _pumpSettings(tester);
+
+      await _openDisplay(tester);
+
+      expect(find.text('Display'), findsNWidgets(2));
+      expect(find.text('Language'), findsOneWidget);
+      expect(_selectedLanguage(tester), 'System');
+      expect(find.byType(Switch), findsNothing);
+    });
+
+    testWidgets('picking VI stores it and shows Settings in Vietnamese at once', (tester) async {
+      registerFeatureRegistry(_modules, repository);
+      await _pumpSettings(tester);
+      await _openDisplay(tester);
+
+      await tester.tap(find.text('VI'));
+      await tester.pumpAndSettle();
+
+      expect(localeRepository.writes, [LocalePreference.vietnamese]);
+      expect(find.text('Hiển thị'), findsNWidgets(2));
+      expect(find.text('Ngôn ngữ'), findsOneWidget);
+      expect(_selectedLanguage(tester), 'VI');
+
+      await tester.tap(find.text('Hệ thống'));
+      await tester.pumpAndSettle();
+
+      expect(localeRepository.writes, [LocalePreference.vietnamese, LocalePreference.system]);
+      expect(find.text('Language'), findsOneWidget);
+      expect(_selectedLanguage(tester), 'System');
+    });
+
+    testWidgets('the language already shown cannot be picked again', (tester) async {
+      registerFeatureRegistry(_modules, repository);
+      await _pumpSettings(tester);
+      await _openDisplay(tester);
+
+      await tester.tap(find.text('System'));
+      await tester.pumpAndSettle();
+
+      expect(localeRepository.writes, isEmpty);
+    });
+
+    testWidgets('a language that fails to save stays as it was and shows a message', (tester) async {
+      await getIt.reset();
+      localeRepository = FakeLocaleRepository(writeFailure: _failure);
+      registerLocaleRepository(localeRepository);
+      registerFeatureRegistry(_modules, repository);
+      await _pumpSettings(tester);
+      await _openDisplay(tester);
+
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+
+      expect(localeRepository.writes, [LocalePreference.english]);
+      expect(_selectedLanguage(tester), 'System');
+      expect(find.text("Couldn't change the language. Please try again."), findsOneWidget);
+    });
+
+    for (final screen in TestScreen.values) {
+      for (final locale in GDLocalizations.supportedLocales) {
+        testWidgets('lays out without overflow on ${screen.name} in ${locale.languageCode}', (tester) async {
+          setTestScreen(tester, screen);
+          _setPhoneLocales(tester, [locale]);
+          registerFeatureRegistry(_modules, repository);
+          await _pumpSettings(tester);
+
+          await _openDisplay(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(find.byType(InkWell), findsNWidgets(6));
+        });
+      }
+    }
+  });
+
   testWidgets('the gear on Home opens Settings and the back item returns to Home', (tester) async {
     registerFeatureRegistry(_modules, repository);
-    await tester.pumpWidget(const _App(initialLocation: GDRoutes.home));
+    await tester.pumpWidget(const GHDeckApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Settings'));
@@ -144,8 +231,19 @@ void main() {
 }
 
 Future<void> _pumpSettings(WidgetTester tester) async {
-  await tester.pumpWidget(const _App(initialLocation: GDRoutes.settings));
+  await tester.pumpWidget(const GHDeckApp(initialLocation: GDRoutes.settings));
   await tester.pumpAndSettle();
+}
+
+Future<void> _openDisplay(WidgetTester tester) async {
+  await tester.tap(find.byWidgetPredicate((widget) => widget is Text && (widget.data == 'Display' || widget.data == 'Hiển thị')).first);
+  await tester.pumpAndSettle();
+}
+
+// The label of the language segment marked selected for screen readers.
+String _selectedLanguage(WidgetTester tester) {
+  final selected = find.byWidgetPredicate((widget) => widget is Semantics && (widget.properties.inMutuallyExclusiveGroup ?? false) && (widget.properties.selected ?? false));
+  return tester.widget<Text>(find.descendant(of: selected, matching: find.byType(Text))).data!;
 }
 
 Switch _switchOf(WidgetTester tester, String moduleTitle) => tester.widget<Switch>(
@@ -158,33 +256,6 @@ Switch _switchOf(WidgetTester tester, String moduleTitle) => tester.widget<Switc
 void _setPhoneLocales(WidgetTester tester, List<Locale> locales) {
   tester.platformDispatcher.localesTestValue = locales;
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-}
-
-final class _App extends StatefulWidget {
-  const _App({required this.initialLocation});
-
-  final String initialLocation;
-
-  @override
-  State<_App> createState() => _AppState();
-}
-
-final class _AppState extends State<_App> {
-  late final GoRouter _router = createRouter(widget.initialLocation);
-
-  @override
-  void dispose() {
-    _router.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    localizationsDelegates: GDLocalizations.localizationsDelegates,
-    routerConfig: _router,
-    supportedLocales: GDLocalizations.supportedLocales,
-    theme: GDTheme.lock,
-  );
 }
 
 String _clockTitle(GDLocalizations strings) => 'Clock & weather';

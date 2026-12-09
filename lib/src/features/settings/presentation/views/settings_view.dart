@@ -9,9 +9,19 @@ import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/feature_registry/domain/entities/feature_status_entity.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
 import '../blocs/settings_modules_bloc.dart';
+import '../widgets/settings_display_section_widget.dart';
 
-final class SettingsView extends StatelessWidget {
+final class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
+
+  @override
+  State<SettingsView> createState() => _SettingsViewState();
+}
+
+final class _SettingsViewState extends State<SettingsView> {
+  _SettingsSection _section = _SettingsSection.modules;
+
+  void _onSectionTap(_SettingsSection section) => setState(() => _section = section);
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +32,20 @@ final class SettingsView extends StatelessWidget {
       listener: (context, _) => ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(strings.settingsModuleToggleError))),
-      child: const Scaffold(
+      child: Scaffold(
         body: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _SettingsNav(),
-            Expanded(child: SafeArea(left: false, child: _ModulesSection())),
+            _SettingsNav(section: _section, onSectionTap: _onSectionTap),
+            Expanded(
+              child: SafeArea(
+                left: false,
+                child: switch (_section) {
+                  _SettingsSection.modules => const _ModulesSection(),
+                  _SettingsSection.display => const SettingsDisplaySectionWidget(),
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -36,7 +54,10 @@ final class SettingsView extends StatelessWidget {
 }
 
 final class _SettingsNav extends StatelessWidget {
-  const _SettingsNav();
+  const _SettingsNav({required this.section, required this.onSectionTap});
+
+  final _SettingsSection section;
+  final void Function(_SettingsSection) onSectionTap;
 
   // Pushed from Home it pops back; opened directly it has nothing to pop.
   void _onBackTap(BuildContext context) => context.canPop() ? context.pop() : context.go(GDRoutes.home);
@@ -58,7 +79,16 @@ final class _SettingsNav extends StatelessWidget {
               spacing: GDSpacing.xs,
               children: [
                 _SettingsNavItem(label: strings.settingsBackAction, icon: Icons.chevron_left, onTap: () => _onBackTap(context)),
-                _SettingsNavItem(label: strings.settingsModulesNavLabel, isSelected: true),
+                _SettingsNavItem(
+                  label: strings.settingsModulesNavLabel,
+                  isSelected: section == _SettingsSection.modules,
+                  onTap: () => onSectionTap.call(_SettingsSection.modules),
+                ),
+                _SettingsNavItem(
+                  label: strings.settingsDisplayNavLabel,
+                  isSelected: section == _SettingsSection.display,
+                  onTap: () => onSectionTap.call(_SettingsSection.display),
+                ),
               ],
             ),
           ),
@@ -85,24 +115,27 @@ final class _SettingsNavItem extends StatelessWidget {
     final borderRadius = BorderRadius.circular(GDRadius.control);
     final color = isSelected || icon != null ? colors.text : colors.textSecondary;
 
-    return Material(
-      color: isSelected ? colors.surface : Colors.transparent,
-      borderRadius: borderRadius,
-      child: InkWell(
+    return Semantics(
+      selected: isSelected,
+      child: Material(
+        color: isSelected ? colors.surface : Colors.transparent,
         borderRadius: borderRadius,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _minHeight),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GDSpacing.s),
-            child: Row(
-              spacing: GDSpacing.s,
-              children: [
-                if (icon != null) Icon(icon, color: color, size: GDSpacing.l),
-                Flexible(
-                  child: Text(label, style: context.gdTextStyles.label.copyWith(color: color)),
-                ),
-              ],
+        child: InkWell(
+          borderRadius: borderRadius,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _minHeight),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: GDSpacing.s),
+              child: Row(
+                spacing: GDSpacing.s,
+                children: [
+                  if (icon != null) Icon(icon, color: color, size: GDSpacing.l),
+                  Flexible(
+                    child: Text(label, style: context.gdTextStyles.label.copyWith(color: color)),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -225,3 +258,5 @@ final class _ModuleRow extends StatelessWidget {
     return blockedBy == null ? row : Opacity(opacity: _blockedOpacity, child: row);
   }
 }
+
+enum _SettingsSection { modules, display }
