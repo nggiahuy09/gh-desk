@@ -65,10 +65,10 @@ lib/
 │   ├── logging/           # GDLogging, GDBlocObserver
 │   └── routes/            # GDRoutes, createRouter
 ├── di/                    # getIt (di.dart), GDInjection.inject() (injection.dart)
-├── l10n/                  # app_en.arb / app_vi.arb, gen/ (gen-l10n output), gd_strings.dart (context.gdStrings)
+├── l10n/                  # app_en.arb / app_vi.arb, gen/ (gen-l10n output), gd_strings.dart (context.gdStrings), gd_formatters.dart (context.gdFormats)
 └── src/
     ├── features/          # {feature}/[data|domain|presentation] or {group}/{shared,screen}/…
-    └── shared/            # Cross-feature widgets, helpers, feature registry, permissions
+    └── shared/            # Cross-feature widgets, helpers, feature registry, app locale, permissions
 test/                      # Mirrors lib/
 drift_schemas/             # One JSON dump per database schema version, read by migration tests
 integration_test/          # On-device tests, run with `fvm flutter test integration_test -d <device>`
