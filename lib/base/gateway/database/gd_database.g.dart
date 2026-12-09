@@ -78,7 +78,7 @@ class $SettingsTableTable extends SettingsTable
   }
 
   static TypeConverter<Object, String> $convertervalue =
-      const SettingValueConverter();
+      const JsonValueConverter();
 }
 
 class SettingRow extends DataClass implements Insertable<SettingRow> {
@@ -1460,6 +1460,766 @@ class WaterLogsTableCompanion extends UpdateCompanion<WaterLogRow> {
   }
 }
 
+class $NotifEventsTableTable extends NotifEventsTable
+    with TableInfo<$NotifEventsTableTable, NotifEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotifEventsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sourceKeyMeta = const VerificationMeta(
+    'sourceKey',
+  );
+  @override
+  late final GeneratedColumn<String> sourceKey = GeneratedColumn<String>(
+    'source_key',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _packageMeta = const VerificationMeta(
+    'package',
+  );
+  @override
+  late final GeneratedColumn<String> package = GeneratedColumn<String>(
+    'package',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _postedAtMeta = const VerificationMeta(
+    'postedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> postedAt = GeneratedColumn<DateTime>(
+    'posted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seenMeta = const VerificationMeta('seen');
+  @override
+  late final GeneratedColumn<bool> seen = GeneratedColumn<bool>(
+    'seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("seen" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sourceKey,
+    package,
+    title,
+    body,
+    postedAt,
+    seen,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notif_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NotifEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source_key')) {
+      context.handle(
+        _sourceKeyMeta,
+        sourceKey.isAcceptableOrUnknown(data['source_key']!, _sourceKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceKeyMeta);
+    }
+    if (data.containsKey('package')) {
+      context.handle(
+        _packageMeta,
+        package.isAcceptableOrUnknown(data['package']!, _packageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_packageMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('posted_at')) {
+      context.handle(
+        _postedAtMeta,
+        postedAt.isAcceptableOrUnknown(data['posted_at']!, _postedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_postedAtMeta);
+    }
+    if (data.containsKey('seen')) {
+      context.handle(
+        _seenMeta,
+        seen.isAcceptableOrUnknown(data['seen']!, _seenMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NotifEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotifEventRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sourceKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_key'],
+      )!,
+      package: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}package'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      ),
+      postedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}posted_at'],
+      )!,
+      seen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}seen'],
+      )!,
+    );
+  }
+
+  @override
+  $NotifEventsTableTable createAlias(String alias) {
+    return $NotifEventsTableTable(attachedDatabase, alias);
+  }
+}
+
+class NotifEventRow extends DataClass implements Insertable<NotifEventRow> {
+  final int id;
+  final String sourceKey;
+  final String package;
+  final String? title;
+  final String? body;
+  final DateTime postedAt;
+  final bool seen;
+  const NotifEventRow({
+    required this.id,
+    required this.sourceKey,
+    required this.package,
+    this.title,
+    this.body,
+    required this.postedAt,
+    required this.seen,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['source_key'] = Variable<String>(sourceKey);
+    map['package'] = Variable<String>(package);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
+    }
+    map['posted_at'] = Variable<DateTime>(postedAt);
+    map['seen'] = Variable<bool>(seen);
+    return map;
+  }
+
+  NotifEventsTableCompanion toCompanion(bool nullToAbsent) {
+    return NotifEventsTableCompanion(
+      id: Value(id),
+      sourceKey: Value(sourceKey),
+      package: Value(package),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
+      postedAt: Value(postedAt),
+      seen: Value(seen),
+    );
+  }
+
+  factory NotifEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotifEventRow(
+      id: serializer.fromJson<int>(json['id']),
+      sourceKey: serializer.fromJson<String>(json['sourceKey']),
+      package: serializer.fromJson<String>(json['package']),
+      title: serializer.fromJson<String?>(json['title']),
+      body: serializer.fromJson<String?>(json['body']),
+      postedAt: serializer.fromJson<DateTime>(json['postedAt']),
+      seen: serializer.fromJson<bool>(json['seen']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sourceKey': serializer.toJson<String>(sourceKey),
+      'package': serializer.toJson<String>(package),
+      'title': serializer.toJson<String?>(title),
+      'body': serializer.toJson<String?>(body),
+      'postedAt': serializer.toJson<DateTime>(postedAt),
+      'seen': serializer.toJson<bool>(seen),
+    };
+  }
+
+  NotifEventRow copyWith({
+    int? id,
+    String? sourceKey,
+    String? package,
+    Value<String?> title = const Value.absent(),
+    Value<String?> body = const Value.absent(),
+    DateTime? postedAt,
+    bool? seen,
+  }) => NotifEventRow(
+    id: id ?? this.id,
+    sourceKey: sourceKey ?? this.sourceKey,
+    package: package ?? this.package,
+    title: title.present ? title.value : this.title,
+    body: body.present ? body.value : this.body,
+    postedAt: postedAt ?? this.postedAt,
+    seen: seen ?? this.seen,
+  );
+  NotifEventRow copyWithCompanion(NotifEventsTableCompanion data) {
+    return NotifEventRow(
+      id: data.id.present ? data.id.value : this.id,
+      sourceKey: data.sourceKey.present ? data.sourceKey.value : this.sourceKey,
+      package: data.package.present ? data.package.value : this.package,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      postedAt: data.postedAt.present ? data.postedAt.value : this.postedAt,
+      seen: data.seen.present ? data.seen.value : this.seen,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotifEventRow(')
+          ..write('id: $id, ')
+          ..write('sourceKey: $sourceKey, ')
+          ..write('package: $package, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('postedAt: $postedAt, ')
+          ..write('seen: $seen')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, sourceKey, package, title, body, postedAt, seen);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotifEventRow &&
+          other.id == this.id &&
+          other.sourceKey == this.sourceKey &&
+          other.package == this.package &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.postedAt == this.postedAt &&
+          other.seen == this.seen);
+}
+
+class NotifEventsTableCompanion extends UpdateCompanion<NotifEventRow> {
+  final Value<int> id;
+  final Value<String> sourceKey;
+  final Value<String> package;
+  final Value<String?> title;
+  final Value<String?> body;
+  final Value<DateTime> postedAt;
+  final Value<bool> seen;
+  const NotifEventsTableCompanion({
+    this.id = const Value.absent(),
+    this.sourceKey = const Value.absent(),
+    this.package = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.postedAt = const Value.absent(),
+    this.seen = const Value.absent(),
+  });
+  NotifEventsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String sourceKey,
+    required String package,
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    required DateTime postedAt,
+    this.seen = const Value.absent(),
+  }) : sourceKey = Value(sourceKey),
+       package = Value(package),
+       postedAt = Value(postedAt);
+  static Insertable<NotifEventRow> custom({
+    Expression<int>? id,
+    Expression<String>? sourceKey,
+    Expression<String>? package,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<DateTime>? postedAt,
+    Expression<bool>? seen,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sourceKey != null) 'source_key': sourceKey,
+      if (package != null) 'package': package,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (postedAt != null) 'posted_at': postedAt,
+      if (seen != null) 'seen': seen,
+    });
+  }
+
+  NotifEventsTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? sourceKey,
+    Value<String>? package,
+    Value<String?>? title,
+    Value<String?>? body,
+    Value<DateTime>? postedAt,
+    Value<bool>? seen,
+  }) {
+    return NotifEventsTableCompanion(
+      id: id ?? this.id,
+      sourceKey: sourceKey ?? this.sourceKey,
+      package: package ?? this.package,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      postedAt: postedAt ?? this.postedAt,
+      seen: seen ?? this.seen,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sourceKey.present) {
+      map['source_key'] = Variable<String>(sourceKey.value);
+    }
+    if (package.present) {
+      map['package'] = Variable<String>(package.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (postedAt.present) {
+      map['posted_at'] = Variable<DateTime>(postedAt.value);
+    }
+    if (seen.present) {
+      map['seen'] = Variable<bool>(seen.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotifEventsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('sourceKey: $sourceKey, ')
+          ..write('package: $package, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('postedAt: $postedAt, ')
+          ..write('seen: $seen')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CacheItemsTableTable extends CacheItemsTable
+    with TableInfo<$CacheItemsTableTable, CacheItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CacheItemsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Object, String> json =
+      GeneratedColumn<String>(
+        'json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Object>($CacheItemsTableTable.$converterjson);
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Duration, int> ttl =
+      GeneratedColumn<int>(
+        'ttl_seconds',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<Duration>($CacheItemsTableTable.$converterttl);
+  @override
+  List<GeneratedColumn> get $columns => [key, json, fetchedAt, ttl];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cache_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CacheItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  CacheItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CacheItemRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      json: $CacheItemsTableTable.$converterjson.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}json'],
+        )!,
+      ),
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+      ttl: $CacheItemsTableTable.$converterttl.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}ttl_seconds'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $CacheItemsTableTable createAlias(String alias) {
+    return $CacheItemsTableTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Object, String> $converterjson =
+      const JsonValueConverter();
+  static TypeConverter<Duration, int> $converterttl =
+      const DurationSecondsConverter();
+}
+
+class CacheItemRow extends DataClass implements Insertable<CacheItemRow> {
+  final String key;
+  final Object json;
+  final DateTime fetchedAt;
+  final Duration ttl;
+  const CacheItemRow({
+    required this.key,
+    required this.json,
+    required this.fetchedAt,
+    required this.ttl,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    {
+      map['json'] = Variable<String>(
+        $CacheItemsTableTable.$converterjson.toSql(json),
+      );
+    }
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    {
+      map['ttl_seconds'] = Variable<int>(
+        $CacheItemsTableTable.$converterttl.toSql(ttl),
+      );
+    }
+    return map;
+  }
+
+  CacheItemsTableCompanion toCompanion(bool nullToAbsent) {
+    return CacheItemsTableCompanion(
+      key: Value(key),
+      json: Value(json),
+      fetchedAt: Value(fetchedAt),
+      ttl: Value(ttl),
+    );
+  }
+
+  factory CacheItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CacheItemRow(
+      key: serializer.fromJson<String>(json['key']),
+      json: serializer.fromJson<Object>(json['json']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+      ttl: serializer.fromJson<Duration>(json['ttl']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'json': serializer.toJson<Object>(json),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+      'ttl': serializer.toJson<Duration>(ttl),
+    };
+  }
+
+  CacheItemRow copyWith({
+    String? key,
+    Object? json,
+    DateTime? fetchedAt,
+    Duration? ttl,
+  }) => CacheItemRow(
+    key: key ?? this.key,
+    json: json ?? this.json,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+    ttl: ttl ?? this.ttl,
+  );
+  CacheItemRow copyWithCompanion(CacheItemsTableCompanion data) {
+    return CacheItemRow(
+      key: data.key.present ? data.key.value : this.key,
+      json: data.json.present ? data.json.value : this.json,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      ttl: data.ttl.present ? data.ttl.value : this.ttl,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CacheItemRow(')
+          ..write('key: $key, ')
+          ..write('json: $json, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('ttl: $ttl')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, json, fetchedAt, ttl);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CacheItemRow &&
+          other.key == this.key &&
+          other.json == this.json &&
+          other.fetchedAt == this.fetchedAt &&
+          other.ttl == this.ttl);
+}
+
+class CacheItemsTableCompanion extends UpdateCompanion<CacheItemRow> {
+  final Value<String> key;
+  final Value<Object> json;
+  final Value<DateTime> fetchedAt;
+  final Value<Duration> ttl;
+  final Value<int> rowid;
+  const CacheItemsTableCompanion({
+    this.key = const Value.absent(),
+    this.json = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.ttl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CacheItemsTableCompanion.insert({
+    required String key,
+    required Object json,
+    required DateTime fetchedAt,
+    required Duration ttl,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       json = Value(json),
+       fetchedAt = Value(fetchedAt),
+       ttl = Value(ttl);
+  static Insertable<CacheItemRow> custom({
+    Expression<String>? key,
+    Expression<String>? json,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? ttl,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (json != null) 'json': json,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (ttl != null) 'ttl_seconds': ttl,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CacheItemsTableCompanion copyWith({
+    Value<String>? key,
+    Value<Object>? json,
+    Value<DateTime>? fetchedAt,
+    Value<Duration>? ttl,
+    Value<int>? rowid,
+  }) {
+    return CacheItemsTableCompanion(
+      key: key ?? this.key,
+      json: json ?? this.json,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      ttl: ttl ?? this.ttl,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(
+        $CacheItemsTableTable.$converterjson.toSql(json.value),
+      );
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (ttl.present) {
+      map['ttl_seconds'] = Variable<int>(
+        $CacheItemsTableTable.$converterttl.toSql(ttl.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CacheItemsTableCompanion(')
+          ..write('key: $key, ')
+          ..write('json: $json, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('ttl: $ttl, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$GDDatabase extends GeneratedDatabase {
   _$GDDatabase(QueryExecutor e) : super(e);
   $GDDatabaseManager get managers => $GDDatabaseManager(this);
@@ -1468,6 +2228,12 @@ abstract class _$GDDatabase extends GeneratedDatabase {
   late final $ReminderLogsTableTable reminderLogsTable =
       $ReminderLogsTableTable(this);
   late final $WaterLogsTableTable waterLogsTable = $WaterLogsTableTable(this);
+  late final $NotifEventsTableTable notifEventsTable = $NotifEventsTableTable(
+    this,
+  );
+  late final $CacheItemsTableTable cacheItemsTable = $CacheItemsTableTable(
+    this,
+  );
   late final Index reminderLogsReminderId = Index(
     'reminder_logs_reminder_id',
     'CREATE INDEX reminder_logs_reminder_id ON reminder_logs (reminder_id)',
@@ -1475,6 +2241,8 @@ abstract class _$GDDatabase extends GeneratedDatabase {
   late final SettingsDao settingsDao = SettingsDao(this as GDDatabase);
   late final RemindersDao remindersDao = RemindersDao(this as GDDatabase);
   late final WaterLogsDao waterLogsDao = WaterLogsDao(this as GDDatabase);
+  late final NotifEventsDao notifEventsDao = NotifEventsDao(this as GDDatabase);
+  late final CacheItemsDao cacheItemsDao = CacheItemsDao(this as GDDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1484,6 +2252,8 @@ abstract class _$GDDatabase extends GeneratedDatabase {
     remindersTable,
     reminderLogsTable,
     waterLogsTable,
+    notifEventsTable,
+    cacheItemsTable,
     reminderLogsReminderId,
   ];
   @override
@@ -2535,6 +3305,425 @@ typedef $$WaterLogsTableTableProcessedTableManager =
       WaterLogRow,
       PrefetchHooks Function()
     >;
+typedef $$NotifEventsTableTableCreateCompanionBuilder =
+    NotifEventsTableCompanion Function({
+      Value<int> id,
+      required String sourceKey,
+      required String package,
+      Value<String?> title,
+      Value<String?> body,
+      required DateTime postedAt,
+      Value<bool> seen,
+    });
+typedef $$NotifEventsTableTableUpdateCompanionBuilder =
+    NotifEventsTableCompanion Function({
+      Value<int> id,
+      Value<String> sourceKey,
+      Value<String> package,
+      Value<String?> title,
+      Value<String?> body,
+      Value<DateTime> postedAt,
+      Value<bool> seen,
+    });
+
+class $$NotifEventsTableTableFilterComposer
+    extends Composer<_$GDDatabase, $NotifEventsTableTable> {
+  $$NotifEventsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceKey => $composableBuilder(
+    column: $table.sourceKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get package => $composableBuilder(
+    column: $table.package,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get postedAt => $composableBuilder(
+    column: $table.postedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get seen => $composableBuilder(
+    column: $table.seen,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NotifEventsTableTableOrderingComposer
+    extends Composer<_$GDDatabase, $NotifEventsTableTable> {
+  $$NotifEventsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceKey => $composableBuilder(
+    column: $table.sourceKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get package => $composableBuilder(
+    column: $table.package,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get postedAt => $composableBuilder(
+    column: $table.postedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get seen => $composableBuilder(
+    column: $table.seen,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NotifEventsTableTableAnnotationComposer
+    extends Composer<_$GDDatabase, $NotifEventsTableTable> {
+  $$NotifEventsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceKey =>
+      $composableBuilder(column: $table.sourceKey, builder: (column) => column);
+
+  GeneratedColumn<String> get package =>
+      $composableBuilder(column: $table.package, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get postedAt =>
+      $composableBuilder(column: $table.postedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get seen =>
+      $composableBuilder(column: $table.seen, builder: (column) => column);
+}
+
+class $$NotifEventsTableTableTableManager
+    extends
+        RootTableManager<
+          _$GDDatabase,
+          $NotifEventsTableTable,
+          NotifEventRow,
+          $$NotifEventsTableTableFilterComposer,
+          $$NotifEventsTableTableOrderingComposer,
+          $$NotifEventsTableTableAnnotationComposer,
+          $$NotifEventsTableTableCreateCompanionBuilder,
+          $$NotifEventsTableTableUpdateCompanionBuilder,
+          (
+            NotifEventRow,
+            BaseReferences<_$GDDatabase, $NotifEventsTableTable, NotifEventRow>,
+          ),
+          NotifEventRow,
+          PrefetchHooks Function()
+        > {
+  $$NotifEventsTableTableTableManager(
+    _$GDDatabase db,
+    $NotifEventsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotifEventsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NotifEventsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NotifEventsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> sourceKey = const Value.absent(),
+                Value<String> package = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<DateTime> postedAt = const Value.absent(),
+                Value<bool> seen = const Value.absent(),
+              }) => NotifEventsTableCompanion(
+                id: id,
+                sourceKey: sourceKey,
+                package: package,
+                title: title,
+                body: body,
+                postedAt: postedAt,
+                seen: seen,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String sourceKey,
+                required String package,
+                Value<String?> title = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                required DateTime postedAt,
+                Value<bool> seen = const Value.absent(),
+              }) => NotifEventsTableCompanion.insert(
+                id: id,
+                sourceKey: sourceKey,
+                package: package,
+                title: title,
+                body: body,
+                postedAt: postedAt,
+                seen: seen,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NotifEventsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$GDDatabase,
+      $NotifEventsTableTable,
+      NotifEventRow,
+      $$NotifEventsTableTableFilterComposer,
+      $$NotifEventsTableTableOrderingComposer,
+      $$NotifEventsTableTableAnnotationComposer,
+      $$NotifEventsTableTableCreateCompanionBuilder,
+      $$NotifEventsTableTableUpdateCompanionBuilder,
+      (
+        NotifEventRow,
+        BaseReferences<_$GDDatabase, $NotifEventsTableTable, NotifEventRow>,
+      ),
+      NotifEventRow,
+      PrefetchHooks Function()
+    >;
+typedef $$CacheItemsTableTableCreateCompanionBuilder =
+    CacheItemsTableCompanion Function({
+      required String key,
+      required Object json,
+      required DateTime fetchedAt,
+      required Duration ttl,
+      Value<int> rowid,
+    });
+typedef $$CacheItemsTableTableUpdateCompanionBuilder =
+    CacheItemsTableCompanion Function({
+      Value<String> key,
+      Value<Object> json,
+      Value<DateTime> fetchedAt,
+      Value<Duration> ttl,
+      Value<int> rowid,
+    });
+
+class $$CacheItemsTableTableFilterComposer
+    extends Composer<_$GDDatabase, $CacheItemsTableTable> {
+  $$CacheItemsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Object, Object, String> get json =>
+      $composableBuilder(
+        column: $table.json,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Duration, Duration, int> get ttl =>
+      $composableBuilder(
+        column: $table.ttl,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$CacheItemsTableTableOrderingComposer
+    extends Composer<_$GDDatabase, $CacheItemsTableTable> {
+  $$CacheItemsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ttl => $composableBuilder(
+    column: $table.ttl,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CacheItemsTableTableAnnotationComposer
+    extends Composer<_$GDDatabase, $CacheItemsTableTable> {
+  $$CacheItemsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Object, String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Duration, int> get ttl =>
+      $composableBuilder(column: $table.ttl, builder: (column) => column);
+}
+
+class $$CacheItemsTableTableTableManager
+    extends
+        RootTableManager<
+          _$GDDatabase,
+          $CacheItemsTableTable,
+          CacheItemRow,
+          $$CacheItemsTableTableFilterComposer,
+          $$CacheItemsTableTableOrderingComposer,
+          $$CacheItemsTableTableAnnotationComposer,
+          $$CacheItemsTableTableCreateCompanionBuilder,
+          $$CacheItemsTableTableUpdateCompanionBuilder,
+          (
+            CacheItemRow,
+            BaseReferences<_$GDDatabase, $CacheItemsTableTable, CacheItemRow>,
+          ),
+          CacheItemRow,
+          PrefetchHooks Function()
+        > {
+  $$CacheItemsTableTableTableManager(
+    _$GDDatabase db,
+    $CacheItemsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CacheItemsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CacheItemsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CacheItemsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<Object> json = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<Duration> ttl = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CacheItemsTableCompanion(
+                key: key,
+                json: json,
+                fetchedAt: fetchedAt,
+                ttl: ttl,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required Object json,
+                required DateTime fetchedAt,
+                required Duration ttl,
+                Value<int> rowid = const Value.absent(),
+              }) => CacheItemsTableCompanion.insert(
+                key: key,
+                json: json,
+                fetchedAt: fetchedAt,
+                ttl: ttl,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CacheItemsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$GDDatabase,
+      $CacheItemsTableTable,
+      CacheItemRow,
+      $$CacheItemsTableTableFilterComposer,
+      $$CacheItemsTableTableOrderingComposer,
+      $$CacheItemsTableTableAnnotationComposer,
+      $$CacheItemsTableTableCreateCompanionBuilder,
+      $$CacheItemsTableTableUpdateCompanionBuilder,
+      (
+        CacheItemRow,
+        BaseReferences<_$GDDatabase, $CacheItemsTableTable, CacheItemRow>,
+      ),
+      CacheItemRow,
+      PrefetchHooks Function()
+    >;
 
 class $GDDatabaseManager {
   final _$GDDatabase _db;
@@ -2547,4 +3736,8 @@ class $GDDatabaseManager {
       $$ReminderLogsTableTableTableManager(_db, _db.reminderLogsTable);
   $$WaterLogsTableTableTableManager get waterLogsTable =>
       $$WaterLogsTableTableTableManager(_db, _db.waterLogsTable);
+  $$NotifEventsTableTableTableManager get notifEventsTable =>
+      $$NotifEventsTableTableTableManager(_db, _db.notifEventsTable);
+  $$CacheItemsTableTableTableManager get cacheItemsTable =>
+      $$CacheItemsTableTableTableManager(_db, _db.cacheItemsTable);
 }

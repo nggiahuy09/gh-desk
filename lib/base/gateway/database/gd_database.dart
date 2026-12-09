@@ -2,10 +2,15 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:logging/logging.dart';
 
+import 'converters/json_value_converter.dart';
+import 'daos/cache_items_dao.dart';
+import 'daos/notif_events_dao.dart';
 import 'daos/reminders_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/water_logs_dao.dart';
 import 'gd_database.steps.dart';
+import 'tables/cache_items_table.dart';
+import 'tables/notif_events_table.dart';
 import 'tables/reminder_logs_table.dart';
 import 'tables/reminders_table.dart';
 import 'tables/settings_table.dart';
@@ -14,7 +19,10 @@ import 'tables/water_logs_table.dart';
 part 'gd_database.g.dart';
 
 // Bumping schemaVersion needs `make-migrations` (see CONTEXT.md) and a step in onUpgrade.
-@DriftDatabase(tables: [SettingsTable, RemindersTable, ReminderLogsTable, WaterLogsTable], daos: [SettingsDao, RemindersDao, WaterLogsDao])
+@DriftDatabase(
+  tables: [SettingsTable, RemindersTable, ReminderLogsTable, WaterLogsTable, NotifEventsTable, CacheItemsTable],
+  daos: [SettingsDao, RemindersDao, WaterLogsDao, NotifEventsDao, CacheItemsDao],
+)
 final class GDDatabase extends _$GDDatabase {
   GDDatabase(super.e);
 
@@ -27,12 +35,17 @@ final class GDDatabase extends _$GDDatabase {
     await migrator.createTable(schema.waterLogs);
   }
 
+  static Future<void> _from2To3(Migrator migrator, Schema3 schema) async {
+    await migrator.createTable(schema.notifEvents);
+    await migrator.createTable(schema.cacheItems);
+  }
+
   static final _log = Logger('Database');
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) => migrator.createAll(),
-    onUpgrade: stepByStep(from1To2: _from1To2),
+    onUpgrade: stepByStep(from1To2: _from1To2, from2To3: _from2To3),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       _log.info('Database opened at v${details.versionNow} (was ${details.versionBefore ?? 'new'})');
@@ -40,5 +53,5 @@ final class GDDatabase extends _$GDDatabase {
   );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 }
