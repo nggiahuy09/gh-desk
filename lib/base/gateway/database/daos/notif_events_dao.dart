@@ -9,14 +9,21 @@ part 'notif_events_dao.g.dart';
 final class NotifEventsDao extends DatabaseAccessor<GDDatabase> with _$NotifEventsDaoMixin {
   NotifEventsDao(super.attachedDatabase);
 
-  // A re-post with the same sourceKey replaces the content and counts as new again.
-  Future<void> upsert({required String sourceKey, required String package, required String? title, required String? body, required DateTime postedAt}) {
-    final event = NotifEventsTableCompanion.insert(sourceKey: sourceKey, package: package, title: Value(title), body: Value(body), postedAt: postedAt);
-    return into(notifEventsTable).insert(
-      event,
-      onConflict: DoUpdate((_) => event.copyWith(seen: const Value(false)), target: [notifEventsTable.sourceKey]),
-    );
-  }
+  // A re-post with the same sourceKey replaces the content; it counts as new again only when title or body changed.
+  Future<void> upsert({required String sourceKey, required String package, required String? title, required String? body, required DateTime postedAt}) =>
+      into(notifEventsTable).insert(
+        NotifEventsTableCompanion.insert(sourceKey: sourceKey, package: package, title: Value(title), body: Value(body), postedAt: postedAt),
+        onConflict: DoUpdate.withExcluded(
+          (old, excluded) => NotifEventsTableCompanion.custom(
+            package: excluded.package,
+            title: excluded.title,
+            body: excluded.body,
+            postedAt: excluded.postedAt,
+            seen: old.seen & old.title.isExp(excluded.title) & old.body.isExp(excluded.body),
+          ),
+          target: [notifEventsTable.sourceKey],
+        ),
+      );
 
   // Drift compares DateTime columns by instant, but ORDER BY sees the stored text, which carries each value's own UTC offset.
   Stream<List<NotifEventRow>> watchAll() => (select(notifEventsTable)..orderBy([(row) => OrderingTerm.desc(row.postedAt.julianday), (row) => OrderingTerm.desc(row.id)])).watch();

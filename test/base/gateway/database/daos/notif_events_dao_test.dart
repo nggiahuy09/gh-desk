@@ -57,6 +57,28 @@ void main() {
     expect(row.seen, isFalse);
   });
 
+  test('a re-post with the same title and body only moves its time and stays seen', () async {
+    await _postChat(dao, body: 'Lunch at noon?');
+    final id = (await dao.watchAll().first).single.id;
+    await dao.markSeen(id);
+
+    await _postChat(dao, body: 'Lunch at noon?', postedAt: _postedAt.add(const Duration(minutes: 3)));
+
+    final row = (await dao.watchAll().first).single;
+    expect(row.postedAt, _postedAt.add(const Duration(minutes: 3)));
+    expect(row.seen, isTrue);
+  });
+
+  test('a re-post that only adds or removes the title counts as changed', () async {
+    await dao.upsert(sourceKey: _mailKey, package: 'com.example.mail', title: null, body: 'Digest', postedAt: _postedAt);
+    final id = (await dao.watchAll().first).single.id;
+    await dao.markSeen(id);
+
+    await dao.upsert(sourceKey: _mailKey, package: 'com.example.mail', title: 'Weekly', body: 'Digest', postedAt: _postedAt);
+
+    expect((await dao.watchAll().first).single.seen, isFalse);
+  });
+
   test('watchAll lists the newest first and follows every change', () async {
     final emitted = <List<String>>[];
     final subscription = dao.watchAll().listen((rows) => emitted.add([for (final row in rows) row.sourceKey]));
