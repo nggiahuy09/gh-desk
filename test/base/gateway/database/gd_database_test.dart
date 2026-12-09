@@ -13,7 +13,7 @@ void main() {
     addTearDown(database.close);
   });
 
-  test('a new database is created at schema v2 with every table', () async {
+  test('a new database is created at schema v3 with every table', () async {
     final records = captureLogs();
 
     final tables = await database
@@ -21,9 +21,9 @@ void main() {
         .map((row) => row.read<String>('name'))
         .get();
 
-    expect(tables, ['reminder_logs', 'reminders', 'settings', 'water_logs']);
-    expect(await _pragma(database, 'user_version'), 2);
-    expect(records.where((r) => r.level == Level.INFO).map((r) => r.message), ['Database opened at v2 (was new)']);
+    expect(tables, ['cache_items', 'notif_events', 'reminder_logs', 'reminders', 'settings', 'water_logs']);
+    expect(await _pragma(database, 'user_version'), 3);
+    expect(records.where((r) => r.level == Level.INFO).map((r) => r.message), ['Database opened at v3 (was new)']);
   });
 
   test('foreign keys are enforced on every connection', () async {
