@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'base/define/theme/gd_theme.dart';
 import 'base/routes/router.dart';
 import 'l10n/gd_strings.dart';
+import 'src/shared/locale/presentation/blocs/app_locale_bloc.dart';
 
 final class GHDeckApp extends StatefulWidget {
-  const GHDeckApp({super.key});
+  const GHDeckApp({super.key, this.initialLocation = GDRoutes.home});
+
+  final String initialLocation;
 
   @override
   State<GHDeckApp> createState() => _GHDeckAppState();
 }
 
 final class _GHDeckAppState extends State<GHDeckApp> {
-  late final GoRouter _router = createRouter();
+  late final GoRouter _router = createRouter(widget.initialLocation);
 
   @override
   void dispose() {
@@ -21,14 +25,36 @@ final class _GHDeckAppState extends State<GHDeckApp> {
     super.dispose();
   }
 
-  // No `locale`: Flutter picks the phone language when it is en or vi, else the first supported locale (en).
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    debugShowCheckedModeBanner: false,
-    localizationsDelegates: GDLocalizations.localizationsDelegates,
-    onGenerateTitle: (context) => context.gdStrings.appTitle,
-    routerConfig: _router,
-    supportedLocales: GDLocalizations.supportedLocales,
-    theme: GDTheme.lock,
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => AppLocaleBloc(),
+    // Shown at once in the phone language, so a slow or failing database never keeps the screen empty.
+    child: BlocSelector<AppLocaleBloc, AppLocaleState, String?>(
+      selector: (state) => state.preference.languageCode,
+      builder: (_, languageCode) => _LocalizedApp(router: _router, languageCode: languageCode),
+    ),
   );
+}
+
+final class _LocalizedApp extends StatelessWidget {
+  const _LocalizedApp({required this.router, this.languageCode});
+
+  final GoRouter router;
+  final String? languageCode;
+
+  // A null locale lets Flutter pick the phone language when it is en or vi, else the first supported locale (en).
+  @override
+  Widget build(BuildContext context) {
+    final languageCode = this.languageCode;
+
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      locale: languageCode == null ? null : Locale(languageCode),
+      localizationsDelegates: GDLocalizations.localizationsDelegates,
+      onGenerateTitle: (context) => context.gdStrings.appTitle,
+      routerConfig: router,
+      supportedLocales: GDLocalizations.supportedLocales,
+      theme: GDTheme.lock,
+    );
+  }
 }

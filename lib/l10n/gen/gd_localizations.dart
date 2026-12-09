@@ -110,6 +110,36 @@ abstract class GDLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get appUnknownError;
 
+  /// A duration under an hour, e.g. 52m. m is the short unit for minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String appDurationMinutes(int minutes);
+
+  /// A duration of whole hours, e.g. 2h. h is the short unit for hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String appDurationHours(int hours);
+
+  /// A duration under a day, e.g. 1h 52m.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String appDurationHoursMinutes(int hours, int minutes);
+
+  /// A duration of whole days, e.g. 3d. d is the short unit for days.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String appDurationDays(int days);
+
+  /// A duration of a day or more, e.g. 3d 4h.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {hours}h'**
+  String appDurationDaysHours(int days, int hours);
+
   /// Tooltip and screen-reader label of the gear button on the home screen that opens Settings.
   ///
   /// In en, this message translates to:
@@ -163,6 +193,48 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save the change. Please try again.'**
   String get settingsModuleToggleError;
+
+  /// Settings side menu item for screen and language options.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get settingsDisplayNavLabel;
+
+  /// Heading of the Settings section with screen and language options.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get settingsDisplayTitle;
+
+  /// Label above the choice of app language in Settings › Display.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageLabel;
+
+  /// Language choice that follows the phone language. Short: it shares a row with EN and VI.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsLanguageSystemLabel;
+
+  /// Language choice for English, shown as its two-letter code in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'EN'**
+  String get settingsLanguageEnglishLabel;
+
+  /// Language choice for Vietnamese, shown as its two-letter code in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'VI'**
+  String get settingsLanguageVietnameseLabel;
+
+  /// Brief message after picking a language fails to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the language. Please try again.'**
+  String get settingsLanguageSaveError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

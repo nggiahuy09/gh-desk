@@ -9,7 +9,7 @@ GH Deck ships in English and Vietnamese. This file owns where strings live, how 
 - Every user-facing string lives in `lib/l10n/app_en.arb` and `lib/l10n/app_vi.arb`, added to both in the same change. No string literal shown to the user in a widget.
 - Read strings with `context.gdStrings.<key>` (`lib/l10n/gd_strings.dart`), once per `build`: `final strings = context.gdStrings;`.
 - English is the source of truth; Vietnamese reads naturally, not word for word.
-- Dates, numbers and durations go through the locale formatters (GHD-156), never string concatenation or `toString()`.
+- Dates, numbers and durations go through `context.gdFormats` (`lib/l10n/gd_formatters.dart`), never string concatenation or `toString()`.
 - After editing an ARB file: `fvm flutter gen-l10n`. The output in `lib/l10n/gen/` is committed; CI fails when it is stale.
 
 ## Structure
@@ -19,7 +19,9 @@ GH Deck ships in English and Vietnamese. This file owns where strings live, how 
 - `lib/l10n/app_vi.arb`: the same keys, values only (no `@key` entries).
 - `lib/l10n/gen/`: generated `GDLocalizations`; never edit by hand.
 - `lib/l10n/gd_strings.dart`: the `context.gdStrings` accessor; it also re-exports `GDLocalizations`, so import this file, not `gen/`.
-- The app follows the phone language: vi when the phone prefers Vietnamese, otherwise en. Settings › Display can override it (GHD-156, key `app.locale` in the `settings` table).
+- `lib/l10n/gd_formatters.dart`: `GDFormatters` and the `context.gdFormats` accessor (see Formats).
+- The app follows the phone language: vi when the phone prefers Vietnamese, otherwise en. Settings › Display can override it with System / EN / VI, stored as `en` or `vi` under `app.locale` in the `settings` table (System removes the key).
+- `AppLocaleBloc` (`lib/src/shared/locale/`) is provided above `MaterialApp` and sets its `locale`, so a change applies at once. Until the first read the app shows the phone language, so a stored override can flash in a frame later.
 
 ## Key Naming
 
@@ -43,7 +45,7 @@ GH Deck ships in English and Vietnamese. This file owns where strings live, how 
 
 ## Formats
 
-The design canvas sets these; GHD-156 adds the formatters that produce them.
+The design canvas sets these. `GDFormatters` produces them in the app language: `longDate`, `shortDate`, `decimal(value, fractionDigits)`, `duration` and `weekdayInitials` (Monday first).
 
 | Format     | en                  | vi                   |
 | ---------- | ------------------- | -------------------- |
@@ -53,6 +55,8 @@ The design canvas sets these; GHD-156 adds the formatters that produce them.
 | Duration   | 1h 52m · 3d 4h      | 1g 52p · 3n 4g       |
 | Weekdays   | M T W T F S S       | T2 T3 T4 T5 T6 T7 CN |
 
+- Durations show the two largest units and leave out a zero second one (`3d`, `2h`); seconds are dropped, not rounded; under a minute or negative is `0m`.
+- Date names come from the data `GlobalMaterialLocalizations` loads, so use `GDFormatters` below a `MaterialApp`; a unit test first awaits `GlobalMaterialLocalizations.delegate.load(…)` (see `test/l10n/gd_formatters_test.dart`).
 - Times are 24 h unless the user picks 12 h in Settings, in both languages.
 - Units (`L`, `%`, `Mb/s`, `GB`, `°`) are not translated.
 

@@ -18,6 +18,31 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appUnknownError => 'Something went wrong. Please try again.';
 
   @override
+  String appDurationMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String appDurationHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String appDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String appDurationDays(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String appDurationDaysHours(int days, int hours) {
+    return '${days}d ${hours}h';
+  }
+
+  @override
   String get homeSettingsAction => 'Settings';
 
   @override
@@ -47,4 +72,25 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get settingsModuleToggleError => 'Couldn\'t save the change. Please try again.';
+
+  @override
+  String get settingsDisplayNavLabel => 'Display';
+
+  @override
+  String get settingsDisplayTitle => 'Display';
+
+  @override
+  String get settingsLanguageLabel => 'Language';
+
+  @override
+  String get settingsLanguageSystemLabel => 'System';
+
+  @override
+  String get settingsLanguageEnglishLabel => 'EN';
+
+  @override
+  String get settingsLanguageVietnameseLabel => 'VI';
+
+  @override
+  String get settingsLanguageSaveError => 'Couldn\'t change the language. Please try again.';
 }
