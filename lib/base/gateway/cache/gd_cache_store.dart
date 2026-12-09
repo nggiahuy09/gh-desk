@@ -15,7 +15,18 @@ final class GDCacheStore {
   static final _log = Logger('Cache');
 
   // Null when the key was never written or its entry cannot be read back; an expired entry still comes back, marked stale.
-  Future<GDCacheEntry<T>?> read<T>(String key, T Function(Object json) decode) async {
+  // One transaction, so a write that lands while an unreadable entry is being dropped is not deleted with it.
+  Future<GDCacheEntry<T>?> read<T>(String key, T Function(Object json) decode) => _dao.transaction(() => _read(key, decode));
+
+  // The TTL keeps whole seconds and must be at least one second.
+  Future<void> write(String key, Object json, Duration ttl) async {
+    if (ttl < const Duration(seconds: 1)) throw ArgumentError.value(ttl, 'ttl', 'must be at least one second');
+    await _dao.write(key: key, json: json, fetchedAt: _now.call(), ttl: ttl);
+  }
+
+  Future<bool> remove(String key) => _dao.remove(key);
+
+  Future<GDCacheEntry<T>?> _read<T>(String key, T Function(Object json) decode) async {
     final CacheItemRow? row;
     try {
       row = await _dao.find(key);
@@ -36,14 +47,6 @@ final class GDCacheStore {
     final isStale = now.isBefore(row.fetchedAt) || !now.isBefore(row.fetchedAt.add(row.ttl));
     return GDCacheEntry(value, row.fetchedAt, isStale: isStale);
   }
-
-  // The TTL keeps whole seconds and must be at least one second.
-  Future<void> write(String key, Object json, Duration ttl) async {
-    if (ttl < const Duration(seconds: 1)) throw ArgumentError.value(ttl, 'ttl', 'must be at least one second');
-    await _dao.write(key: key, json: json, fetchedAt: _now.call(), ttl: ttl);
-  }
-
-  Future<bool> remove(String key) => _dao.remove(key);
 
   // Logs the error type only: a FormatException message quotes the stored JSON.
   Future<GDCacheEntry<T>?> _drop<T>(String key, Object error) async {

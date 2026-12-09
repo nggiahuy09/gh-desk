@@ -92,6 +92,15 @@ void main() {
     expect(_cacheLogs(logs).single.error, isNull);
   });
 
+  test('dropping an unreadable entry keeps a fresh one written while it was being read', () async {
+    await store.write(_key, {'city': 'Hà Nội'}, _ttl);
+
+    final (dropped, _) = await (store.read(_key, _decodeTemperature), store.write(_key, {'temperature': 29.0}, _ttl)).wait;
+
+    expect(dropped, isNull);
+    expect(await store.read(_key, _decodeTemperature), GDCacheEntry(29.0, _fetchedAt, isStale: false));
+  });
+
   test('remove deletes the entry and reports whether it existed', () async {
     await store.write(_key, {'temperature': 27.5}, _ttl);
 
