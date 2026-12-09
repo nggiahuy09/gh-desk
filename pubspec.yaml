@@ -77,6 +77,13 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  # On-device tests in integration_test/ (Pigeon APIs against the real Kotlin side)
+  integration_test:
+    sdk: flutter
+
+  # Generates typed Dart/Kotlin/Swift platform channels from pigeons/ (27+ needs Dart 3.10)
+  pigeon: ^26.3.4
+
   # Lint rule set used by analysis_options.yaml
   very_good_analysis: ^10.0.0
 
