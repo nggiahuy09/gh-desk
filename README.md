@@ -48,7 +48,7 @@ Clean Architecture theo feature, BLoC (flutter_bloc), go_router:
 lib/
   main.dart, app.dart
   base/          contract và hạ tầng dùng chung: bootstrap, logging, routes, domain, gateway (database, platform, ble, api)
-  di/            get_it (thêm cùng repository đầu tiên)
+  di/            get_it: getIt và GDInjection.inject()
   src/features/  {feature}/data | domain | presentation
   src/shared/    widget, helper, feature registry dùng chung
 ```

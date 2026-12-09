@@ -18,7 +18,7 @@ Clean Architecture with feature-driven modules and BLoC.
 | Screen wakelock    | wakelock_plus ^1.4.0 (`GDDisplayService`)   | in use (1.5+ needs newer Flutter) |
 | Localization       | flutter_localizations, intl ^0.20.2         | in use (intl pinned by the SDK)   |
 | Lint               | very_good_analysis                          | in use                            |
-| DI                 | get_it                                      | approved, add with first repo     |
+| DI                 | get_it ^9.3.0 (`lib/di`)                    | in use                            |
 | Either/Option      | fpdart ^1.2.0                               | in use                            |
 | Equality           | equatable ^2.1.0, `with Equatable`          | in use (3.0 drops runtimeType ==) |
 | Local DB           | drift ^2.31.0, drift_flutter ^0.2.8         | in use (newer need Dart 3.10)     |
@@ -44,12 +44,12 @@ Every package not marked "in use" or "approved" needs the user's OK before it is
 
 ## Entry Points
 
-| Entry     | Path                                | Description                                                       |
-| --------- | ----------------------------------- | ----------------------------------------------------------------- |
-| Main      | `lib/main.dart`                     | `bootstrap(GHDeckApp.new)`                                        |
-| Bootstrap | `lib/base/bootstrap/bootstrap.dart` | Guarded zone, global error hooks, logging, observer, display mode |
-| App       | `lib/app.dart`                      | `MaterialApp.router`, owns the `GoRouter`                         |
-| Routes    | `lib/base/routes/router.dart`       | `GDRoutes` paths and `createRouter()`                             |
+| Entry     | Path                                | Description                                                           |
+| --------- | ----------------------------------- | --------------------------------------------------------------------- |
+| Main      | `lib/main.dart`                     | `bootstrap(GHDeckApp.new)`                                            |
+| Bootstrap | `lib/base/bootstrap/bootstrap.dart` | Guarded zone, global error hooks, logging, observer, DI, display mode |
+| App       | `lib/app.dart`                      | `MaterialApp.router`, owns the `GoRouter`                             |
+| Routes    | `lib/base/routes/router.dart`       | `GDRoutes` paths and `createRouter()`                                 |
 
 ## Folder Map
 
@@ -64,7 +64,7 @@ lib/
 │   ├── gateway/           # Clients for external systems: database, cache, platform (Pigeon), ble, api, display, background
 │   ├── logging/           # GDLogging, GDBlocObserver
 │   └── routes/            # GDRoutes, createRouter
-├── di/                    # get_it container and modules (with the first repository)
+├── di/                    # getIt (di.dart), GDInjection.inject() (injection.dart)
 ├── l10n/                  # app_en.arb / app_vi.arb, gen/ (gen-l10n output), gd_strings.dart (context.gdStrings)
 └── src/
     ├── features/          # {feature}/[data|domain|presentation] or {group}/{shared,screen}/…
@@ -82,7 +82,7 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - After changing a table or DAO: `fvm dart run build_runner build`. CI fails when generated code or the schema dump is stale.
 - Changing the schema: bump `schemaVersion`, run `fvm dart run build_runner build`, then `fvm dart run drift_dev make-migrations` (writes `drift_schemas/`, the step-by-step migration helper and migration tests from v2 on), then write the step in `onUpgrade`.
 - Tests open `GDDatabase(NativeDatabase.memory())`; on Linux this needs the system `libsqlite3-dev`.
-- `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`); read, watch, write and remove go through `SettingsDao`. Each `read`/`watch` passes a decoder that builds the typed value (`List<String>.from(json as List<Object?>)`), because JSON lists and maps decode as `dynamic`.
+- `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`); read, watch, watchMany, write and remove go through `SettingsDao`. Each `read`/`watch` passes a decoder that builds the typed value (`List<String>.from(json as List<Object?>)`), because JSON lists and maps decode as `dynamic`.
 - `reminders` (`RemindersDao`): built-in types have a null title (the UI shows the localized name); the rule is `interval` (`interval_minutes`) or `daily` (`daily_at_minute`); times of day are minutes after midnight, and active hours with from > to run past midnight. CHECK constraints reject any other combination.
 - `reminder_logs` (`RemindersDao`): one row per firing; `outcome` (done, snoozed, skipped, missed) and `resolved_at` stay null until it is answered, and `resolveLog` changes only an unresolved log. Deleting a reminder deletes its logs.
 - `water_logs` (`WaterLogsDao`): one row per glass (ml > 0). Daily goal and glass size are `settings` keys.
