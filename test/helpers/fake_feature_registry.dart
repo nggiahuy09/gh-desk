@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
@@ -7,6 +8,7 @@ import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_registry.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/repositories/feature_registry_repo.dart';
+import 'package:gh_deck/src/shared/feature_registry/presentation/feature_pages.dart';
 import 'package:gh_deck/src/shared/permissions/domain/repositories/permission_repo.dart';
 
 import 'fake_permission_repo.dart';
@@ -44,12 +46,24 @@ final class FakeFeatureRegistryRepository extends FeatureRegistryRepository {
   }
 }
 
-// What GDInjection provides to the Settings bloc, with these modules and repositories; reset after the test.
+// What GDInjection provides to the Settings and shell blocs, with these modules, pages and repositories; reset after the test.
 // Without a permission repository every permission reads as unavailable.
-void registerFeatureRegistry(List<FeatureModuleEntity> modules, FakeFeatureRegistryRepository repository, [FakePermissionRepository? permissions]) {
+void registerFeatureRegistry(
+  List<FeatureModuleEntity> modules,
+  FakeFeatureRegistryRepository repository, [
+  FakePermissionRepository? permissions,
+  Map<String, Widget Function(BuildContext context)> pages = const {},
+]) {
+  getIt.registerSingleton<PermissionRepository>(permissions ?? FakePermissionRepository.none());
+  registerFeatureModules(modules, repository, pages);
+}
+
+// The same without a permission repository, for tests that register their own.
+void registerFeatureModules(List<FeatureModuleEntity> modules, FakeFeatureRegistryRepository repository, [Map<String, Widget Function(BuildContext context)> pages = const {}]) {
+  final registry = FeatureRegistry(modules);
   getIt
-    ..registerSingleton(FeatureRegistry(modules))
+    ..registerSingleton(registry)
     ..registerSingleton<FeatureRegistryRepository>(repository)
-    ..registerSingleton<PermissionRepository>(permissions ?? FakePermissionRepository.none());
+    ..registerSingleton(FeaturePages(registry, pages));
   addTearDown(getIt.reset);
 }
