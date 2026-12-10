@@ -2,7 +2,7 @@
 
 ## Scope
 
-Theme tokens, widget constraints and data shaping. There are no shared `GD*` widgets yet; when they land (Home panels GHD-016), add an inventory section here and prefer them over raw Flutter widgets.
+Theme tokens, widget constraints and data shaping. There are no shared `GD*` widgets yet; when the first one lands, add an inventory section here and prefer them over raw Flutter widgets.
 
 ## Theme Tokens
 
@@ -11,6 +11,7 @@ The design canvas is the source of truth; `lib/base/define/theme/` mirrors it.
 - Two themes: `GDTheme.lock` (pure black, the app default) and `GDTheme.settings` (ivory). A Settings page wraps its subtree in `Theme(data: GDTheme.settings, …)`.
 - Colours: `context.gdColors` — `background`, `surface`, `fill`, `line`, `lineStrong`, `text` / `textSecondary` / `textTertiary` (the 3 text levels), status `ok` / `warn` / `error`, `pageDot` for page indicator dots other than the current one, and `clay` for Claude quota only. Never a `Color(0x…)` literal in a widget.
 - Text: `context.gdTextStyles` — `clock`, `display`, `value`, `title` (Source Serif 4, tabular figures), `body`, `label` (Be Vietnam Pro), `mono` (JetBrains Mono, units/IDs). Styles default to `text`; switch level with `.copyWith(color: colors.textTertiary)`.
+- Icons: `RemixIcons.*_line` from `remixicon`, never Material `Icons`, so every screen uses the same line style.
 - Spacing `GDSpacing` (4/8/12/16/24/32), radius `GDRadius` (control 8, tile 14, sheet 20, pill), motion `GDMotion` (page 200 ms, toggle 120 ms, ease-out).
 - Lock screen has no shadows: separate with a 1 px `line` or 8 dp of black.
 - Vietnamese copy runs 20–30% longer: let layouts grow, never shrink text; tile labels may wrap to two lines, values and buttons never truncate.
@@ -32,6 +33,7 @@ The design canvas is the source of truth; `lib/base/define/theme/` mirrors it.
 - `breakpoint`, by the screen's shortest side: `compact` < 360 (small phones), `regular` 360–599 (phones, the design target), `expanded` ≥ 600 (tablets). Past the scale clamp, adapt by breakpoint: `compact` drops secondary lines, `expanded` shows more content instead of a bigger one.
 - Always use the whole screen, never a panel's constraints, so every panel uses the same scale.
 - Layout widget tests run on the three screens in `test/helpers/test_screen.dart` (`TestScreen.smallPhone`, `design`, `tablet`), set with `setTestScreen(tester, screen)`.
+- Before pumping a layout test, load the real fonts: build `GDTextStyles.from(GDColors.lock)` (it starts loading every font), then `await tester.runAsync(GoogleFonts.pendingFonts)`. The default square test font measures text differently: it hides overflows the phone shows and reports ones it does not, and fonts loaded by an earlier test make results depend on test order.
 
 ## Widget Constraints
 

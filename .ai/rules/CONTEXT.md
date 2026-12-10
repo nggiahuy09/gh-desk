@@ -15,6 +15,7 @@ Clean Architecture with feature-driven modules and BLoC.
 | Routing            | go_router                                   | in use                            |
 | Logging            | logging (`GDLogging`, `GDBlocObserver`)     | in use                            |
 | Fonts              | google_fonts ^8.1.0, files bundled offline  | in use (8.2+ needs Flutter 3.38)  |
+| Icons              | remixicon ^4.9.3 (`RemixIcons.*_line`)      | in use                            |
 | Screen wakelock    | wakelock_plus ^1.4.0 (`GDDisplayService`)   | in use (1.5+ needs newer Flutter) |
 | Localization       | flutter_localizations, intl ^0.20.2         | in use (intl pinned by the SDK)   |
 | Lint               | very_good_analysis                          | in use                            |
