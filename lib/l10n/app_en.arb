@@ -67,6 +67,18 @@
   "@homeSettingsAction": {
     "description": "Tooltip and screen-reader label of the gear button on the home screen that opens Settings."
   },
+  "shellPageIndicatorLabel": "Page {current} of {total}",
+  "@shellPageIndicatorLabel": {
+    "description": "Screen-reader label of the dots at the bottom of the lock screen that show which swipeable page is open.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "settingsBackAction": "Dashboard",
   "@settingsBackAction": {
     "description": "First item of the Settings side menu; goes back to the dashboard (home screen)."

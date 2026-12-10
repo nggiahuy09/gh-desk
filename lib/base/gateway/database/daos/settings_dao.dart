@@ -14,10 +14,14 @@ final class SettingsDao extends DatabaseAccessor<GDDatabase> with _$SettingsDaoM
 
   Stream<T?> watch<T extends Object>(String key, T Function(Object json) fromJson) => _valueOf(key).map(fromJson).watchSingleOrNull();
 
-  // One map per change to any of the keys; a key never written is absent.
-  Stream<Map<String, T>> watchMany<T extends Object>(Iterable<String> keys, T Function(Object json) fromJson) => (select(
-    settingsTable,
-  )..where((row) => row.key.isIn(keys))).watch().map((rows) => {for (final row in rows) row.key: fromJson.call(row.value)});
+  // The stored JSON text of each key, one map per change to any of them; a key never written is absent.
+  // Left undecoded so the caller can skip one bad value instead of failing them all.
+  Stream<Map<String, String>> watchManyJson(Iterable<String> keys) {
+    final query = selectOnly(settingsTable)
+      ..addColumns([settingsTable.key, settingsTable.value])
+      ..where(settingsTable.key.isIn(keys));
+    return query.watch().map((rows) => {for (final row in rows) row.read(settingsTable.key)!: row.read(settingsTable.value)!});
+  }
 
   Future<void> write(String key, Object json) => into(settingsTable).insertOnConflictUpdate(SettingsTableCompanion.insert(key: key, value: json));
 

@@ -3,6 +3,7 @@ import '../src/shared/feature_registry/data/datasources/feature_registry_local_d
 import '../src/shared/feature_registry/data/repositories/feature_registry_repo_impl.dart';
 import '../src/shared/feature_registry/domain/entities/feature_registry.dart';
 import '../src/shared/feature_registry/domain/repositories/feature_registry_repo.dart';
+import '../src/shared/feature_registry/presentation/feature_pages.dart';
 import '../src/shared/locale/data/datasources/locale_local_datasrc.dart';
 import '../src/shared/locale/data/repositories/locale_repo_impl.dart';
 import '../src/shared/locale/domain/repositories/locale_repo.dart';
@@ -18,6 +19,8 @@ abstract final class GDInjection {
       ..registerLazySingleton(GDDatabase.open, dispose: (database) => database.close())
       // Every feature's module, in the order Settings lists them.
       ..registerSingleton(FeatureRegistry(const []))
+      // The lock-screen page of each module that has one, by module id.
+      ..registerSingleton(FeaturePages(getIt.get<FeatureRegistry>(), const {}))
       ..registerLazySingleton(() => FeatureRegistryLocalDatasource(getIt.get<GDDatabase>().settingsDao))
       ..registerLazySingleton<FeatureRegistryRepository>(FeatureRegistryRepositoryImpl.new)
       ..registerLazySingleton(() => LocaleLocalDatasource(getIt.get<GDDatabase>().settingsDao))
