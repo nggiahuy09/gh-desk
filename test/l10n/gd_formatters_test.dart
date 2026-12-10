@@ -9,8 +9,10 @@ final _tuesday = DateTime(2026, 12, 8, 21, 30);
 final _wednesday = DateTime(2026, 12, 9, 7, 5);
 
 void main() {
-  final en = GDFormatters(lookupGDLocalizations(const Locale('en')));
-  final vi = GDFormatters(lookupGDLocalizations(const Locale('vi')));
+  final en = GDFormatters(lookupGDLocalizations(const Locale('en')), GDHourFormat.twentyFourHour);
+  final vi = GDFormatters(lookupGDLocalizations(const Locale('vi')), GDHourFormat.twentyFourHour);
+  final en12 = GDFormatters(lookupGDLocalizations(const Locale('en')), GDHourFormat.twelveHour);
+  final vi12 = GDFormatters(lookupGDLocalizations(const Locale('vi')), GDHourFormat.twelveHour);
 
   // The app gets its date names from here (any locale loads all of them), so the tests use the same data.
   setUpAll(() => GlobalMaterialLocalizations.delegate.load(const Locale('en')));
@@ -34,6 +36,28 @@ void main() {
     });
 
     test('is the same in vi', () => expect(vi.time(_wednesday), '07:05'));
+
+    test('12 h in en has no leading zero and an AM/PM marker', () {
+      expect(en12.time(_tuesday), '9:30 PM');
+      expect(en12.time(_wednesday), '7:05 AM');
+    });
+
+    test('12 h in vi uses SA/CH', () {
+      expect(vi12.time(_tuesday), '9:30 CH');
+      expect(vi12.time(_wednesday), '7:05 SA');
+    });
+
+    test('12 h shows midnight and noon as 12', () {
+      expect(en12.time(DateTime(2026, 12, 9)), '12:00 AM');
+      expect(en12.time(DateTime(2026, 12, 9, 12)), '12:00 PM');
+    });
+
+    test('midnight in 24 h starts the day at 00:00 and the date moves on', () {
+      final midnight = DateTime(2026, 12, 8, 23, 59).add(const Duration(minutes: 1));
+      expect(en.time(midnight), '00:00');
+      expect(en.longDate(midnight), 'Wednesday, 9 December');
+      expect(vi.longDate(midnight), 'Thứ Tư, 9 tháng 12');
+    });
   });
 
   group('decimal', () {

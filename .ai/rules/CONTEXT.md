@@ -26,6 +26,7 @@ Clean Architecture with feature-driven modules and BLoC.
 | Code generation    | build_runner ^2.15.1, drift_dev ^2.31.0     | in use (newer need Dart 3.10)     |
 | Native bridge      | pigeon ^26.3.4 (Kotlin; Swift later)        | in use (27+ needs Dart 3.10)      |
 | On-device tests    | integration_test (SDK)                      | in use                            |
+| Current time       | clock ^1.1.2, fake_async ^1.3.3 (dev)       | in use                            |
 | HTTP               | dio (Open-Meteo)                            | planned, ask first                |
 | BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
 | Background         | flutter_foreground_task                     | planned, ask first                |

@@ -45,7 +45,7 @@ GH Deck ships in English and Vietnamese. This file owns where strings live, how 
 
 ## Formats
 
-The design canvas sets these. `GDFormatters` produces them in the app language: `longDate`, `shortDate`, `time` (24 h `HH:mm`), `decimal(value, fractionDigits)`, `duration` and `weekdayInitials` (Monday first).
+The design canvas sets these. `GDFormatters` produces them in the app language: `longDate`, `shortDate`, `time` (24 h `HH:mm` or 12 h `h:mm a`, see below), `decimal(value, fractionDigits)`, `duration` and `weekdayInitials` (Monday first).
 
 | Format     | en                  | vi                   |
 | ---------- | ------------------- | -------------------- |
@@ -57,7 +57,7 @@ The design canvas sets these. `GDFormatters` produces them in the app language: 
 
 - Durations show the two largest units and leave out a zero second one (`3d`, `2h`); seconds are dropped, not rounded; under a minute or negative is `0m`.
 - Date names come from the data `GlobalMaterialLocalizations` loads, so use `GDFormatters` below a `MaterialApp`; a unit test first awaits `GlobalMaterialLocalizations.delegate.load(…)` (see `test/l10n/gd_formatters_test.dart`).
-- Times are 24 h unless the user picks 12 h in Settings, in both languages.
+- Times are 24 h unless the user picks 12 h in Settings, in both languages, and the choice covers every time the app shows. `GDFormatters` takes a `GDHourFormat` (`twentyFourHour`: 09:41; `twelveHour`: 9:41 AM, 9:41 SA, noon 12:00 PM); `context.gdFormats` passes `twentyFourHour` while no choice is stored yet.
 - Units (`L`, `%`, `Mb/s`, `GB`, `°`) are not translated.
 
 ## Translation Rules

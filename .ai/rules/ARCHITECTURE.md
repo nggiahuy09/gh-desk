@@ -146,6 +146,11 @@ The shell (`lib/src/features/shell/`, route `GDRoutes.home`) is the swipeable lo
 - The platform side is one `PermissionPlatformDatasource` per kind, passed to `PermissionPlatformDatasources` in `GDInjection`. A kind with no datasource is `unavailable`, so a module needing it never runs. The task that first needs a permission adds its datasource (usually over a Pigeon API) and registers it there.
 - `PermissionGuidePage` (route `GDRoutes.permissionGuideOf(kind)`) shows the steps for one kind and pops `true` once it is granted, `false` when the user leaves; opened directly it goes Home.
 
+## Time
+
+- Code reads the current time with `clock.now()` (`package:clock`), never `DateTime.now()`, so a test can run it in `fakeAsync` and move time across minutes, midnight or a changed system time.
+- A clock on screen comes from `ClockBloc(precision: ClockPrecision.minute | second)` (`lib/src/features/clock/`), never a `Timer` in a widget. It sends the local time cut down to the precision on listen, on every app resume and at each boundary; each tick reads the time again, so drift or a changed system time is fixed by the next tick. A resume ticks at once because a timer can fire late after the phone sleeps with the screen off. Closing the bloc stops its timer and its lifecycle listener.
+
 ## Import Boundaries
 
 - A file exported by a barrel must not import that barrel; import the specific files.

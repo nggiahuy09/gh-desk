@@ -28,6 +28,9 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  # Current time behind a swappable clock (clock.now()), so tests can move time with fake_async
+  clock: ^1.1.2
+
   # SQLite database, tables and DAOs (GDDatabase; 2.32+ needs Dart 3.10)
   drift: ^2.31.0
 
@@ -78,6 +81,9 @@ dev_dependencies:
 
   # Drift code generator and schema/migration tooling (2.32+ needs Dart 3.10)
   drift_dev: ^2.31.0
+
+  # Runs a test in fake time: timers and clock.now() advance only when the test moves them
+  fake_async: ^1.3.3
 
   # Widget, unit and golden tests
   flutter_test:
