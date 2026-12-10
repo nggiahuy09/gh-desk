@@ -70,6 +70,22 @@ void main() {
     expect(find.text('Wednesday, 9 December'), findsOneWidget);
   });
 
+  testWidgets('a tick rebuilds only the time and date, not the panels beside them', (tester) async {
+    await _pumpHome(tester, const Locale('en'));
+    final statusRow = tester.widget(find.text('3 new'));
+    final weather = tester.widget(find.text('Partly cloudy · Hà Nội'));
+    final tile = tester.widget(find.byType(HomeTileWidget).first);
+
+    clock.tick(DateTime(2026, 12, 8, 9, 42));
+    await tester.pumpAndSettle();
+
+    expect(find.text('09:42'), findsOneWidget);
+    // A parent that rebuilt would have made new widget instances.
+    expect(tester.widget(find.text('3 new')), same(statusRow));
+    expect(tester.widget(find.text('Partly cloudy · Hà Nội')), same(weather));
+    expect(tester.widget(find.byType(HomeTileWidget).first), same(tile));
+  });
+
   testWidgets('a failed tick shows --:-- without a date and keeps the layout; the next tick shows the time again', (tester) async {
     await _pumpHome(tester, const Locale('vi'));
     final timeTop = tester.getTopLeft(find.text('09:41')).dy;

@@ -14,8 +14,8 @@ final DateTime designNow = DateTime(2026, 12, 8, 9, 41);
 final class FakeClockRepository extends ClockRepository {
   FakeClockRepository([DateTime? now]) : _now = now ?? designNow;
 
-  final _ticks = StreamController<Either<GDException, DateTime>>.broadcast();
   final DateTime _now;
+  final _ticks = StreamController<Either<GDException, DateTime>>.broadcast();
 
   void tick(DateTime now) => _ticks.add(Right(now));
 
