@@ -27,31 +27,12 @@ final class _ManualClockRepository extends ClockRepository {
 }
 
 void main() {
+  // The ticker listens for app resumes, which needs a binding.
+  TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(getIt.reset);
 
-  // The real ticker in fake time starting at start.
-  void runBloc(DateTime start, ClockPrecision precision, void Function(FakeAsync async, ClockBloc bloc, List<ClockState> states) body) {
-    fakeAsync((async) {
-      getIt
-        ..registerSingleton(const ClockTickerDatasource())
-        ..registerSingleton<ClockRepository>(ClockRepositoryImpl());
-      final states = <ClockState>[];
-      final bloc = ClockBloc(precision: precision);
-      final subscription = bloc.stream.listen(states.add);
-      expect(bloc.state, const ClockLoadingState());
-      async.flushMicrotasks();
-
-      body.call(async, bloc, states);
-
-      unawaited(bloc.close());
-      unawaited(subscription.cancel());
-      async.flushMicrotasks();
-      expect(async.pendingTimers, isEmpty);
-    }, initialTime: start);
-  }
-
   test('shows the current minute, then each new one, and stops ticking once closed', () {
-    runBloc(DateTime(2026, 12, 8, 23, 59, 30), ClockPrecision.minute, (async, _, states) {
+    _runBloc(DateTime(2026, 12, 8, 23, 59, 30), ClockPrecision.minute, (async, _, states) {
       expect(states, [ClockTickedState(now: DateTime(2026, 12, 8, 23, 59))]);
 
       async.elapse(const Duration(minutes: 1));
@@ -60,7 +41,7 @@ void main() {
   });
 
   test('ticks every second at second precision', () {
-    runBloc(DateTime(2026, 12, 8, 9, 41, 59, 500), ClockPrecision.second, (async, bloc, _) {
+    _runBloc(DateTime(2026, 12, 8, 9, 41, 59, 500), ClockPrecision.second, (async, bloc, _) {
       async.elapse(const Duration(seconds: 1));
       expect(bloc.state, ClockTickedState(now: DateTime(2026, 12, 8, 9, 42)));
     });
@@ -86,4 +67,25 @@ void main() {
     expect(record.message, 'Clock failed to tick');
     expect(record.error, _failure.error);
   });
+}
+
+// The real ticker in fake time starting at start.
+void _runBloc(DateTime start, ClockPrecision precision, void Function(FakeAsync async, ClockBloc bloc, List<ClockState> states) body) {
+  fakeAsync((async) {
+    getIt
+      ..registerSingleton(const ClockTickerDatasource())
+      ..registerSingleton<ClockRepository>(ClockRepositoryImpl());
+    final states = <ClockState>[];
+    final bloc = ClockBloc(precision: precision);
+    final subscription = bloc.stream.listen(states.add);
+    expect(bloc.state, const ClockLoadingState());
+    async.flushMicrotasks();
+
+    body.call(async, bloc, states);
+
+    unawaited(bloc.close());
+    unawaited(subscription.cancel());
+    async.flushMicrotasks();
+    expect(async.pendingTimers, isEmpty);
+  }, initialTime: start);
 }
