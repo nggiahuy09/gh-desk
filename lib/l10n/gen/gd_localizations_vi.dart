@@ -12,9 +12,6 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appTitle => 'GH Deck';
 
   @override
-  String get appTagline => 'Biến điện thoại cũ thành màn hình phụ trên bàn.';
-
-  @override
   String get appUnknownError => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 
   @override
@@ -41,6 +38,116 @@ class GDLocalizationsVi extends GDLocalizations {
   String appDurationDaysHours(int days, int hours) {
     return '${days}n ${hours}g';
   }
+
+  @override
+  String homeUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mới',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTemperatureValue(int degrees) {
+    return '$degrees°';
+  }
+
+  @override
+  String homeWeatherSummary(String condition, String city) {
+    return '$condition · $city';
+  }
+
+  @override
+  String get homeAqiLabel => 'AQI';
+
+  @override
+  String homeBatteryPercentValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String homeBatteryChargingCaption(int temperature) {
+    return 'Đang sạc · $temperature°C';
+  }
+
+  @override
+  String homeBatteryDischargingCaption(int temperature) {
+    return 'Đang dùng pin · $temperature°C';
+  }
+
+  @override
+  String homeBatteryFullAt(String time) {
+    return 'Đầy lúc ~$time';
+  }
+
+  @override
+  String get homeClaudeTileLabel => 'Claude · 5 giờ';
+
+  @override
+  String get homeClaudeEstimateLabel => 'ước tính';
+
+  @override
+  String homeClaudeResetsIn(String duration) {
+    return 'Làm mới sau $duration';
+  }
+
+  @override
+  String get homePercentUnit => '%';
+
+  @override
+  String homeComputerSeenAgo(int seconds) {
+    return '$seconds giây trước';
+  }
+
+  @override
+  String get homeComputerCpuUnit => '% cpu';
+
+  @override
+  String homeComputerCaption(String used, String total, String uptime) {
+    return 'RAM $used / $total GB · chạy $uptime';
+  }
+
+  @override
+  String get homeWaterTileLabel => 'Nước';
+
+  @override
+  String homeWaterGlasses(int count, int goal) {
+    return '$count / $goal';
+  }
+
+  @override
+  String homeWaterGoalUnit(String goal) {
+    return '/ $goal L';
+  }
+
+  @override
+  String homeWaterNextIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Lần tới sau $minutes phút',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNetworkTileLabel => 'Mạng';
+
+  @override
+  String get homeNetworkSpeedUnit => 'Mb/s ↓';
+
+  @override
+  String homeNetworkCaption(String today, String month) {
+    return 'Hôm nay $today GB · Tháng $month GB';
+  }
+
+  @override
+  String get homeHotspotAction => 'Điểm phát';
+
+  @override
+  String get homeAppsAction => 'Ứng dụng';
 
   @override
   String get homeSettingsAction => 'Cài đặt';
@@ -193,4 +300,7 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get permissionGuideActionError => 'Không mở được màn hình hệ thống. Vui lòng thử lại.';
+
+  @override
+  String get weatherConditionPartlyCloudy => 'Ít mây';
 }

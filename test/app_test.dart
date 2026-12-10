@@ -11,8 +11,9 @@ import 'package:go_router/go_router.dart';
 import 'helpers/fake_feature_registry.dart';
 import 'helpers/fake_locale_repo.dart';
 
-const _taglineEn = 'Turns an old phone into a desk display.';
-const _taglineVi = 'Biến điện thoại cũ thành màn hình phụ trên bàn.';
+// The Home date, which follows the app language.
+const _dateEn = 'Tuesday, 8 December';
+const _dateVi = 'Thứ Ba, 8 tháng 12';
 
 void main() {
   setUp(() => registerFeatureRegistry(const [], FakeFeatureRegistryRepository()));
@@ -23,7 +24,6 @@ void main() {
     await tester.pumpWidget(const GHDeckApp());
 
     expect(find.byType(HomePage), findsOneWidget);
-    expect(find.text('GH Deck'), findsOneWidget);
     expect(GoRouter.of(tester.element(find.byType(HomePage))).state.matchedLocation, GDRoutes.home);
   });
 
@@ -35,7 +35,7 @@ void main() {
 
       await _pumpApp(tester);
 
-      expect(find.text(_taglineVi), findsOneWidget);
+      expect(find.text(_dateVi), findsOneWidget);
       expect(Localizations.localeOf(tester.element(find.byType(HomePage))), const Locale('vi'));
     });
 
@@ -44,7 +44,7 @@ void main() {
 
       await _pumpApp(tester);
 
-      expect(find.text(_taglineEn), findsOneWidget);
+      expect(find.text(_dateEn), findsOneWidget);
       expect(Localizations.localeOf(tester.element(find.byType(HomePage))), const Locale('en'));
     });
 
@@ -53,7 +53,7 @@ void main() {
 
       await _pumpApp(tester);
 
-      expect(find.text(_taglineEn), findsOneWidget);
+      expect(find.text(_dateEn), findsOneWidget);
     });
 
     testWidgets('Vietnamese is picked when it is the first supported language in the phone list', (tester) async {
@@ -61,7 +61,7 @@ void main() {
 
       await _pumpApp(tester);
 
-      expect(find.text(_taglineVi), findsOneWidget);
+      expect(find.text(_dateVi), findsOneWidget);
     });
   });
 
@@ -72,7 +72,7 @@ void main() {
 
       await _pumpApp(tester);
 
-      expect(find.text(_taglineVi), findsOneWidget);
+      expect(find.text(_dateVi), findsOneWidget);
     });
 
     testWidgets('English wins over a Vietnamese phone', (tester) async {
@@ -81,7 +81,7 @@ void main() {
 
       await _pumpApp(tester);
 
-      expect(find.text(_taglineEn), findsOneWidget);
+      expect(find.text(_dateEn), findsOneWidget);
     });
 
     testWidgets('applies at once, and System goes back to the phone language', (tester) async {
@@ -91,11 +91,11 @@ void main() {
 
       tester.element(find.byType(HomePage)).read<AppLocaleBloc>().add(const AppLocaleChangeEvent(LocalePreference.vietnamese));
       await tester.pumpAndSettle();
-      expect(find.text(_taglineVi), findsOneWidget);
+      expect(find.text(_dateVi), findsOneWidget);
 
       tester.element(find.byType(HomePage)).read<AppLocaleBloc>().add(const AppLocaleChangeEvent(LocalePreference.system));
       await tester.pumpAndSettle();
-      expect(find.text(_taglineEn), findsOneWidget);
+      expect(find.text(_dateEn), findsOneWidget);
     });
   });
 }

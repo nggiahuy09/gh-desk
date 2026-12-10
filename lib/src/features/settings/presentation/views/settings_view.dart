@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../../base/define/theme/gd_dimens.dart';
 import '../../../../../base/define/theme/gd_theme.dart';
@@ -94,7 +95,7 @@ final class _SettingsNav extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: GDSpacing.xs,
               children: [
-                _SettingsNavItem(label: strings.settingsBackAction, icon: Icons.chevron_left, onTap: () => _onBackTap(context)),
+                _SettingsNavItem(label: strings.settingsBackAction, icon: RemixIcons.arrow_left_s_line, onTap: () => _onBackTap(context)),
                 _SettingsNavItem(
                   label: strings.settingsModulesNavLabel,
                   isSelected: section == _SettingsSection.modules,

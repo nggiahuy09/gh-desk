@@ -12,9 +12,6 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appTitle => 'GH Deck';
 
   @override
-  String get appTagline => 'Turns an old phone into a desk display.';
-
-  @override
   String get appUnknownError => 'Something went wrong. Please try again.';
 
   @override
@@ -41,6 +38,117 @@ class GDLocalizationsEn extends GDLocalizations {
   String appDurationDaysHours(int days, int hours) {
     return '${days}d ${hours}h';
   }
+
+  @override
+  String homeUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTemperatureValue(int degrees) {
+    return '$degrees°';
+  }
+
+  @override
+  String homeWeatherSummary(String condition, String city) {
+    return '$condition · $city';
+  }
+
+  @override
+  String get homeAqiLabel => 'AQI';
+
+  @override
+  String homeBatteryPercentValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String homeBatteryChargingCaption(int temperature) {
+    return 'Charging · $temperature°C';
+  }
+
+  @override
+  String homeBatteryDischargingCaption(int temperature) {
+    return 'On battery · $temperature°C';
+  }
+
+  @override
+  String homeBatteryFullAt(String time) {
+    return 'Full ~$time';
+  }
+
+  @override
+  String get homeClaudeTileLabel => 'Claude · 5h window';
+
+  @override
+  String get homeClaudeEstimateLabel => 'est.';
+
+  @override
+  String homeClaudeResetsIn(String duration) {
+    return 'Resets in $duration';
+  }
+
+  @override
+  String get homePercentUnit => '%';
+
+  @override
+  String homeComputerSeenAgo(int seconds) {
+    return '${seconds}s ago';
+  }
+
+  @override
+  String get homeComputerCpuUnit => '% cpu';
+
+  @override
+  String homeComputerCaption(String used, String total, String uptime) {
+    return 'RAM $used / $total GB · up $uptime';
+  }
+
+  @override
+  String get homeWaterTileLabel => 'Water';
+
+  @override
+  String homeWaterGlasses(int count, int goal) {
+    return '$count / $goal';
+  }
+
+  @override
+  String homeWaterGoalUnit(String goal) {
+    return '/ $goal L';
+  }
+
+  @override
+  String homeWaterNextIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Next in $minutes min',
+      one: 'Next in 1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNetworkTileLabel => 'Network';
+
+  @override
+  String get homeNetworkSpeedUnit => 'Mb/s ↓';
+
+  @override
+  String homeNetworkCaption(String today, String month) {
+    return 'Today $today GB · Month $month GB';
+  }
+
+  @override
+  String get homeHotspotAction => 'Hotspot';
+
+  @override
+  String get homeAppsAction => 'Apps';
 
   @override
   String get homeSettingsAction => 'Settings';
@@ -193,4 +301,7 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get permissionGuideActionError => 'Couldn\'t open the system screen. Please try again.';
+
+  @override
+  String get weatherConditionPartlyCloudy => 'Partly cloudy';
 }

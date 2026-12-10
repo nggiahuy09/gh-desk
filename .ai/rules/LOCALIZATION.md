@@ -45,7 +45,7 @@ GH Deck ships in English and Vietnamese. This file owns where strings live, how 
 
 ## Formats
 
-The design canvas sets these. `GDFormatters` produces them in the app language: `longDate`, `shortDate`, `decimal(value, fractionDigits)`, `duration` and `weekdayInitials` (Monday first).
+The design canvas sets these. `GDFormatters` produces them in the app language: `longDate`, `shortDate`, `time` (24 h `HH:mm`), `decimal(value, fractionDigits)`, `duration` and `weekdayInitials` (Monday first).
 
 | Format     | en                  | vi                   |
 | ---------- | ------------------- | -------------------- |

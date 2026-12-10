@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../../base/define/theme/gd_dimens.dart';
 import '../../../../../base/define/theme/gd_theme.dart';
@@ -78,7 +79,7 @@ final class _GuideIntro extends StatelessWidget {
         children: [
           TextButton.icon(
             onPressed: () => _close(context, isGranted: false),
-            icon: const Icon(Icons.chevron_left),
+            icon: const Icon(RemixIcons.arrow_left_s_line),
             label: Text(strings.permissionGuideBackAction),
             style: TextButton.styleFrom(foregroundColor: colors.textSecondary, padding: EdgeInsets.zero, textStyle: textStyles.label),
           ),
@@ -86,7 +87,7 @@ final class _GuideIntro extends StatelessWidget {
             dimension: _iconBoxSize,
             child: DecoratedBox(
               decoration: BoxDecoration(color: colors.text, borderRadius: BorderRadius.circular(GDRadius.control)),
-              child: Icon(Icons.lock_open_outlined, color: colors.background),
+              child: Icon(RemixIcons.lock_unlock_line, color: colors.background),
             ),
           ),
           Text(permission.title.call(strings), style: textStyles.value),
@@ -126,7 +127,7 @@ final class _StatusNote extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: GDSpacing.s,
           children: [
-            Icon(Icons.error_outline, color: colors.error, size: GDSpacing.l),
+            Icon(RemixIcons.error_warning_line, color: colors.error, size: GDSpacing.l),
             Expanded(
               child: Text(text, style: context.gdTextStyles.label.copyWith(fontWeight: FontWeight.w400)),
             ),
