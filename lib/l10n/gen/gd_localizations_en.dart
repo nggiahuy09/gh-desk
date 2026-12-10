@@ -46,6 +46,11 @@ class GDLocalizationsEn extends GDLocalizations {
   String get homeSettingsAction => 'Settings';
 
   @override
+  String shellPageIndicatorLabel(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
   String get settingsBackAction => 'Dashboard';
 
   @override

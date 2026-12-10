@@ -9,6 +9,7 @@
   "appDurationDays": "{days}n",
   "appDurationDaysHours": "{days}n {hours}g",
   "homeSettingsAction": "Cài đặt",
+  "shellPageIndicatorLabel": "Trang {current} trên {total}",
   "settingsBackAction": "Màn chính",
   "settingsModulesNavLabel": "Tính năng",
   "settingsModulesTitle": "Tính năng",

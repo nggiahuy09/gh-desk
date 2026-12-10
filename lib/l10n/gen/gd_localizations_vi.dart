@@ -46,6 +46,11 @@ class GDLocalizationsVi extends GDLocalizations {
   String get homeSettingsAction => 'Cài đặt';
 
   @override
+  String shellPageIndicatorLabel(int current, int total) {
+    return 'Trang $current trên $total';
+  }
+
+  @override
   String get settingsBackAction => 'Màn chính';
 
   @override

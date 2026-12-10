@@ -146,6 +146,12 @@ abstract class GDLocalizations {
   /// **'Settings'**
   String get homeSettingsAction;
 
+  /// Screen-reader label of the dots at the bottom of the lock screen that show which swipeable page is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String shellPageIndicatorLabel(int current, int total);
+
   /// First item of the Settings side menu; goes back to the dashboard (home screen).
   ///
   /// In en, this message translates to:
