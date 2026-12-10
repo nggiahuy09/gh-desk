@@ -23,15 +23,31 @@ final class _SettingsViewState extends State<SettingsView> {
 
   void _onSectionTap(_SettingsSection section) => setState(() => _section = section);
 
+  // A grant switches the module on again; the bloc checks the permission once more before saving.
+  Future<void> _onPermissionNeeded(BuildContext context, SettingsModulesState state) async {
+    if (state is! SettingsModulePermissionNeededState) return;
+    final isGranted = await context.push<bool>(GDRoutes.permissionGuideOf(state.permission));
+    if (isGranted != true || !context.mounted) return;
+    context.read<SettingsModulesBloc>().add(SettingsModuleToggleEvent(state.module, isEnabled: true));
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = context.gdStrings;
 
-    return BlocListener<SettingsModulesBloc, SettingsModulesState>(
-      listenWhen: (_, next) => next is SettingsModuleToggleErrorState,
-      listener: (context, _) => ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(strings.settingsModuleToggleError))),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SettingsModulesBloc, SettingsModulesState>(
+          listenWhen: (_, next) => next is SettingsModuleToggleErrorState,
+          listener: (context, _) => ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(strings.settingsModuleToggleError))),
+        ),
+        BlocListener<SettingsModulesBloc, SettingsModulesState>(
+          listenWhen: (_, next) => next is SettingsModulePermissionNeededState,
+          listener: _onPermissionNeeded,
+        ),
+      ],
       child: Scaffold(
         body: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,7 +185,8 @@ final class _ModulesSection extends StatelessWidget {
               SettingsModulesLoadingState() => const SizedBox.shrink(),
               SettingsModulesLoadErrorState() => _SectionMessage(text: strings.settingsModulesLoadError),
               SettingsModulesLoadedState() ||
-              SettingsModuleToggleErrorState() => statuses.isEmpty ? _SectionMessage(text: strings.settingsModulesEmptyBody) : _ModuleList(statuses: statuses),
+              SettingsModuleToggleErrorState() ||
+              SettingsModulePermissionNeededState() => statuses.isEmpty ? _SectionMessage(text: strings.settingsModulesEmptyBody) : _ModuleList(statuses: statuses),
             },
           ],
         );
@@ -223,9 +240,11 @@ final class _ModuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.gdColors;
     final strings = context.gdStrings;
     final textStyles = context.gdTextStyles;
     final blockedBy = status.blockedBy;
+    final missingPermission = status.missingPermission;
     final row = MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: GDSpacing.l, vertical: GDSpacing.xs),
@@ -241,13 +260,24 @@ final class _ModuleRow extends StatelessWidget {
                   if (blockedBy != null)
                     Text(
                       strings.settingsModuleBlockedLabel(blockedBy.title.call(strings)),
-                      style: textStyles.label.copyWith(color: context.gdColors.textSecondary, fontWeight: FontWeight.w400),
+                      style: textStyles.label.copyWith(color: colors.textSecondary, fontWeight: FontWeight.w400),
+                    )
+                  else if (missingPermission != null)
+                    Text(
+                      strings.settingsModuleNeedsPermissionLabel(missingPermission.label.call(strings)),
+                      style: textStyles.label.copyWith(color: colors.warn, fontWeight: FontWeight.w400),
                     ),
                 ],
               ),
             ),
+            if (blockedBy == null && missingPermission != null)
+              OutlinedButton(
+                onPressed: () => context.read<SettingsModulesBloc>().add(SettingsModuleToggleEvent(status.module, isEnabled: true)),
+                child: Text(strings.settingsModuleGrantAction),
+              ),
+            // A module without its permission shows off, as it cannot run; switching it on asks for the permission.
             Switch(
-              value: status.isEnabled,
+              value: status.isEnabled && missingPermission == null,
               onChanged: blockedBy == null ? (value) => context.read<SettingsModulesBloc>().add(SettingsModuleToggleEvent(status.module, isEnabled: value)) : null,
             ),
           ],

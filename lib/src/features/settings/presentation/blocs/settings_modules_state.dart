@@ -29,3 +29,14 @@ final class SettingsModulesLoadedState extends SettingsModulesState {
 final class SettingsModuleToggleErrorState extends SettingsModulesState {
   const SettingsModuleToggleErrorState({required super.statuses});
 }
+
+// Navigation: the view opens the guide for the permission and, once it is granted, switches the module on again.
+final class SettingsModulePermissionNeededState extends SettingsModulesState {
+  const SettingsModulePermissionNeededState({required super.statuses, required this.module, required this.permission});
+
+  final FeatureModuleEntity module;
+  final PermissionKind permission;
+
+  @override
+  List<Object?> get props => [...super.props, module, permission];
+}

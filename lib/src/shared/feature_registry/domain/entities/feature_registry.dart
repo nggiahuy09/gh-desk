@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../permissions/domain/entities/permission_kind_enum.dart';
+import '../../../permissions/domain/entities/permission_status_enum.dart';
 import 'feature_module_entity.dart';
 import 'feature_status_entity.dart';
 
@@ -20,14 +22,24 @@ final class FeatureRegistry {
 
   List<FeatureModuleEntity> get modules => _modules;
 
-  // A flag missing from enabledFlags falls back to the module's default. Dependencies are declared earlier, so one pass in order settles each chain.
-  List<FeatureStatusEntity> resolve(Map<String, bool> enabledFlags) {
+  // Every permission some module needs.
+  Set<PermissionKind> get permissions => Set.unmodifiable(_modules.expand((module) => module.permissions));
+
+  // A flag missing from enabledFlags falls back to the module's default; a permission missing from permissionStatuses counts as not granted.
+  // Dependencies are declared earlier, so one pass in order settles each chain.
+  List<FeatureStatusEntity> resolve(Map<String, bool> enabledFlags, [Map<PermissionKind, PermissionStatus> permissionStatuses = const {}]) {
     final activeIds = <String>{};
     final modulesById = {for (final module in _modules) module.id: module};
     final statuses = <FeatureStatusEntity>[];
     for (final module in _modules) {
       final blockedById = module.dependsOn.where((id) => !activeIds.contains(id)).firstOrNull;
-      final status = FeatureStatusEntity(module: module, isEnabled: enabledFlags[module.id] ?? module.enabledByDefault, blockedBy: modulesById[blockedById]);
+      final missingPermission = module.permissions.where((kind) => !(permissionStatuses[kind]?.isGranted ?? false)).firstOrNull;
+      final status = FeatureStatusEntity(
+        module: module,
+        isEnabled: enabledFlags[module.id] ?? module.enabledByDefault,
+        blockedBy: modulesById[blockedById],
+        missingPermission: missingPermission,
+      );
       if (status.isActive) activeIds.add(module.id);
       statuses.add(status);
     }

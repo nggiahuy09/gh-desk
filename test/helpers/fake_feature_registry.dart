@@ -7,6 +7,9 @@ import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_registry.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/repositories/feature_registry_repo.dart';
+import 'package:gh_deck/src/shared/permissions/domain/repositories/permission_repo.dart';
+
+import 'fake_permission_repo.dart';
 
 // Stored switches kept in memory; a successful write emits the new flags like the real settings table does.
 final class FakeFeatureRegistryRepository extends FeatureRegistryRepository {
@@ -41,10 +44,12 @@ final class FakeFeatureRegistryRepository extends FeatureRegistryRepository {
   }
 }
 
-// What GDInjection provides to the Settings bloc, with these modules and repository; reset after the test.
-void registerFeatureRegistry(List<FeatureModuleEntity> modules, FakeFeatureRegistryRepository repository) {
+// What GDInjection provides to the Settings bloc, with these modules and repositories; reset after the test.
+// Without a permission repository every permission reads as unavailable.
+void registerFeatureRegistry(List<FeatureModuleEntity> modules, FakeFeatureRegistryRepository repository, [FakePermissionRepository? permissions]) {
   getIt
     ..registerSingleton(FeatureRegistry(modules))
-    ..registerSingleton<FeatureRegistryRepository>(repository);
+    ..registerSingleton<FeatureRegistryRepository>(repository)
+    ..registerSingleton<PermissionRepository>(permissions ?? FakePermissionRepository());
   addTearDown(getIt.reset);
 }
