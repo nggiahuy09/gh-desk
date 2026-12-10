@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gh_deck/app.dart';
+import 'package:gh_deck/base/define/theme/gd_colors.dart';
+import 'package:gh_deck/base/define/theme/gd_text_styles.dart';
+import 'package:gh_deck/l10n/gd_strings.dart';
+import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
+import 'package:gh_deck/src/features/home/presentation/widgets/home_tile_widget.dart';
+import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../../helpers/fake_feature_registry.dart';
+import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/test_screen.dart';
+
+void main() {
+  setUp(() {
+    registerLocaleRepository(FakeLocaleRepository());
+    registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
+  });
+
+  testWidgets('shows the clock, weather, battery and the four tiles in English', (tester) async {
+    await _pumpHome(tester, const Locale('en'));
+
+    expect(find.text('09:41'), findsOneWidget);
+    expect(find.text('Tuesday, 8 December'), findsOneWidget);
+    expect(find.text('3 new'), findsOneWidget);
+    expect(find.text('Partly cloudy · Hà Nội'), findsOneWidget);
+    expect(find.text('Charging · 31°C'), findsOneWidget);
+    expect(find.text('Full ~11:05'), findsOneWidget);
+    expect(find.byType(HomeTileWidget), findsNWidgets(4));
+    expect(find.text('Resets in 1h 52m'), findsOneWidget);
+    expect(find.text('RAM 11.2 / 16 GB · up 3d 4h'), findsOneWidget);
+    expect(find.text('Next in 24 min'), findsOneWidget);
+    expect(find.text('Today 1.4 GB · Month 38 GB'), findsOneWidget);
+    expect(find.textContaining('1.25'), findsOneWidget);
+  });
+
+  testWidgets('shows the same in Vietnamese, with Vietnamese dates, numbers and durations', (tester) async {
+    await _pumpHome(tester, const Locale('vi'));
+
+    expect(find.text('Thứ Ba, 8 tháng 12'), findsOneWidget);
+    expect(find.text('3 mới'), findsOneWidget);
+    expect(find.text('Ít mây · Hà Nội'), findsOneWidget);
+    expect(find.text('Đầy lúc ~11:05'), findsOneWidget);
+    expect(find.text('Làm mới sau 1g 52p'), findsOneWidget);
+    expect(find.text('RAM 11,2 / 16 GB · chạy 3n 4g'), findsOneWidget);
+    expect(find.text('Lần tới sau 24 phút'), findsOneWidget);
+    expect(find.text('Hôm nay 1,4 GB · Tháng 38 GB'), findsOneWidget);
+    expect(find.textContaining('1,25'), findsOneWidget);
+  });
+
+  testWidgets('the Settings quick action opens Settings; Hotspot and Apps do nothing yet', (tester) async {
+    await _pumpHome(tester, const Locale('en'));
+
+    expect(_quickAction(tester, 'Hotspot').onPressed, isNull);
+    expect(_quickAction(tester, 'Apps').onPressed, isNull);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
+  for (final screen in TestScreen.values) {
+    for (final locale in GDLocalizations.supportedLocales) {
+      testWidgets('lays out without overflow on ${screen.name} in ${locale.languageCode}', (tester) async {
+        setTestScreen(tester, screen);
+
+        await _pumpHome(tester, locale);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byType(HomeTileWidget), findsNWidgets(4));
+        // Small phones drop tile captions.
+        expect(find.textContaining(locale.languageCode == 'vi' ? 'Hôm nay' : 'Today'), screen == TestScreen.smallPhone ? findsNothing : findsOneWidget);
+      });
+    }
+  }
+}
+
+ButtonStyleButton _quickAction(WidgetTester tester, String label) => tester.widget(find.ancestor(of: find.text(label), matching: find.bySubtype<ButtonStyleButton>()));
+
+Future<void> _pumpHome(WidgetTester tester, Locale locale) async {
+  tester.platformDispatcher.localesTestValue = [locale];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  // Real fonts, not the square test font, so the overflow checks measure the text as the phone draws it.
+  // Building the text styles starts loading every font, so even the first frame uses them.
+  GDTextStyles.from(GDColors.lock);
+  await tester.runAsync(GoogleFonts.pendingFonts);
+  await tester.pumpWidget(const GHDeckApp());
+  await tester.pumpAndSettle();
+}

@@ -92,17 +92,11 @@ abstract class GDLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('vi')];
 
-  /// App name in the task switcher and on the placeholder home. Brand name, never translated.
+  /// App name in the task switcher. Brand name, never translated.
   ///
   /// In en, this message translates to:
   /// **'GH Deck'**
   String get appTitle;
-
-  /// One-line description of what the app does, shown under the app name.
-  ///
-  /// In en, this message translates to:
-  /// **'Turns an old phone into a desk display.'**
-  String get appTagline;
 
   /// Shown when an action fails for a reason the app does not recognise.
   ///
@@ -140,7 +134,151 @@ abstract class GDLocalizations {
   /// **'{days}d {hours}h'**
   String appDurationDaysHours(int days, int hours);
 
-  /// Tooltip and screen-reader label of the gear button on the home screen that opens Settings.
+  /// Home status row: how many phone notifications are unread, next to a red dot. Hidden at 0.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} new}}'**
+  String homeUnreadCount(int count);
+
+  /// Home weather row: outdoor temperature in whole degrees Celsius.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}°'**
+  String homeTemperatureValue(int degrees);
+
+  /// Home weather row: the weather condition (already translated) and the city name.
+  ///
+  /// In en, this message translates to:
+  /// **'{condition} · {city}'**
+  String homeWeatherSummary(String condition, String city);
+
+  /// Home weather row: abbreviation shown before the air quality index number. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'AQI'**
+  String get homeAqiLabel;
+
+  /// Home battery row: phone battery level.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String homeBatteryPercentValue(int percent);
+
+  /// Home battery row while the phone charges, with the battery temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging · {temperature}°C'**
+  String homeBatteryChargingCaption(int temperature);
+
+  /// Home battery row while the phone runs on battery, with the battery temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'On battery · {temperature}°C'**
+  String homeBatteryDischargingCaption(int temperature);
+
+  /// Home battery row while charging: the estimated time the battery is full, already formatted (09:41).
+  ///
+  /// In en, this message translates to:
+  /// **'Full ~{time}'**
+  String homeBatteryFullAt(String time);
+
+  /// Label of the Home tile showing how much of the Claude 5-hour usage window is used.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude · 5h window'**
+  String get homeClaudeTileLabel;
+
+  /// Small tag on the Claude tile: the usage is an estimate, not an official number.
+  ///
+  /// In en, this message translates to:
+  /// **'est.'**
+  String get homeClaudeEstimateLabel;
+
+  /// Claude tile: time left until the usage window resets, already formatted (1h 52m).
+  ///
+  /// In en, this message translates to:
+  /// **'Resets in {duration}'**
+  String homeClaudeResetsIn(String duration);
+
+  /// Unit after a percentage value on a Home tile. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get homePercentUnit;
+
+  /// Computer tile: how long ago the last data arrived from the computer.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s ago'**
+  String homeComputerSeenAgo(int seconds);
+
+  /// Unit after the computer's processor load on its Home tile. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'% cpu'**
+  String get homeComputerCpuUnit;
+
+  /// Computer tile: memory used of total, and how long the computer has been running. Numbers and the duration are already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'RAM {used} / {total} GB · up {uptime}'**
+  String homeComputerCaption(String used, String total, String uptime);
+
+  /// Label of the Home tile tracking how much water was drunk today.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get homeWaterTileLabel;
+
+  /// Water tile: glasses drunk today of the daily goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {goal}'**
+  String homeWaterGlasses(int count, int goal);
+
+  /// Water tile: the daily goal in litres after the amount drunk; the number is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'/ {goal} L'**
+  String homeWaterGoalUnit(String goal);
+
+  /// Water tile: minutes until the next drink reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Next in 1 min} other{Next in {minutes} min}}'**
+  String homeWaterNextIn(int minutes);
+
+  /// Label of the Home tile showing the phone's mobile data speed and usage.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get homeNetworkTileLabel;
+
+  /// Unit after the download speed on the network tile. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Mb/s ↓'**
+  String get homeNetworkSpeedUnit;
+
+  /// Network tile: mobile data used today and this month; numbers are already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {today} GB · Month {month} GB'**
+  String homeNetworkCaption(String today, String month);
+
+  /// Home quick action button that turns the phone's Wi-Fi hotspot on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotspot'**
+  String get homeHotspotAction;
+
+  /// Home quick action button that opens the list of apps on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get homeAppsAction;
+
+  /// Home quick action button that opens Settings.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
@@ -421,6 +559,12 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open the system screen. Please try again.'**
   String get permissionGuideActionError;
+
+  /// Weather condition: some clouds, some sun.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly cloudy'**
+  String get weatherConditionPartlyCloudy;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

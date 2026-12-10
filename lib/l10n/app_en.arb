@@ -2,11 +2,7 @@
   "@@locale": "en",
   "appTitle": "GH Deck",
   "@appTitle": {
-    "description": "App name in the task switcher and on the placeholder home. Brand name, never translated."
-  },
-  "appTagline": "Turns an old phone into a desk display.",
-  "@appTagline": {
-    "description": "One-line description of what the app does, shown under the app name."
+    "description": "App name in the task switcher. Brand name, never translated."
   },
   "appUnknownError": "Something went wrong. Please try again.",
   "@appUnknownError": {
@@ -63,9 +59,190 @@
       }
     }
   },
+  "homeUnreadCount": "{count, plural, other{{count} new}}",
+  "@homeUnreadCount": {
+    "description": "Home status row: how many phone notifications are unread, next to a red dot. Hidden at 0.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTemperatureValue": "{degrees}°",
+  "@homeTemperatureValue": {
+    "description": "Home weather row: outdoor temperature in whole degrees Celsius.",
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeatherSummary": "{condition} · {city}",
+  "@homeWeatherSummary": {
+    "description": "Home weather row: the weather condition (already translated) and the city name.",
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAqiLabel": "AQI",
+  "@homeAqiLabel": {
+    "description": "Home weather row: abbreviation shown before the air quality index number. Not translated."
+  },
+  "homeBatteryPercentValue": "{percent}%",
+  "@homeBatteryPercentValue": {
+    "description": "Home battery row: phone battery level.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBatteryChargingCaption": "Charging · {temperature}°C",
+  "@homeBatteryChargingCaption": {
+    "description": "Home battery row while the phone charges, with the battery temperature.",
+    "placeholders": {
+      "temperature": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBatteryDischargingCaption": "On battery · {temperature}°C",
+  "@homeBatteryDischargingCaption": {
+    "description": "Home battery row while the phone runs on battery, with the battery temperature.",
+    "placeholders": {
+      "temperature": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBatteryFullAt": "Full ~{time}",
+  "@homeBatteryFullAt": {
+    "description": "Home battery row while charging: the estimated time the battery is full, already formatted (09:41).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeClaudeTileLabel": "Claude · 5h window",
+  "@homeClaudeTileLabel": {
+    "description": "Label of the Home tile showing how much of the Claude 5-hour usage window is used."
+  },
+  "homeClaudeEstimateLabel": "est.",
+  "@homeClaudeEstimateLabel": {
+    "description": "Small tag on the Claude tile: the usage is an estimate, not an official number."
+  },
+  "homeClaudeResetsIn": "Resets in {duration}",
+  "@homeClaudeResetsIn": {
+    "description": "Claude tile: time left until the usage window resets, already formatted (1h 52m).",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "homePercentUnit": "%",
+  "@homePercentUnit": {
+    "description": "Unit after a percentage value on a Home tile. Not translated."
+  },
+  "homeComputerSeenAgo": "{seconds}s ago",
+  "@homeComputerSeenAgo": {
+    "description": "Computer tile: how long ago the last data arrived from the computer.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "homeComputerCpuUnit": "% cpu",
+  "@homeComputerCpuUnit": {
+    "description": "Unit after the computer's processor load on its Home tile. Not translated."
+  },
+  "homeComputerCaption": "RAM {used} / {total} GB · up {uptime}",
+  "@homeComputerCaption": {
+    "description": "Computer tile: memory used of total, and how long the computer has been running. Numbers and the duration are already formatted.",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "uptime": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWaterTileLabel": "Water",
+  "@homeWaterTileLabel": {
+    "description": "Label of the Home tile tracking how much water was drunk today."
+  },
+  "homeWaterGlasses": "{count} / {goal}",
+  "@homeWaterGlasses": {
+    "description": "Water tile: glasses drunk today of the daily goal.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWaterGoalUnit": "/ {goal} L",
+  "@homeWaterGoalUnit": {
+    "description": "Water tile: the daily goal in litres after the amount drunk; the number is already formatted.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWaterNextIn": "{minutes, plural, =1{Next in 1 min} other{Next in {minutes} min}}",
+  "@homeWaterNextIn": {
+    "description": "Water tile: minutes until the next drink reminder.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNetworkTileLabel": "Network",
+  "@homeNetworkTileLabel": {
+    "description": "Label of the Home tile showing the phone's mobile data speed and usage."
+  },
+  "homeNetworkSpeedUnit": "Mb/s ↓",
+  "@homeNetworkSpeedUnit": {
+    "description": "Unit after the download speed on the network tile. Not translated."
+  },
+  "homeNetworkCaption": "Today {today} GB · Month {month} GB",
+  "@homeNetworkCaption": {
+    "description": "Network tile: mobile data used today and this month; numbers are already formatted.",
+    "placeholders": {
+      "today": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHotspotAction": "Hotspot",
+  "@homeHotspotAction": {
+    "description": "Home quick action button that turns the phone's Wi-Fi hotspot on or off."
+  },
+  "homeAppsAction": "Apps",
+  "@homeAppsAction": {
+    "description": "Home quick action button that opens the list of apps on the phone."
+  },
   "homeSettingsAction": "Settings",
   "@homeSettingsAction": {
-    "description": "Tooltip and screen-reader label of the gear button on the home screen that opens Settings."
+    "description": "Home quick action button that opens Settings."
   },
   "shellPageIndicatorLabel": "Page {current} of {total}",
   "@shellPageIndicatorLabel": {
@@ -281,5 +458,9 @@
   "permissionGuideActionError": "Couldn't open the system screen. Please try again.",
   "@permissionGuideActionError": {
     "description": "Brief message when the system pop-up or Settings screen cannot be opened."
+  },
+  "weatherConditionPartlyCloudy": "Partly cloudy",
+  "@weatherConditionPartlyCloudy": {
+    "description": "Weather condition: some clouds, some sun."
   }
 }

@@ -300,12 +300,12 @@ void main() {
     }
   });
 
-  testWidgets('the gear on Home opens Settings and the back item returns to Home', (tester) async {
+  testWidgets('the Settings quick action on Home opens Settings and the back item returns to Home', (tester) async {
     registerFeatureRegistry(_modules, repository);
     await tester.pumpWidget(const GHDeckApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
 
