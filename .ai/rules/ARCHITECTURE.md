@@ -132,6 +132,7 @@ Every feature is switchable in Settings through the feature registry (`lib/src/s
 The shell (`lib/src/features/shell/`, route `GDRoutes.home`) is the swipeable lock screen.
 
 - Home is always the first page and is not a module: it holds the way into Settings, so it can never be switched off.
+- Home stays alive while another page shows (`AutomaticKeepAliveClientMixin` in `HomePage`), so its clock keeps ticking and coming back never rebuilds it from a loading state. A module page is built again each time it comes into view unless it keeps itself alive the same way.
 - A feature with a page adds `id: (context) => const WeatherPage()` to the `FeaturePages` map in `GDInjection`, keyed by its module id; `FeaturePages` throws `ArgumentError` for an id not in the registry. Its page shows after Home, in registry order, while the module is active, and goes away as soon as it is not (switched off, blocked by a dependency, or missing a permission).
 - `ShellBloc` keeps the pages already showing when a status read fails, so a passing error never empties the lock screen.
 - When pages before the one showing come or go, the shell stays on the same module's page; when that page itself goes away it shows Home.
