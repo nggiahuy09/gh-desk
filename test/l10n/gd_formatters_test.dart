@@ -27,6 +27,15 @@ void main() {
     test('a Sunday in vi', () => expect(vi.shortDate(DateTime(2026, 12, 13)), 'CN, 13/12'));
   });
 
+  group('time', () {
+    test('is 24 h with two-digit hours in en', () {
+      expect(en.time(_tuesday), '21:30');
+      expect(en.time(_wednesday), '07:05');
+    });
+
+    test('is the same in vi', () => expect(vi.time(_wednesday), '07:05'));
+  });
+
   group('decimal', () {
     test('en uses a point', () {
       expect(en.decimal(1.25, 2), '1.25');

@@ -31,6 +31,9 @@ final class GDFormatters {
     _ => 'EEE d MMM',
   }, _locale).format(date);
 
+  // 09:41 · 21:30, 24 h in both languages.
+  String time(DateTime time) => DateFormat('HH:mm', _locale).format(time);
+
   // 1.25 · 1,25, always with exactly fractionDigits digits after the separator.
   String decimal(num value, int fractionDigits) => NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: fractionDigits).format(value);
 
