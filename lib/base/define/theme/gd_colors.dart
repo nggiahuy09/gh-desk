@@ -9,6 +9,7 @@ final class GDColors extends ThemeExtension<GDColors> {
     required this.line,
     required this.lineStrong,
     required this.ok,
+    required this.pageDot,
     required this.surface,
     required this.text,
     required this.textSecondary,
@@ -24,6 +25,7 @@ final class GDColors extends ThemeExtension<GDColors> {
     line: Color(0xFF262624),
     lineStrong: Color(0xFF30302E),
     ok: Color(0xFF8DB57A),
+    pageDot: Color(0xFF4D4C48),
     surface: Color(0xFF141413),
     text: Color(0xFFFAF9F5),
     textSecondary: Color(0xFFB0AEA5),
@@ -39,6 +41,7 @@ final class GDColors extends ThemeExtension<GDColors> {
     line: Color(0xFFDEDCD1),
     lineStrong: Color(0xFFDEDCD1),
     ok: Color(0xFF4F7F3C),
+    pageDot: Color(0xFFDEDCD1),
     surface: Color(0xFFFFFFFF),
     text: Color(0xFF141413),
     textSecondary: Color(0xFF5E5D59),
@@ -56,6 +59,8 @@ final class GDColors extends ThemeExtension<GDColors> {
   // Control borders, dashed stale tiles.
   final Color lineStrong;
   final Color ok;
+  // Page indicator dots other than the current page.
+  final Color pageDot;
   final Color surface;
   final Color text;
   final Color textSecondary;
@@ -72,6 +77,7 @@ final class GDColors extends ThemeExtension<GDColors> {
     Color? line,
     Color? lineStrong,
     Color? ok,
+    Color? pageDot,
     Color? surface,
     Color? text,
     Color? textSecondary,
@@ -85,6 +91,7 @@ final class GDColors extends ThemeExtension<GDColors> {
     line: line ?? this.line,
     lineStrong: lineStrong ?? this.lineStrong,
     ok: ok ?? this.ok,
+    pageDot: pageDot ?? this.pageDot,
     surface: surface ?? this.surface,
     text: text ?? this.text,
     textSecondary: textSecondary ?? this.textSecondary,
@@ -103,6 +110,7 @@ final class GDColors extends ThemeExtension<GDColors> {
           line: Color.lerp(line, other.line, t)!,
           lineStrong: Color.lerp(lineStrong, other.lineStrong, t)!,
           ok: Color.lerp(ok, other.ok, t)!,
+          pageDot: Color.lerp(pageDot, other.pageDot, t)!,
           surface: Color.lerp(surface, other.surface, t)!,
           text: Color.lerp(text, other.text, t)!,
           textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
