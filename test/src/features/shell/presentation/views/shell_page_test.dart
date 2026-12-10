@@ -6,6 +6,7 @@ import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
 import 'package:gh_deck/src/features/shell/presentation/widgets/shell_page_indicator_widget.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 
+import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/test_screen.dart';
@@ -23,12 +24,15 @@ final Map<String, Widget Function(BuildContext context)> _pages = {
 };
 
 void main() {
+  late FakeClockRepository clock;
   late FakeFeatureRegistryRepository repository;
 
   setUp(() {
     repository = FakeFeatureRegistryRepository();
     registerLocaleRepository(FakeLocaleRepository());
     registerFeatureRegistry(_modules, repository, null, _pages);
+    clock = FakeClockRepository();
+    registerClockRepository(clock);
   });
 
   testWidgets('Home comes first, then the page of each active module in registry order', (tester) async {
@@ -46,6 +50,20 @@ void main() {
     await _swipeToNextPage(tester);
     expect(find.text('page:pcLink'), findsOneWidget);
     expect(_indicator(tester).currentIndex, 2);
+  });
+
+  testWidgets('Home keeps its clock while another page shows, so coming back never shows it loading', (tester) async {
+    await _pumpShell(tester);
+    await _swipeToNextPage(tester);
+    expect(find.text('page:notifications'), findsOneWidget);
+
+    clock.tick(DateTime(2026, 12, 8, 9, 42));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(PageView), const Offset(100.0, 0.0));
+    await tester.pump();
+
+    expect(find.text('09:42'), findsOneWidget);
+    expect(find.text('--:--'), findsNothing);
   });
 
   testWidgets('with no module page, Home shows alone without an indicator', (tester) async {

@@ -8,6 +8,7 @@ import 'package:gh_deck/src/shared/locale/domain/entities/locale_preference_enum
 import 'package:gh_deck/src/shared/locale/presentation/blocs/app_locale_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'helpers/fake_clock_repo.dart';
 import 'helpers/fake_feature_registry.dart';
 import 'helpers/fake_locale_repo.dart';
 
@@ -16,7 +17,10 @@ const _dateEn = 'Tuesday, 8 December';
 const _dateVi = 'Thứ Ba, 8 tháng 12';
 
 void main() {
-  setUp(() => registerFeatureRegistry(const [], FakeFeatureRegistryRepository()));
+  setUp(() {
+    registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
+    registerClockRepository();
+  });
 
   testWidgets('GHDeckApp boots on the home route before the language is read', (tester) async {
     registerLocaleRepository(FakeLocaleRepository());

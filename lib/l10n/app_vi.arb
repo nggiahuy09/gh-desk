@@ -7,6 +7,7 @@
   "appDurationHoursMinutes": "{hours}g {minutes}p",
   "appDurationDays": "{days}n",
   "appDurationDaysHours": "{days}n {hours}g",
+  "homeClockUnavailable": "--:--",
   "homeUnreadCount": "{count, plural, other{{count} mới}}",
   "homeTemperatureValue": "{degrees}°",
   "homeWeatherSummary": "{condition} · {city}",

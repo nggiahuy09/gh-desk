@@ -59,6 +59,10 @@
       }
     }
   },
+  "homeClockUnavailable": "--:--",
+  "@homeClockUnavailable": {
+    "description": "Home clock: shown in place of the time for the moment before the first tick, or if the clock fails. Not translated."
+  },
   "homeUnreadCount": "{count, plural, other{{count} new}}",
   "@homeUnreadCount": {
     "description": "Home status row: how many phone notifications are unread, next to a red dot. Hidden at 0.",

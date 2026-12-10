@@ -134,6 +134,12 @@ abstract class GDLocalizations {
   /// **'{days}d {hours}h'**
   String appDurationDaysHours(int days, int hours);
 
+  /// Home clock: shown in place of the time for the moment before the first tick, or if the clock fails. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'--:--'**
+  String get homeClockUnavailable;
+
   /// Home status row: how many phone notifications are unread, next to a red dot. Hidden at 0.
   ///
   /// In en, this message translates to:
