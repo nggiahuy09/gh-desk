@@ -1,4 +1,7 @@
 import '../base/gateway/database/gd_database.dart';
+import '../src/features/clock/data/datasources/clock_ticker_datasrc.dart';
+import '../src/features/clock/data/repositories/clock_repo_impl.dart';
+import '../src/features/clock/domain/repositories/clock_repo.dart';
 import '../src/shared/feature_registry/data/datasources/feature_registry_local_datasrc.dart';
 import '../src/shared/feature_registry/data/repositories/feature_registry_repo_impl.dart';
 import '../src/shared/feature_registry/domain/entities/feature_registry.dart';
@@ -27,6 +30,8 @@ abstract final class GDInjection {
       ..registerLazySingleton<LocaleRepository>(LocaleRepositoryImpl.new)
       // The platform side of each permission kind; a kind left out reads as unavailable.
       ..registerSingleton(const PermissionPlatformDatasources({}))
-      ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new);
+      ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new)
+      ..registerSingleton(const ClockTickerDatasource())
+      ..registerLazySingleton<ClockRepository>(ClockRepositoryImpl.new);
   }
 }
