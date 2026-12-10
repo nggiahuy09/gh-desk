@@ -9,7 +9,7 @@ Theme tokens, widget constraints and data shaping. There are no shared `GD*` wid
 The design canvas is the source of truth; `lib/base/define/theme/` mirrors it.
 
 - Two themes: `GDTheme.lock` (pure black, the app default) and `GDTheme.settings` (ivory). A Settings page wraps its subtree in `Theme(data: GDTheme.settings, …)`.
-- Colours: `context.gdColors` — `background`, `surface`, `fill`, `line`, `lineStrong`, `text` / `textSecondary` / `textTertiary` (the 3 text levels), status `ok` / `warn` / `error`, and `clay` for Claude quota only. Never a `Color(0x…)` literal in a widget.
+- Colours: `context.gdColors` — `background`, `surface`, `fill`, `line`, `lineStrong`, `text` / `textSecondary` / `textTertiary` (the 3 text levels), status `ok` / `warn` / `error`, `pageDot` for page indicator dots other than the current one, and `clay` for Claude quota only. Never a `Color(0x…)` literal in a widget.
 - Text: `context.gdTextStyles` — `clock`, `display`, `value`, `title` (Source Serif 4, tabular figures), `body`, `label` (Be Vietnam Pro), `mono` (JetBrains Mono, units/IDs). Styles default to `text`; switch level with `.copyWith(color: colors.textTertiary)`.
 - Spacing `GDSpacing` (4/8/12/16/24/32), radius `GDRadius` (control 8, tile 14, sheet 20, pill), motion `GDMotion` (page 200 ms, toggle 120 ms, ease-out).
 - Lock screen has no shadows: separate with a 1 px `line` or 8 dp of black.
