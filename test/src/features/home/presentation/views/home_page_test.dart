@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/app.dart';
-import 'package:gh_deck/base/define/theme/gd_colors.dart';
-import 'package:gh_deck/base/define/theme/gd_text_styles.dart';
 import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
 import 'package:gh_deck/src/features/home/presentation/widgets/home_tile_widget.dart';
 import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/test_screen.dart';
@@ -84,10 +82,7 @@ ButtonStyleButton _quickAction(WidgetTester tester, String label) => tester.widg
 Future<void> _pumpHome(WidgetTester tester, Locale locale) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-  // Real fonts, not the square test font, so the overflow checks measure the text as the phone draws it.
-  // Building the text styles starts loading every font, so even the first frame uses them.
-  GDTextStyles.from(GDColors.lock);
-  await tester.runAsync(GoogleFonts.pendingFonts);
+  await loadAppFonts(tester);
   await tester.pumpWidget(const GHDeckApp());
   await tester.pumpAndSettle();
 }

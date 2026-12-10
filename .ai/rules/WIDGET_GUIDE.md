@@ -33,7 +33,7 @@ The design canvas is the source of truth; `lib/base/define/theme/` mirrors it.
 - `breakpoint`, by the screen's shortest side: `compact` < 360 (small phones), `regular` 360–599 (phones, the design target), `expanded` ≥ 600 (tablets). Past the scale clamp, adapt by breakpoint: `compact` drops secondary lines, `expanded` shows more content instead of a bigger one.
 - Always use the whole screen, never a panel's constraints, so every panel uses the same scale.
 - Layout widget tests run on the three screens in `test/helpers/test_screen.dart` (`TestScreen.smallPhone`, `design`, `tablet`), set with `setTestScreen(tester, screen)`.
-- Before pumping a layout test, load the real fonts: build `GDTextStyles.from(GDColors.lock)` (it starts loading every font), then `await tester.runAsync(GoogleFonts.pendingFonts)`. The default square test font measures text differently: it hides overflows the phone shows and reports ones it does not, and fonts loaded by an earlier test make results depend on test order.
+- Before pumping a layout or golden test, call `await loadAppFonts(tester)` (`test/helpers/app_fonts.dart`): it loads the theme's Google fonts and the Remix icon font. The default square test font measures text differently (it hides overflows the phone shows and reports ones it does not), icons draw blank, and fonts loaded by an earlier test make results depend on test order.
 
 ## Widget Constraints
 
