@@ -9,6 +9,7 @@ import 'package:gh_deck/src/shared/permissions/domain/entities/permission_kind_e
 import 'package:gh_deck/src/shared/permissions/domain/entities/permission_status_enum.dart';
 import 'package:gh_deck/src/shared/permissions/presentation/views/permission_guide_page.dart';
 
+import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/fake_permission_repo.dart';
@@ -20,8 +21,9 @@ const PermissionKind _location = PermissionKind.location;
 void main() {
   setUp(() {
     registerLocaleRepository(FakeLocaleRepository());
-    // Leaving the guide lands on the shell, which reads the modules.
+    // Leaving the guide lands on the shell, which reads the modules and shows the clock.
     registerFeatureModules(const [], FakeFeatureRegistryRepository());
+    registerClockRepository();
   });
 
   testWidgets('a special access lists the restricted-settings step and opens system Settings', (tester) async {

@@ -6,6 +6,7 @@ import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
 import 'package:gh_deck/src/features/shell/presentation/widgets/shell_page_indicator_widget.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 
+import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/test_screen.dart';
@@ -29,6 +30,7 @@ void main() {
     repository = FakeFeatureRegistryRepository();
     registerLocaleRepository(FakeLocaleRepository());
     registerFeatureRegistry(_modules, repository, null, _pages);
+    registerClockRepository();
   });
 
   testWidgets('Home comes first, then the page of each active module in registry order', (tester) async {
