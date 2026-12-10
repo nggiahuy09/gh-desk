@@ -120,11 +120,21 @@ Feature groups with several screens:
 
 Every feature is switchable in Settings through the feature registry (`lib/src/shared/feature_registry/`). A feature that adds a page, a background job or a permission must register with it and stop cleanly when it is not active.
 
-- Each feature declares one `FeatureModuleEntity(dependsOn: …, id: …, enabledByDefault: …, title: …)` and adds it to the `FeatureRegistry` list in `GDInjection`; `title` is a top-level function returning the feature's ARB string (`String _weatherTitle(GDLocalizations strings) => strings.weatherModuleTitle;`), so the declaration stays `const`. The list order is the Settings order. Ids are lowerCamelCase; a module may only depend on modules declared before it. `FeatureRegistry` throws `ArgumentError` otherwise, so a bad declaration fails at startup and in tests.
+- Each feature declares one `FeatureModuleEntity(dependsOn: …, id: …, enabledByDefault: …, title: …, permissions: …)` and adds it to the `FeatureRegistry` list in `GDInjection`; `title` is a top-level function returning the feature's ARB string (`String _weatherTitle(GDLocalizations strings) => strings.weatherModuleTitle;`), so the declaration stays `const`. The list order is the Settings order. Ids are lowerCamelCase; a module may only depend on modules declared before it. `FeatureRegistry` throws `ArgumentError` otherwise, so a bad declaration fails at startup and in tests.
 - The user's switch is stored as a bool under the settings key `feature.<id>.enabled`; a module never switched uses `enabledByDefault`.
-- `WatchFeatureStatusesUseCase` emits a `FeatureStatusEntity` per module on every switch change: `isEnabled` is the switch Settings shows, `blockedBy` is the first dependency that is not active, and `isActive` is enabled and not blocked. Pages, services and permission requests follow `isActive`.
+- `WatchFeatureStatusesUseCase` emits a `FeatureStatusEntity` per module on every switch or permission change: `isEnabled` is the stored switch, `blockedBy` is the first dependency that is not active, `missingPermission` is the first needed permission not granted, and `isActive` is enabled, not blocked and missing nothing. Pages, services and permission requests follow `isActive`; Settings shows the stored switch with the missing permission and a grant button, so a module switched on before its permission was revoked can still be switched off.
 - `SetFeatureEnabledUseCase` writes only that module's switch. Modules depending on it keep their own switch and stop or resume through `isActive`.
+- Switching a module on is saved only once all its `permissions` are granted (switching off never asks): `SettingsModulesBloc` checks them first and otherwise opens the permission guide, then switches the module on when the guide reports a grant. A permission revoked later (seen on the next resume) stops the module through `isActive` without touching its switch. A failed permission check counts every needed permission as missing (logged as a warning), so modules that need none keep running.
 - A stored flag that is not a bool is left out with a warning, so that module falls back to `enabledByDefault`. A row that is not valid JSON still fails the read as a `Left`, as everywhere in `SettingsDao`.
+
+## Permissions
+
+`lib/src/shared/permissions/` is the permission gate every module asks through.
+
+- `PermissionKind` lists the permissions modules can need, each with its ARB label, title and body; `PermissionStatus` is `granted`, `denied` (the system pop-up can ask), `blocked` (only system Settings can grant it) or `unavailable`.
+- `PermissionRepository` checks, watches, requests and opens settings. `watch` checks again on every app resume and after each request, so a grant made in system Settings shows up when the user comes back.
+- The platform side is one `PermissionPlatformDatasource` per kind, passed to `PermissionPlatformDatasources` in `GDInjection`. A kind with no datasource is `unavailable`, so a module needing it never runs. The task that first needs a permission adds its datasource (usually over a Pigeon API) and registers it there.
+- `PermissionGuidePage` (route `GDRoutes.permissionGuideOf(kind)`) shows the steps for one kind and pops `true` once it is granted, `false` when the user leaves; opened directly it goes Home.
 
 ## Import Boundaries
 

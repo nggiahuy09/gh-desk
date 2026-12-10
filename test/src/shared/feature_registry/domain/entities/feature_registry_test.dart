@@ -3,11 +3,21 @@ import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_registry.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_status_entity.dart';
+import 'package:gh_deck/src/shared/permissions/domain/entities/permission_kind_enum.dart';
+import 'package:gh_deck/src/shared/permissions/domain/entities/permission_status_enum.dart';
 
 const _clock = FeatureModuleEntity(dependsOn: [], id: 'clock', enabledByDefault: true, title: _title);
 const _notifications = FeatureModuleEntity(dependsOn: [], id: 'notifications', enabledByDefault: false, title: _title);
 const _pcLink = FeatureModuleEntity(dependsOn: [], id: 'pcLink', enabledByDefault: true, title: _title);
 const _pcClipboard = FeatureModuleEntity(dependsOn: ['pcLink'], id: 'pcClipboard', enabledByDefault: true, title: _title);
+const _phoneNotifications = FeatureModuleEntity(
+  dependsOn: [],
+  id: 'phoneNotifications',
+  enabledByDefault: true,
+  title: _title,
+  permissions: [PermissionKind.notificationAccess, PermissionKind.postNotifications],
+);
+const _notificationMirror = FeatureModuleEntity(dependsOn: ['phoneNotifications'], id: 'notificationMirror', enabledByDefault: true, title: _title);
 const _pcClipboardHistory = FeatureModuleEntity(dependsOn: ['pcClipboard'], id: 'pcClipboardHistory', enabledByDefault: true, title: _title);
 
 void main() {
@@ -119,6 +129,50 @@ void main() {
 
     test('the statuses cannot be changed from outside', () {
       expect(() => registry.resolve(const {}).clear(), throwsUnsupportedError);
+    });
+  });
+
+  group('permissions', () {
+    final registry = FeatureRegistry(const [_clock, _phoneNotifications, _notificationMirror]);
+    const granted = {PermissionKind.notificationAccess: PermissionStatus.granted, PermissionKind.postNotifications: PermissionStatus.granted};
+
+    test('lists every permission some module needs', () {
+      expect(registry.permissions, {PermissionKind.notificationAccess, PermissionKind.postNotifications});
+      expect(FeatureRegistry(const [_clock]).permissions, isEmpty);
+    });
+
+    test('a module whose permissions are all granted is active', () {
+      final statuses = registry.resolve(const {}, granted);
+
+      expect(statuses.map((status) => status.isActive), [true, true, true]);
+      expect(statuses[1].missingPermission, isNull);
+    });
+
+    test('the first permission not granted keeps the module off and blocks its dependents, whatever its switch', () {
+      final statuses = registry.resolve(const {}, const {
+        PermissionKind.notificationAccess: PermissionStatus.blocked,
+        PermissionKind.postNotifications: PermissionStatus.denied,
+      });
+
+      expect(statuses[1], const FeatureStatusEntity(module: _phoneNotifications, isEnabled: true, missingPermission: PermissionKind.notificationAccess));
+      expect(statuses[1].isActive, isFalse);
+      expect(statuses[2].blockedBy, _phoneNotifications);
+      expect(statuses[0].isActive, isTrue);
+    });
+
+    test('a permission that was not checked, or cannot be granted, counts as missing', () {
+      expect(registry.resolve(const {})[1].missingPermission, PermissionKind.notificationAccess);
+      expect(
+        registry.resolve(const {}, const {
+          PermissionKind.notificationAccess: PermissionStatus.granted,
+          PermissionKind.postNotifications: PermissionStatus.unavailable,
+        })[1].missingPermission,
+        PermissionKind.postNotifications,
+      );
+    });
+
+    test('a module switched off still reports the permission it is missing', () {
+      expect(registry.resolve(const {'phoneNotifications': false})[1].missingPermission, PermissionKind.notificationAccess);
     });
   });
 }

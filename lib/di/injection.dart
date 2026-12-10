@@ -6,6 +6,9 @@ import '../src/shared/feature_registry/domain/repositories/feature_registry_repo
 import '../src/shared/locale/data/datasources/locale_local_datasrc.dart';
 import '../src/shared/locale/data/repositories/locale_repo_impl.dart';
 import '../src/shared/locale/domain/repositories/locale_repo.dart';
+import '../src/shared/permissions/data/datasources/permission_platform_datasrc.dart';
+import '../src/shared/permissions/data/repositories/permission_repo_impl.dart';
+import '../src/shared/permissions/domain/repositories/permission_repo.dart';
 import 'di.dart';
 
 abstract final class GDInjection {
@@ -18,6 +21,9 @@ abstract final class GDInjection {
       ..registerLazySingleton(() => FeatureRegistryLocalDatasource(getIt.get<GDDatabase>().settingsDao))
       ..registerLazySingleton<FeatureRegistryRepository>(FeatureRegistryRepositoryImpl.new)
       ..registerLazySingleton(() => LocaleLocalDatasource(getIt.get<GDDatabase>().settingsDao))
-      ..registerLazySingleton<LocaleRepository>(LocaleRepositoryImpl.new);
+      ..registerLazySingleton<LocaleRepository>(LocaleRepositoryImpl.new)
+      // The platform side of each permission kind; a kind left out reads as unavailable.
+      ..registerSingleton(const PermissionPlatformDatasources({}))
+      ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new);
   }
 }

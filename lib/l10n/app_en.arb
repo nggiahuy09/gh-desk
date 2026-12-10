@@ -139,5 +139,135 @@
   "settingsLanguageSaveError": "Couldn't change the language. Please try again.",
   "@settingsLanguageSaveError": {
     "description": "Brief message after picking a language fails to save."
+  },
+  "settingsModuleNeedsPermissionLabel": "Needs {permission}",
+  "@settingsModuleNeedsPermissionLabel": {
+    "description": "Shown under a feature that cannot run until a permission is granted; permission is that permission's name.",
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsModuleGrantAction": "Grant access",
+  "@settingsModuleGrantAction": {
+    "description": "Button on a feature row that opens the steps to grant the permission it needs."
+  },
+  "permissionNotificationAccessLabel": "Notification access",
+  "@permissionNotificationAccessLabel": {
+    "description": "Name of Android's Notification access permission, as the system Settings screen calls it."
+  },
+  "permissionNotificationAccessTitle": "Let GH Deck read notifications",
+  "@permissionNotificationAccessTitle": {
+    "description": "Heading of the steps to grant Notification access."
+  },
+  "permissionNotificationAccessBody": "Android only grants this in system Settings, not with a pop-up. Banking and OTP apps stay hidden and are never sent to your computer.",
+  "@permissionNotificationAccessBody": {
+    "description": "Why GH Deck needs Notification access and how it is granted."
+  },
+  "permissionLocationLabel": "Location",
+  "@permissionLocationLabel": {
+    "description": "Name of the location permission."
+  },
+  "permissionLocationTitle": "Let GH Deck use your location",
+  "@permissionLocationTitle": {
+    "description": "Heading of the steps to grant the location permission."
+  },
+  "permissionLocationBody": "Only used to show the weather where you are. You can type a city instead.",
+  "@permissionLocationBody": {
+    "description": "Why GH Deck needs the location permission."
+  },
+  "permissionBluetoothLabel": "Nearby devices",
+  "@permissionBluetoothLabel": {
+    "description": "Name of Android's Nearby devices permission (Bluetooth scan and connect), as the system pop-up calls it."
+  },
+  "permissionBluetoothTitle": "Let GH Deck find your computer",
+  "@permissionBluetoothTitle": {
+    "description": "Heading of the steps to grant the Nearby devices (Bluetooth) permission."
+  },
+  "permissionBluetoothBody": "Bluetooth links the deck to your computer. Android lists it as Nearby devices.",
+  "@permissionBluetoothBody": {
+    "description": "Why GH Deck needs the Nearby devices (Bluetooth) permission."
+  },
+  "permissionPostNotificationsLabel": "Notifications",
+  "@permissionPostNotificationsLabel": {
+    "description": "Name of the permission to show notifications."
+  },
+  "permissionPostNotificationsTitle": "Let GH Deck send reminders",
+  "@permissionPostNotificationsTitle": {
+    "description": "Heading of the steps to grant the permission to show notifications."
+  },
+  "permissionPostNotificationsBody": "Reminders show as notifications when the screen is off or another app is open.",
+  "@permissionPostNotificationsBody": {
+    "description": "Why GH Deck needs the permission to show notifications."
+  },
+  "permissionGuideBackAction": "Back",
+  "@permissionGuideBackAction": {
+    "description": "Top-left button on the permission steps screen; goes back without granting."
+  },
+  "permissionGuideNotGrantedNote": "Not granted yet, so this stays off.",
+  "@permissionGuideNotGrantedNote": {
+    "description": "Note on the permission steps screen while the permission is not granted."
+  },
+  "permissionGuideUnavailableNote": "This device can't grant it, so this stays off.",
+  "@permissionGuideUnavailableNote": {
+    "description": "Note on the permission steps screen when the phone or platform has no such permission."
+  },
+  "permissionGuideRestrictedTitle": "Allow restricted settings",
+  "@permissionGuideRestrictedTitle": {
+    "description": "Step title: Android 13+ blocks some permissions for apps installed outside Play until the user allows restricted settings."
+  },
+  "permissionGuideRestrictedBody": "Android 13+ for apps installed outside Play. App info → ⋮ → Allow restricted settings.",
+  "@permissionGuideRestrictedBody": {
+    "description": "How to allow restricted settings; menu names as Android shows them."
+  },
+  "permissionGuideTurnOnTitle": "Turn on {permission}",
+  "@permissionGuideTurnOnTitle": {
+    "description": "Step title; permission is the permission's name.",
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionGuideTurnOnSettingsBody": "Find GH Deck in the list and switch it on.",
+  "@permissionGuideTurnOnSettingsBody": {
+    "description": "Step text when the permission can only be granted in system Settings."
+  },
+  "permissionGuideTurnOnPopupBody": "Tap Allow in the pop-up.",
+  "@permissionGuideTurnOnPopupBody": {
+    "description": "Step text when Android can ask with its pop-up."
+  },
+  "permissionGuideOpenSettingsAction": "Open settings",
+  "@permissionGuideOpenSettingsAction": {
+    "description": "Button that opens the system Settings screen for the permission."
+  },
+  "permissionGuideAllowAction": "Allow",
+  "@permissionGuideAllowAction": {
+    "description": "Button that shows Android's permission pop-up."
+  },
+  "permissionGuideComeBackTitle": "Come back here",
+  "@permissionGuideComeBackTitle": {
+    "description": "Last step title on the permission steps screen."
+  },
+  "permissionGuideComeBackBody": "Return to GH Deck and it checks again.",
+  "@permissionGuideComeBackBody": {
+    "description": "Last step text: the app checks the permission again when the user returns."
+  },
+  "permissionGuideNotNowAction": "Not now",
+  "@permissionGuideNotNowAction": {
+    "description": "Button that leaves the permission steps screen without granting."
+  },
+  "permissionGuideCheckAgainAction": "Check again",
+  "@permissionGuideCheckAgainAction": {
+    "description": "Button that checks the permission again."
+  },
+  "permissionGuideLoadError": "Couldn't check the permission. Please try again.",
+  "@permissionGuideLoadError": {
+    "description": "Shown on the permission steps screen when the permission cannot be checked."
+  },
+  "permissionGuideActionError": "Couldn't open the system screen. Please try again.",
+  "@permissionGuideActionError": {
+    "description": "Brief message when the system pop-up or Settings screen cannot be opened."
   }
 }

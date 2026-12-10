@@ -9,15 +9,27 @@ import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
 import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 import 'package:gh_deck/src/shared/locale/domain/entities/locale_preference_enum.dart';
+import 'package:gh_deck/src/shared/permissions/domain/entities/permission_kind_enum.dart';
+import 'package:gh_deck/src/shared/permissions/domain/entities/permission_status_enum.dart';
+import 'package:gh_deck/src/shared/permissions/presentation/views/permission_guide_page.dart';
 
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_permission_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
 const _clock = FeatureModuleEntity(dependsOn: [], id: 'clock', enabledByDefault: true, title: _clockTitle);
 const _pcLink = FeatureModuleEntity(dependsOn: [], id: 'pcLink', enabledByDefault: false, title: _pcLinkTitle);
 const _macroPad = FeatureModuleEntity(dependsOn: ['pcLink'], id: 'macroPad', enabledByDefault: true, title: _macroPadTitle);
 const List<FeatureModuleEntity> _modules = [_clock, _pcLink, _macroPad];
+
+const _phoneNotifications = FeatureModuleEntity(
+  dependsOn: [],
+  id: 'phoneNotifications',
+  enabledByDefault: false,
+  title: _phoneNotificationsTitle,
+  permissions: [PermissionKind.notificationAccess],
+);
 
 final _failure = GDUnknownException(StateError('disk'), StackTrace.empty);
 
@@ -204,6 +216,90 @@ void main() {
     }
   });
 
+  group('a module that needs a permission', () {
+    testWidgets('shows what it needs, a grant button and its switch off', (tester) async {
+      registerFeatureRegistry(const [_phoneNotifications], repository, FakePermissionRepository({PermissionKind.notificationAccess: PermissionStatus.blocked}));
+
+      await _pumpSettings(tester);
+
+      expect(find.text('Needs Notification access'), findsOneWidget);
+      expect(find.text('Grant access'), findsOneWidget);
+      expect(_switchOf(tester, 'Phone notifications').value, isFalse);
+    });
+
+    testWidgets('switching it on opens the guide; a grant there switches it on', (tester) async {
+      final permissions = FakePermissionRepository({PermissionKind.notificationAccess: PermissionStatus.blocked});
+      registerFeatureRegistry(const [_phoneNotifications], repository, permissions);
+      await _pumpSettings(tester);
+
+      await tester.tap(find.byWidget(_switchOf(tester, 'Phone notifications')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PermissionGuidePage), findsOneWidget);
+      expect(repository.writes, isEmpty);
+
+      permissions.setStatus(PermissionKind.notificationAccess, PermissionStatus.granted);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PermissionGuidePage), findsNothing);
+      expect(repository.writes, [('phoneNotifications', true)]);
+      expect(_switchOf(tester, 'Phone notifications').value, isTrue);
+      expect(find.text('Needs Notification access'), findsNothing);
+    });
+
+    testWidgets('leaving the guide without the permission keeps it off and saves nothing', (tester) async {
+      registerFeatureRegistry(const [_phoneNotifications], repository, FakePermissionRepository({PermissionKind.notificationAccess: PermissionStatus.blocked}));
+      await _pumpSettings(tester);
+
+      await tester.tap(find.text('Grant access'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PermissionGuidePage), findsNothing);
+      expect(repository.writes, isEmpty);
+      expect(_switchOf(tester, 'Phone notifications').value, isFalse);
+      expect(find.text('Needs Notification access'), findsOneWidget);
+    });
+
+    testWidgets('a permission revoked later keeps the switch, says why, and the module can still be switched off', (tester) async {
+      final permissions = FakePermissionRepository({PermissionKind.notificationAccess: PermissionStatus.granted});
+      registerFeatureRegistry(const [_phoneNotifications], repository, permissions);
+      await _pumpSettings(tester);
+      await tester.tap(find.byWidget(_switchOf(tester, 'Phone notifications')));
+      await tester.pumpAndSettle();
+      expect(find.text('Needs Notification access'), findsNothing);
+
+      permissions.setStatus(PermissionKind.notificationAccess, PermissionStatus.blocked);
+      await tester.pumpAndSettle();
+
+      expect(_switchOf(tester, 'Phone notifications').value, isTrue);
+      expect(find.text('Needs Notification access'), findsOneWidget);
+      expect(find.text('0 of 1 on · off = no service, no page'), findsOneWidget);
+
+      await tester.tap(find.byWidget(_switchOf(tester, 'Phone notifications')));
+      await tester.pumpAndSettle();
+
+      expect(repository.writes, [('phoneNotifications', true), ('phoneNotifications', false)]);
+      expect(find.byType(PermissionGuidePage), findsNothing);
+      expect(_switchOf(tester, 'Phone notifications').value, isFalse);
+    });
+
+    for (final screen in TestScreen.values) {
+      for (final locale in GDLocalizations.supportedLocales) {
+        testWidgets('its row lays out without overflow on ${screen.name} in ${locale.languageCode}', (tester) async {
+          setTestScreen(tester, screen);
+          _setPhoneLocales(tester, [locale]);
+          registerFeatureRegistry(const [_phoneNotifications, ..._modules], repository, FakePermissionRepository.none());
+
+          await _pumpSettings(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(find.byType(OutlinedButton), findsOneWidget);
+        });
+      }
+    }
+  });
+
   testWidgets('the gear on Home opens Settings and the back item returns to Home', (tester) async {
     registerFeatureRegistry(_modules, repository);
     await tester.pumpWidget(const GHDeckApp());
@@ -263,3 +359,5 @@ String _clockTitle(GDLocalizations strings) => 'Clock & weather';
 String _pcLinkTitle(GDLocalizations strings) => strings.localeName == 'vi' ? 'Kết nối máy tính' : 'Computer link';
 
 String _macroPadTitle(GDLocalizations strings) => 'Macro pad';
+
+String _phoneNotificationsTitle(GDLocalizations strings) => 'Phone notifications';
