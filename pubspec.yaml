@@ -66,6 +66,9 @@ dependencies:
   # Named loggers behind GDLogging
   logging: ^1.3.0
 
+  # Remix Icon line icons used across the UI (RemixIcons.*)
+  remixicon: ^4.9.3
+
   # Keeps the screen on (GDDisplayService; 1.5+ needs a newer Flutter)
   wakelock_plus: ^1.4.0
 
