@@ -73,6 +73,18 @@ void main() {
     expect(result.toNullable(), {'pcLink': false});
     expect(records.map((record) => record.message), contains('Ignored non-bool value under feature.clock.enabled (String)'));
   });
+
+  test('a stored flag that is not valid JSON is left out and logged, so only that module falls back to its default', () async {
+    final records = captureLogs();
+    launch = _Launch(file);
+    await launch.database.customStatement("INSERT INTO settings (key, value) VALUES ('feature.clock.enabled', 'not json')");
+    await launch.repository.setEnabled('pcLink', isEnabled: false);
+
+    final result = await launch.repository.watchEnabledFlags(_ids).first;
+
+    expect(result.toNullable(), {'pcLink': false});
+    expect(records.map((record) => record.message), contains('Ignored invalid JSON under feature.clock.enabled'));
+  });
 }
 
 // One app launch: a database opened on the file and a repository resolving its datasource through getIt.

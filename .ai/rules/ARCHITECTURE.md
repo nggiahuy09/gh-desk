@@ -125,7 +125,7 @@ Every feature is switchable in Settings through the feature registry (`lib/src/s
 - `WatchFeatureStatusesUseCase` emits a `FeatureStatusEntity` per module on every switch or permission change: `isEnabled` is the stored switch, `blockedBy` is the first dependency that is not active, `missingPermission` is the first needed permission not granted, and `isActive` is enabled, not blocked and missing nothing. Pages, services and permission requests follow `isActive`; Settings shows the stored switch with the missing permission and a grant button, so a module switched on before its permission was revoked can still be switched off.
 - `SetFeatureEnabledUseCase` writes only that module's switch. Modules depending on it keep their own switch and stop or resume through `isActive`.
 - Switching a module on is saved only once all its `permissions` are granted (switching off never asks): `SettingsModulesBloc` checks them first and otherwise opens the permission guide, then switches the module on when the guide reports a grant. A permission revoked later (seen on the next resume) stops the module through `isActive` without touching its switch. A failed permission check counts every needed permission as missing (logged as a warning), so modules that need none keep running.
-- A stored flag that is not a bool is left out with a warning, so that module falls back to `enabledByDefault`. A row that is not valid JSON still fails the read as a `Left`, as everywhere in `SettingsDao`.
+- A stored flag that is not valid JSON or not a bool is left out with a warning, so only that module falls back to `enabledByDefault`; the datasource reads the raw text through `SettingsDao.watchManyJson` and decodes each key on its own.
 
 ## Lock-Screen Pages
 

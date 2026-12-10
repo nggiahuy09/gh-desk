@@ -84,15 +84,15 @@ void main() {
     await emitted;
   });
 
-  test('watchMany emits the written keys among those asked for, then again on every change to any of them', () async {
+  test('watchManyJson emits the stored JSON text of the written keys among those asked for, then again on every change to any of them', () async {
     await dao.write('app.locale', 'vi');
     final emitted = expectLater(
-      dao.watchMany([_key, 'feature.clock.enabled'], _asBool),
-      emitsInOrder(const <Map<String, bool>>[
+      dao.watchManyJson([_key, 'feature.clock.enabled']),
+      emitsInOrder(const <Map<String, String>>[
         {},
-        {_key: true},
-        {_key: true, 'feature.clock.enabled': false},
-        {'feature.clock.enabled': false},
+        {_key: 'true'},
+        {_key: 'true', 'feature.clock.enabled': 'false'},
+        {'feature.clock.enabled': 'false'},
       ]),
     );
 
@@ -106,26 +106,16 @@ void main() {
     await emitted;
   });
 
-  test('watchMany with no keys emits an empty map', () async {
+  test('watchManyJson with no keys emits an empty map', () async {
     await dao.write(_key, true);
 
-    expect(await dao.watchMany(const [], _asBool).first, isEmpty);
+    expect(await dao.watchManyJson(const []).first, isEmpty);
   });
 
-  test('watchMany reports a value its decoder rejects as an error, then emits again once the value is fixed', () async {
-    await dao.write(_key, 'yes');
-    final emitted = expectLater(
-      dao.watchMany([_key], _asBool),
-      emitsInOrder(<Object>[
-        emitsError(isA<TypeError>()),
-        const {_key: true},
-      ]),
-    );
+  test('watchManyJson passes a value that is not valid JSON through as its text', () async {
+    await database.customStatement("INSERT INTO settings (key, value) VALUES ('$_key', 'not json')");
 
-    await pumpEventQueue();
-    await dao.write(_key, true);
-
-    await emitted;
+    expect(await dao.watchManyJson([_key]).first, const {_key: 'not json'});
   });
 
   test('an empty key is rejected', () async {
