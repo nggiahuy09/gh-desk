@@ -275,9 +275,9 @@ final class _ModuleRow extends StatelessWidget {
                 onPressed: () => context.read<SettingsModulesBloc>().add(SettingsModuleToggleEvent(status.module, isEnabled: true)),
                 child: Text(strings.settingsModuleGrantAction),
               ),
-            // A module without its permission shows off, as it cannot run; switching it on asks for the permission.
+            // The user's own choice, as for a blocked module: the hint and grant button say why it is not running.
             Switch(
-              value: status.isEnabled && missingPermission == null,
+              value: status.isEnabled,
               onChanged: blockedBy == null ? (value) => context.read<SettingsModulesBloc>().add(SettingsModuleToggleEvent(status.module, isEnabled: value)) : null,
             ),
           ],

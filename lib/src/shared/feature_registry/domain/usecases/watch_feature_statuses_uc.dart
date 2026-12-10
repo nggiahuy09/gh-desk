@@ -1,4 +1,5 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:logging/logging.dart';
 
 import '../../../../../base/domain/exceptions/gd_exception.dart';
 import '../../../../../base/domain/usecase/gd_usecase.dart';
@@ -18,13 +19,21 @@ final class WatchFeatureStatusesUseCase with GDStreamUseCase<void, List<FeatureS
   final FeatureRegistryRepository _featureRepository;
   final PermissionRepository _permissionRepository;
 
+  static final _log = Logger('FeatureRegistry');
+
   @override
   Stream<Either<GDException, List<FeatureStatusEntity>>> execute(void input) =>
       _featureRepository.watchEnabledFlags(_registry.ids).combineLatestWith(_permissionRepository.watch(_registry.permissions), _resolve);
 
-  // The switches' failure wins when both fail.
+  // A failed permission check is not returned: every needed permission then counts as missing,
+  // so only modules that need one stop, and the others keep their switches.
   Either<GDException, List<FeatureStatusEntity>> _resolve(
     Either<GDException, Map<String, bool>> enabledFlags,
     Either<GDException, Map<PermissionKind, PermissionStatus>> permissionStatuses,
-  ) => enabledFlags.flatMap((flags) => permissionStatuses.map((statuses) => _registry.resolve(flags, statuses)));
+  ) => enabledFlags.map((flags) => _registry.resolve(flags, _grantedOrNone(permissionStatuses)));
+
+  Map<PermissionKind, PermissionStatus> _grantedOrNone(Either<GDException, Map<PermissionKind, PermissionStatus>> permissionStatuses) => permissionStatuses.fold((failure) {
+    _log.warning('Permission check failed; modules needing a permission stay off', failure.error, failure.stackTrace);
+    return const {};
+  }, (statuses) => statuses);
 }

@@ -50,7 +50,7 @@ void main() {
   });
 
   testWidgets('a permission the device cannot grant shows why and no steps', (tester) async {
-    await _pumpGuide(tester, FakePermissionRepository(), _location);
+    await _pumpGuide(tester, FakePermissionRepository.none(), _location);
 
     expect(find.text("This device can't grant it, so this stays off."), findsOneWidget);
     expect(find.text('Turn on Location'), findsNothing);
@@ -77,14 +77,14 @@ void main() {
   });
 
   testWidgets('a failed check shows the error instead of the steps', (tester) async {
-    await _pumpGuide(tester, FakePermissionRepository(const {}, GDUnknownException(StateError('platform'), StackTrace.empty)), _location);
+    await _pumpGuide(tester, FakePermissionRepository(const {}, failure: GDUnknownException(StateError('platform'), StackTrace.empty)), _location);
 
     expect(find.text("Couldn't check the permission. Please try again."), findsOneWidget);
     expect(find.text('Turn on Location'), findsNothing);
   });
 
   testWidgets('an unknown permission in the route goes Home', (tester) async {
-    registerPermissionRepository(FakePermissionRepository());
+    registerPermissionRepository(FakePermissionRepository.none());
 
     await tester.pumpWidget(const GHDeckApp(initialLocation: '/permission/camera'));
     await tester.pumpAndSettle();

@@ -261,19 +261,27 @@ void main() {
       expect(find.text('Needs Notification access'), findsOneWidget);
     });
 
-    testWidgets('a permission revoked later turns the module off and says why', (tester) async {
+    testWidgets('a permission revoked later keeps the switch, says why, and the module can still be switched off', (tester) async {
       final permissions = FakePermissionRepository({PermissionKind.notificationAccess: PermissionStatus.granted});
-      registerFeatureRegistry(const [_phoneNotifications], FakeFeatureRegistryRepository(), permissions);
+      registerFeatureRegistry(const [_phoneNotifications], repository, permissions);
       await _pumpSettings(tester);
       await tester.tap(find.byWidget(_switchOf(tester, 'Phone notifications')));
       await tester.pumpAndSettle();
-      expect(_switchOf(tester, 'Phone notifications').value, isTrue);
+      expect(find.text('Needs Notification access'), findsNothing);
 
       permissions.setStatus(PermissionKind.notificationAccess, PermissionStatus.blocked);
       await tester.pumpAndSettle();
 
-      expect(_switchOf(tester, 'Phone notifications').value, isFalse);
+      expect(_switchOf(tester, 'Phone notifications').value, isTrue);
       expect(find.text('Needs Notification access'), findsOneWidget);
+      expect(find.text('0 of 1 on · off = no service, no page'), findsOneWidget);
+
+      await tester.tap(find.byWidget(_switchOf(tester, 'Phone notifications')));
+      await tester.pumpAndSettle();
+
+      expect(repository.writes, [('phoneNotifications', true), ('phoneNotifications', false)]);
+      expect(find.byType(PermissionGuidePage), findsNothing);
+      expect(_switchOf(tester, 'Phone notifications').value, isFalse);
     });
 
     for (final screen in TestScreen.values) {
@@ -281,7 +289,7 @@ void main() {
         testWidgets('its row lays out without overflow on ${screen.name} in ${locale.languageCode}', (tester) async {
           setTestScreen(tester, screen);
           _setPhoneLocales(tester, [locale]);
-          registerFeatureRegistry(const [_phoneNotifications, ..._modules], repository, FakePermissionRepository());
+          registerFeatureRegistry(const [_phoneNotifications, ..._modules], repository, FakePermissionRepository.none());
 
           await _pumpSettings(tester);
 

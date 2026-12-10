@@ -10,12 +10,20 @@ import 'package:gh_deck/src/shared/permissions/domain/repositories/permission_re
 
 // Statuses kept in memory, unavailable when not given; watchers see every change, as after a resume.
 final class FakePermissionRepository extends PermissionRepository {
-  FakePermissionRepository([Map<PermissionKind, PermissionStatus> statuses = const {}, this._failure]) : _statuses = Map.of(statuses);
+  FakePermissionRepository(Map<PermissionKind, PermissionStatus> statuses, {GDException? actionFailure, GDException? failure})
+    : _statuses = Map.of(statuses),
+      _actionFailure = actionFailure,
+      _failure = failure;
+
+  // Nothing granted, every kind unavailable.
+  FakePermissionRepository.none() : this(const {});
 
   final List<PermissionKind> _openedSettings = [];
   final Map<PermissionKind, PermissionStatus> _requestResults = {};
   final List<PermissionKind> _requests = [];
   final Map<PermissionKind, PermissionStatus> _statuses;
+  // Requests and opening settings fail with it when set; checks still work.
+  final GDException? _actionFailure;
   // Every call fails with it when set.
   final GDException? _failure;
   final _changes = StreamController<void>.broadcast();
@@ -49,7 +57,7 @@ final class FakePermissionRepository extends PermissionRepository {
   @override
   Future<Either<GDException, PermissionStatus>> request(PermissionKind kind) async {
     _requests.add(kind);
-    final failure = _failure;
+    final failure = _failure ?? _actionFailure;
     if (failure != null) return Left(failure);
     final status = _requestResults[kind] ?? _statuses[kind] ?? PermissionStatus.unavailable;
     setStatus(kind, status);
@@ -59,7 +67,7 @@ final class FakePermissionRepository extends PermissionRepository {
   @override
   Future<Either<GDException, void>> openSettings(PermissionKind kind) async {
     _openedSettings.add(kind);
-    final failure = _failure;
+    final failure = _failure ?? _actionFailure;
     return failure == null ? const Right(null) : Left(failure);
   }
 }

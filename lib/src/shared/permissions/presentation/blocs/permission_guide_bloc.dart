@@ -43,7 +43,11 @@ final class PermissionGuideBloc extends Bloc<PermissionGuideEvent, PermissionGui
     emit(_stateOf(result.map((statuses) => statuses[_permission] ?? PermissionStatus.unavailable)));
   }
 
+  // The loaded state in between lets a repeated failure reach the listener again.
   Future<void> _openSettingsEventHandler(PermissionGuideOpenSettingsEvent event, Emitter<PermissionGuideState> emit) async {
+    final status = state.status;
+    if (status != null) emit(PermissionGuideLoadedState(status: status));
+
     final result = await _openSettings.execute(_permission);
     result.fold((failure) {
       _log.severe('Opening settings for ${_permission.name} failed', failure.error, failure.stackTrace);

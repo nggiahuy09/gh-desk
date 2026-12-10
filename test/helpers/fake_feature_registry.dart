@@ -50,6 +50,6 @@ void registerFeatureRegistry(List<FeatureModuleEntity> modules, FakeFeatureRegis
   getIt
     ..registerSingleton(FeatureRegistry(modules))
     ..registerSingleton<FeatureRegistryRepository>(repository)
-    ..registerSingleton<PermissionRepository>(permissions ?? FakePermissionRepository());
+    ..registerSingleton<PermissionRepository>(permissions ?? FakePermissionRepository.none());
   addTearDown(getIt.reset);
 }

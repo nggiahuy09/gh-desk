@@ -63,7 +63,7 @@ final class SettingsModulesBloc extends Bloc<SettingsModulesEvent, SettingsModul
         (permission) {
           if (permission == null) return false;
           _log.info('Module ${event.module.id} needs ${permission.name}');
-          emit(SettingsModulePermissionNeededState(statuses: state.statuses, module: event.module, permission: permission));
+          if (state.statuses.isNotEmpty) emit(SettingsModulePermissionNeededState(statuses: state.statuses, module: event.module, permission: permission));
           return true;
         },
       );

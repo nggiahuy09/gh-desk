@@ -160,16 +160,32 @@ void main() {
       expect(repository.writes, [('weather', false)]);
     });
 
-    test('a failed permission check saves nothing and is logged', () async {
+    test('a failed permission check keeps the list, reports an error, saves nothing and is logged', () async {
       final records = captureLogs();
-      final bloc = await _loadedBloc(repository, FakePermissionRepository(const {}, _failure));
+      final bloc = await _loadedBloc(repository, FakePermissionRepository(const {}, failure: _failure));
+      final loaded = bloc.state;
+      expect(loaded, isA<SettingsModulesLoadedState>());
+
+      bloc.add(const SettingsModuleToggleEvent(_weather, isEnabled: true));
+      await pumpEventQueue();
+
+      expect(bloc.state, SettingsModuleToggleErrorState(statuses: loaded.statuses));
+      expect(repository.writes, isEmpty);
+      expect(records.map((record) => record.message), contains('Checking permissions of module weather failed'));
+    });
+
+    test('a missing permission found while a read error shows keeps the error and opens no guide', () async {
+      final bloc = await _loadedBloc(repository, FakePermissionRepository(const {PermissionKind.location: PermissionStatus.denied}));
+      await pumpEventQueue();
+      repository.emitFailure(_failure);
+      await pumpEventQueue();
       expect(bloc.state, const SettingsModulesLoadErrorState());
 
       bloc.add(const SettingsModuleToggleEvent(_weather, isEnabled: true));
       await pumpEventQueue();
 
+      expect(bloc.state, const SettingsModulesLoadErrorState());
       expect(repository.writes, isEmpty);
-      expect(records.map((record) => record.message), contains('Checking permissions of module weather failed'));
     });
   });
 }

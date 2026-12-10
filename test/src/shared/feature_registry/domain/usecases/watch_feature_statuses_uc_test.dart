@@ -11,8 +11,10 @@ import 'package:gh_deck/src/shared/feature_registry/domain/repositories/feature_
 import 'package:gh_deck/src/shared/feature_registry/domain/usecases/watch_feature_statuses_uc.dart';
 import 'package:gh_deck/src/shared/permissions/domain/entities/permission_kind_enum.dart';
 import 'package:gh_deck/src/shared/permissions/domain/entities/permission_status_enum.dart';
+import 'package:logging/logging.dart';
 
 import '../../../../../helpers/fake_permission_repo.dart';
+import '../../../../../helpers/log_capture.dart';
 
 const _pcLink = FeatureModuleEntity(dependsOn: [], id: 'pcLink', enabledByDefault: true, title: _title);
 const _pcClipboard = FeatureModuleEntity(dependsOn: ['pcLink'], id: 'pcClipboard', enabledByDefault: true, title: _title);
@@ -40,7 +42,7 @@ void main() {
     final subscription = WatchFeatureStatusesUseCase(
       FeatureRegistry(const [_pcLink, _pcClipboard]),
       repository,
-      FakePermissionRepository(),
+      FakePermissionRepository.none(),
     ).execute(null).listen(results.add);
     addTearDown(subscription.cancel);
 
@@ -85,14 +87,25 @@ void main() {
     ]);
   });
 
-  test('a failed permission check passes through as a failure', () async {
+  test('a failed permission check stops only the modules that need a permission, and is logged', () async {
+    final records = captureLogs();
     final failure = GDUnknownException(StateError('platform'), StackTrace.empty);
     final repository = _FakeRepository();
-    final result = WatchFeatureStatusesUseCase(FeatureRegistry(const [_weather]), repository, FakePermissionRepository(const {}, failure)).execute(null).first;
+    final result = WatchFeatureStatusesUseCase(
+      FeatureRegistry(const [_pcLink, _weather]),
+      repository,
+      FakePermissionRepository(const {}, failure: failure),
+    ).execute(null).first;
 
     repository.flags.add(const Right({}));
 
-    expect((await result).getLeft().toNullable(), same(failure));
+    expect((await result).toNullable(), const [
+      FeatureStatusEntity(module: _pcLink, isEnabled: true),
+      FeatureStatusEntity(module: _weather, isEnabled: true, missingPermission: PermissionKind.location),
+    ]);
+    final record = records.singleWhere((record) => record.level == Level.WARNING);
+    expect(record.message, 'Permission check failed; modules needing a permission stay off');
+    expect(record.error, failure.error);
   });
 }
 

@@ -58,6 +58,27 @@ void main() {
     expect(bloc.state, const PermissionGuideGrantedState());
   });
 
+  test('a failure to open system Settings is reported each time and logged', () async {
+    final records = captureLogs();
+    final bloc = _createBloc(FakePermissionRepository({_location: PermissionStatus.blocked}, actionFailure: _failure));
+    await pumpEventQueue();
+    final states = expectLater(
+      bloc.stream,
+      emitsInOrder(const [
+        PermissionGuideActionErrorState(status: PermissionStatus.blocked),
+        PermissionGuideLoadedState(status: PermissionStatus.blocked),
+        PermissionGuideActionErrorState(status: PermissionStatus.blocked),
+      ]),
+    );
+
+    bloc.add(const PermissionGuideOpenSettingsEvent());
+    await pumpEventQueue();
+    bloc.add(const PermissionGuideOpenSettingsEvent());
+
+    await states;
+    expect(records.map((record) => record.message), contains('Opening settings for location failed'));
+  });
+
   test('Check again reads the status now', () async {
     final repository = FakePermissionRepository({_location: PermissionStatus.unavailable});
     final bloc = _createBloc(repository);
@@ -71,7 +92,7 @@ void main() {
 
   test('a failed check shows the error and is logged', () async {
     final records = captureLogs();
-    final bloc = _createBloc(FakePermissionRepository(const {}, _failure));
+    final bloc = _createBloc(FakePermissionRepository(const {}, failure: _failure));
 
     expect(await bloc.stream.first, const PermissionGuideLoadErrorState());
     expect(records.singleWhere((record) => record.level == Level.SEVERE).message, 'Checking location failed');
