@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 
-import '../../src/features/home/presentation/views/home_page.dart';
 import '../../src/features/settings/presentation/views/settings_page.dart';
+import '../../src/features/shell/presentation/views/shell_page.dart';
 import '../../src/shared/permissions/domain/entities/permission_kind_enum.dart';
 import '../../src/shared/permissions/presentation/views/permission_guide_page.dart';
 
@@ -19,7 +19,7 @@ abstract final class GDRoutes {
 GoRouter createRouter([String initialLocation = GDRoutes.home]) => GoRouter(
   initialLocation: initialLocation,
   routes: [
-    GoRoute(path: GDRoutes.home, builder: (_, _) => const HomePage()),
+    GoRoute(path: GDRoutes.home, builder: (_, _) => const ShellPage()),
     GoRoute(path: GDRoutes.settings, builder: (_, _) => const SettingsPage()),
     GoRoute(
       path: GDRoutes.permissionGuide,

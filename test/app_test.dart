@@ -8,12 +8,15 @@ import 'package:gh_deck/src/shared/locale/domain/entities/locale_preference_enum
 import 'package:gh_deck/src/shared/locale/presentation/blocs/app_locale_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'helpers/fake_feature_registry.dart';
 import 'helpers/fake_locale_repo.dart';
 
 const _taglineEn = 'Turns an old phone into a desk display.';
 const _taglineVi = 'Biến điện thoại cũ thành màn hình phụ trên bàn.';
 
 void main() {
+  setUp(() => registerFeatureRegistry(const [], FakeFeatureRegistryRepository()));
+
   testWidgets('GHDeckApp boots on the home route before the language is read', (tester) async {
     registerLocaleRepository(FakeLocaleRepository());
 
