@@ -93,4 +93,99 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get settingsLanguageSaveError => 'Không đổi được ngôn ngữ. Vui lòng thử lại.';
+
+  @override
+  String settingsModuleNeedsPermissionLabel(String permission) {
+    return 'Cần quyền $permission';
+  }
+
+  @override
+  String get settingsModuleGrantAction => 'Cấp quyền';
+
+  @override
+  String get permissionNotificationAccessLabel => 'Truy cập thông báo';
+
+  @override
+  String get permissionNotificationAccessTitle => 'Cho GH Deck đọc thông báo';
+
+  @override
+  String get permissionNotificationAccessBody =>
+      'Android chỉ cấp quyền này trong Cài đặt hệ thống, không qua hộp thoại. App ngân hàng và OTP luôn bị ẩn, không bao giờ gửi sang máy tính.';
+
+  @override
+  String get permissionLocationLabel => 'Vị trí';
+
+  @override
+  String get permissionLocationTitle => 'Cho GH Deck dùng vị trí';
+
+  @override
+  String get permissionLocationBody => 'Chỉ dùng để hiện thời tiết nơi bạn ở. Bạn cũng có thể nhập tên thành phố.';
+
+  @override
+  String get permissionBluetoothLabel => 'Thiết bị lân cận';
+
+  @override
+  String get permissionBluetoothTitle => 'Cho GH Deck tìm máy tính của bạn';
+
+  @override
+  String get permissionBluetoothBody => 'Bluetooth nối màn hình này với máy tính. Android gọi quyền này là Thiết bị lân cận.';
+
+  @override
+  String get permissionPostNotificationsLabel => 'Thông báo';
+
+  @override
+  String get permissionPostNotificationsTitle => 'Cho GH Deck gửi lời nhắc';
+
+  @override
+  String get permissionPostNotificationsBody => 'Lời nhắc hiện thành thông báo khi màn hình tắt hoặc bạn đang mở app khác.';
+
+  @override
+  String get permissionGuideBackAction => 'Quay lại';
+
+  @override
+  String get permissionGuideNotGrantedNote => 'Chưa được cấp nên phần này vẫn tắt.';
+
+  @override
+  String get permissionGuideUnavailableNote => 'Máy này không cấp được quyền này nên phần này vẫn tắt.';
+
+  @override
+  String get permissionGuideRestrictedTitle => 'Cho phép cài đặt hạn chế';
+
+  @override
+  String get permissionGuideRestrictedBody => 'Android 13+ với app cài ngoài Play. Thông tin ứng dụng → ⋮ → Cho phép cài đặt hạn chế.';
+
+  @override
+  String permissionGuideTurnOnTitle(String permission) {
+    return 'Bật $permission';
+  }
+
+  @override
+  String get permissionGuideTurnOnSettingsBody => 'Tìm GH Deck trong danh sách và bật lên.';
+
+  @override
+  String get permissionGuideTurnOnPopupBody => 'Chọn Cho phép trong hộp thoại.';
+
+  @override
+  String get permissionGuideOpenSettingsAction => 'Mở cài đặt';
+
+  @override
+  String get permissionGuideAllowAction => 'Cho phép';
+
+  @override
+  String get permissionGuideComeBackTitle => 'Quay lại đây';
+
+  @override
+  String get permissionGuideComeBackBody => 'Quay về GH Deck, app sẽ tự kiểm tra lại.';
+
+  @override
+  String get permissionGuideNotNowAction => 'Để sau';
+
+  @override
+  String get permissionGuideCheckAgainAction => 'Kiểm tra lại';
+
+  @override
+  String get permissionGuideLoadError => 'Không kiểm tra được quyền. Vui lòng thử lại.';
+
+  @override
+  String get permissionGuideActionError => 'Không mở được màn hình hệ thống. Vui lòng thử lại.';
 }

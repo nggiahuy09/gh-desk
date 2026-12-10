@@ -235,6 +235,186 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t change the language. Please try again.'**
   String get settingsLanguageSaveError;
+
+  /// Shown under a feature that cannot run until a permission is granted; permission is that permission's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {permission}'**
+  String settingsModuleNeedsPermissionLabel(String permission);
+
+  /// Button on a feature row that opens the steps to grant the permission it needs.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access'**
+  String get settingsModuleGrantAction;
+
+  /// Name of Android's Notification access permission, as the system Settings screen calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification access'**
+  String get permissionNotificationAccessLabel;
+
+  /// Heading of the steps to grant Notification access.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GH Deck read notifications'**
+  String get permissionNotificationAccessTitle;
+
+  /// Why GH Deck needs Notification access and how it is granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Android only grants this in system Settings, not with a pop-up. Banking and OTP apps stay hidden and are never sent to your computer.'**
+  String get permissionNotificationAccessBody;
+
+  /// Name of the location permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get permissionLocationLabel;
+
+  /// Heading of the steps to grant the location permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GH Deck use your location'**
+  String get permissionLocationTitle;
+
+  /// Why GH Deck needs the location permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Only used to show the weather where you are. You can type a city instead.'**
+  String get permissionLocationBody;
+
+  /// Name of Android's Nearby devices permission (Bluetooth scan and connect), as the system pop-up calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby devices'**
+  String get permissionBluetoothLabel;
+
+  /// Heading of the steps to grant the Nearby devices (Bluetooth) permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GH Deck find your computer'**
+  String get permissionBluetoothTitle;
+
+  /// Why GH Deck needs the Nearby devices (Bluetooth) permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth links the deck to your computer. Android lists it as Nearby devices.'**
+  String get permissionBluetoothBody;
+
+  /// Name of the permission to show notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permissionPostNotificationsLabel;
+
+  /// Heading of the steps to grant the permission to show notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GH Deck send reminders'**
+  String get permissionPostNotificationsTitle;
+
+  /// Why GH Deck needs the permission to show notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders show as notifications when the screen is off or another app is open.'**
+  String get permissionPostNotificationsBody;
+
+  /// Top-left button on the permission steps screen; goes back without granting.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get permissionGuideBackAction;
+
+  /// Note on the permission steps screen while the permission is not granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted yet, so this stays off.'**
+  String get permissionGuideNotGrantedNote;
+
+  /// Note on the permission steps screen when the phone or platform has no such permission.
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t grant it, so this stays off.'**
+  String get permissionGuideUnavailableNote;
+
+  /// Step title: Android 13+ blocks some permissions for apps installed outside Play until the user allows restricted settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow restricted settings'**
+  String get permissionGuideRestrictedTitle;
+
+  /// How to allow restricted settings; menu names as Android shows them.
+  ///
+  /// In en, this message translates to:
+  /// **'Android 13+ for apps installed outside Play. App info → ⋮ → Allow restricted settings.'**
+  String get permissionGuideRestrictedBody;
+
+  /// Step title; permission is the permission's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on {permission}'**
+  String permissionGuideTurnOnTitle(String permission);
+
+  /// Step text when the permission can only be granted in system Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Find GH Deck in the list and switch it on.'**
+  String get permissionGuideTurnOnSettingsBody;
+
+  /// Step text when Android can ask with its pop-up.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Allow in the pop-up.'**
+  String get permissionGuideTurnOnPopupBody;
+
+  /// Button that opens the system Settings screen for the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get permissionGuideOpenSettingsAction;
+
+  /// Button that shows Android's permission pop-up.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permissionGuideAllowAction;
+
+  /// Last step title on the permission steps screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back here'**
+  String get permissionGuideComeBackTitle;
+
+  /// Last step text: the app checks the permission again when the user returns.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to GH Deck and it checks again.'**
+  String get permissionGuideComeBackBody;
+
+  /// Button that leaves the permission steps screen without granting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get permissionGuideNotNowAction;
+
+  /// Button that checks the permission again.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get permissionGuideCheckAgainAction;
+
+  /// Shown on the permission steps screen when the permission cannot be checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the permission. Please try again.'**
+  String get permissionGuideLoadError;
+
+  /// Brief message when the system pop-up or Settings screen cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the system screen. Please try again.'**
+  String get permissionGuideActionError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {
