@@ -40,6 +40,9 @@ class GDLocalizationsEn extends GDLocalizations {
   }
 
   @override
+  String get homeClockUnavailable => '--:--';
+
+  @override
   String homeUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
