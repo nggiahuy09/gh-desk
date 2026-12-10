@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/app.dart';
+import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
 import 'package:gh_deck/src/features/home/presentation/widgets/home_tile_widget.dart';
 import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
 
 import '../../../../../helpers/app_fonts.dart';
+import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
+final _failure = GDUnknownException(StateError('timer'), StackTrace.empty);
+
 void main() {
+  late FakeClockRepository clock;
+
   setUp(() {
     registerLocaleRepository(FakeLocaleRepository());
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
+    clock = FakeClockRepository();
+    registerClockRepository(clock);
   });
 
   testWidgets('shows the clock, weather, battery and the four tiles in English', (tester) async {
@@ -46,6 +54,36 @@ void main() {
     expect(find.text('Lần tới sau 24 phút'), findsOneWidget);
     expect(find.text('Hôm nay 1,4 GB · Tháng 38 GB'), findsOneWidget);
     expect(find.textContaining('1,25'), findsOneWidget);
+  });
+
+  testWidgets('the clock follows each tick, and the date moves on at midnight', (tester) async {
+    await _pumpHome(tester, const Locale('en'));
+
+    clock.tick(DateTime(2026, 12, 8, 9, 42));
+    await tester.pumpAndSettle();
+    expect(find.text('09:42'), findsOneWidget);
+    expect(find.text('Tuesday, 8 December'), findsOneWidget);
+
+    clock.tick(DateTime(2026, 12, 9));
+    await tester.pumpAndSettle();
+    expect(find.text('00:00'), findsOneWidget);
+    expect(find.text('Wednesday, 9 December'), findsOneWidget);
+  });
+
+  testWidgets('a failed tick shows --:-- without a date and keeps the layout; the next tick shows the time again', (tester) async {
+    await _pumpHome(tester, const Locale('vi'));
+    final timeTop = tester.getTopLeft(find.text('09:41')).dy;
+
+    clock.emitFailure(_failure);
+    await tester.pumpAndSettle();
+    expect(find.text('--:--'), findsOneWidget);
+    expect(find.text('Thứ Ba, 8 tháng 12'), findsNothing);
+    expect(tester.getTopLeft(find.text('--:--')).dy, timeTop);
+
+    clock.tick(DateTime(2026, 12, 8, 9, 43));
+    await tester.pumpAndSettle();
+    expect(find.text('09:43'), findsOneWidget);
+    expect(find.text('Thứ Ba, 8 tháng 12'), findsOneWidget);
   });
 
   testWidgets('the Settings quick action opens Settings; Hotspot and Apps do nothing yet', (tester) async {

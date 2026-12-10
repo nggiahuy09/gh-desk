@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../../../base/define/theme/gd_dimens.dart';
@@ -6,6 +7,7 @@ import '../../../../../base/define/theme/gd_theme.dart';
 import '../../../../../l10n/gd_formatters.dart';
 import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
+import '../../../clock/presentation/blocs/clock_bloc.dart';
 import '../home_preview_data.dart';
 
 // Left Home column: status row, clock and date, then weather and battery.
@@ -14,16 +16,12 @@ final class HomeClockPanelWidget extends StatelessWidget {
 
   final HomePreviewData preview;
 
-  // Canvas sizes, scaled with the screen.
-  static const double _dateFontSize = 16.0;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.gdColors;
     final textStyles = context.gdTextStyles;
     final formats = context.gdFormats;
     final strings = context.gdStrings;
-    final layout = context.gdLayout;
     final secondary = textStyles.label.copyWith(color: colors.textSecondary, fontWeight: FontWeight.w400);
 
     return Column(
@@ -48,17 +46,7 @@ final class HomeClockPanelWidget extends StatelessWidget {
             if (preview.unreadCount > 0) _DotLabel(color: colors.error, label: strings.homeUnreadCount(preview.unreadCount)),
           ],
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: GDSpacing.xs,
-          children: [
-            Text(formats.time(preview.now), maxLines: 1, style: textStyles.clock.copyWith(fontSize: layout.scaled(textStyles.clock.fontSize!))),
-            Text(
-              formats.longDate(preview.now),
-              style: textStyles.body.copyWith(color: colors.textSecondary, fontSize: layout.scaled(_dateFontSize)),
-            ),
-          ],
-        ),
+        const _ClockTime(),
         DecoratedBox(
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: colors.line)),
@@ -100,6 +88,49 @@ final class HomeClockPanelWidget extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// The time and date from the ClockBloc HomePage provides; only this part rebuilds on each tick.
+final class _ClockTime extends StatelessWidget {
+  const _ClockTime();
+
+  // Canvas size, scaled with the screen.
+  static const double _dateFontSize = 16.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.gdColors;
+    final textStyles = context.gdTextStyles;
+    final formats = context.gdFormats;
+    final strings = context.gdStrings;
+    final layout = context.gdLayout;
+
+    return BlocBuilder<ClockBloc, ClockState>(
+      builder: (_, state) {
+        // Before the first tick or after a failed one the date line stays empty, so the layout does not jump.
+        final now = switch (state) {
+          ClockTickedState(:final now) => now,
+          ClockLoadingState() || ClockTickErrorState() => null,
+        };
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: GDSpacing.xs,
+          children: [
+            Text(
+              now == null ? strings.homeClockUnavailable : formats.time(now),
+              maxLines: 1,
+              style: textStyles.clock.copyWith(fontSize: layout.scaled(textStyles.clock.fontSize!)),
+            ),
+            Text(
+              now == null ? '' : formats.longDate(now),
+              style: textStyles.body.copyWith(color: colors.textSecondary, fontSize: layout.scaled(_dateFontSize)),
+            ),
+          ],
+        );
+      },
     );
   }
 }

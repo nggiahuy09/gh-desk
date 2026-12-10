@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../base/define/theme/gd_colors.dart';
 import '../../../../l10n/gd_strings.dart';
 
-// Fixed values the Home panels show until each feature feeds them its real data.
+// Fixed values the Home panels show until each feature feeds them its real data; the clock is real.
 @immutable
 final class HomePreviewData {
   const HomePreviewData({
     required this.aqiLevel,
     required this.batteryFullAt,
-    required this.now,
     required this.claudeResetsIn,
     required this.computerSeenAgo,
     required this.computerUptime,
@@ -39,11 +38,10 @@ final class HomePreviewData {
     required this.weatherCondition,
   });
 
-  // The values drawn on the design canvas: Tuesday 8 December, 09:41.
+  // The values drawn on the design canvas.
   static final sample = HomePreviewData(
     aqiLevel: HomeStatusLevel.warn,
     batteryFullAt: DateTime(2026, 12, 8, 11, 5),
-    now: DateTime(2026, 12, 8, 9, 41),
     claudeResetsIn: const Duration(hours: 1, minutes: 52),
     computerSeenAgo: const Duration(seconds: 2),
     computerUptime: const Duration(days: 3, hours: 4),
@@ -75,7 +73,6 @@ final class HomePreviewData {
 
   final HomeStatusLevel aqiLevel;
   final DateTime batteryFullAt;
-  final DateTime now;
   final Duration claudeResetsIn;
   // Since the last data from the computer arrived.
   final Duration computerSeenAgo;
