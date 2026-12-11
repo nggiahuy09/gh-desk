@@ -24,3 +24,19 @@ final class GDUnknownException extends GDException {
   @override
   String getMessage(GDLocalizations strings) => strings.appUnknownError;
 }
+
+// No connection, a timeout or a dropped connection: the same call can work once the phone is back online.
+final class GDNetworkException extends GDException {
+  const GDNetworkException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appNetworkError;
+}
+
+// The server answered with an error status or a body the app cannot read.
+final class GDServerException extends GDException {
+  const GDServerException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appServerError;
+}

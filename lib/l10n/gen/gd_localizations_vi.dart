@@ -15,6 +15,12 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appUnknownError => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 
   @override
+  String get appNetworkError => 'Không kết nối được. Vui lòng kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get appServerError => 'Dịch vụ đang không phản hồi. Vui lòng thử lại sau.';
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}p';
   }

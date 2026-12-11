@@ -104,6 +104,18 @@ abstract class GDLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get appUnknownError;
 
+  /// Generic message when a request fails because the phone is offline, the connection dropped or it timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check the internet connection and try again.'**
+  String get appNetworkError;
+
+  /// Generic message when an online service answers with an error or with data the app cannot read.
+  ///
+  /// In en, this message translates to:
+  /// **'The service isn\'t responding right now. Please try again later.'**
+  String get appServerError;
+
   /// A duration under an hour, e.g. 52m. m is the short unit for minutes.
   ///
   /// In en, this message translates to:

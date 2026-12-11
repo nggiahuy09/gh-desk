@@ -8,6 +8,14 @@
   "@appUnknownError": {
     "description": "Shown when an action fails for a reason the app does not recognise."
   },
+  "appNetworkError": "Couldn't connect. Check the internet connection and try again.",
+  "@appNetworkError": {
+    "description": "Generic message when a request fails because the phone is offline, the connection dropped or it timed out."
+  },
+  "appServerError": "The service isn't responding right now. Please try again later.",
+  "@appServerError": {
+    "description": "Generic message when an online service answers with an error or with data the app cannot read."
+  },
   "appDurationMinutes": "{minutes}m",
   "@appDurationMinutes": {
     "description": "A duration under an hour, e.g. 52m. m is the short unit for minutes.",

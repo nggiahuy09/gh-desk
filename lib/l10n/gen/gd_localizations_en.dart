@@ -15,6 +15,12 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appUnknownError => 'Something went wrong. Please try again.';
 
   @override
+  String get appNetworkError => 'Couldn\'t connect. Check the internet connection and try again.';
+
+  @override
+  String get appServerError => 'The service isn\'t responding right now. Please try again later.';
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}m';
   }
