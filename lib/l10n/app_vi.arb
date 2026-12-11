@@ -2,6 +2,8 @@
   "@@locale": "vi",
   "appTitle": "GH Deck",
   "appUnknownError": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+  "appNetworkError": "Không kết nối được. Vui lòng kiểm tra mạng rồi thử lại.",
+  "appServerError": "Dịch vụ đang không phản hồi. Vui lòng thử lại sau.",
   "appDurationMinutes": "{minutes}p",
   "appDurationHours": "{hours}g",
   "appDurationHoursMinutes": "{hours}g {minutes}p",

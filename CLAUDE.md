@@ -20,6 +20,7 @@
 | `.ai/rules/LOGGING.md`          | Adding logs, auditing error paths, deciding what/where to log                         |
 | `.ai/rules/LOCALIZATION.md`     | Adding or changing user-facing text, showing dates, numbers or durations              |
 | `.ai/rules/CACHING.md`          | Caching an API response, reading `GDCacheStore`, showing stale data offline           |
+| `.ai/rules/API_GUIDE.md`        | Calling an HTTP API, writing a remote datasource or its models, mapping API failures  |
 | `CLAUDE.md`                     | **(This file)** Workflow, code conventions, naming, ordering, validation              |
 
 Minimum reads per task type:
@@ -28,8 +29,6 @@ Minimum reads per task type:
 - New bloc/use case/repo: `ARCHITECTURE.md` + `STATE_MANAGEMENT.md`
 - UI-only change: `WIDGET_GUIDE.md` + `STATE_MANAGEMENT.md` (+ `LOCALIZATION.md` when it adds or changes text)
 - Logging or error paths: `LOGGING.md` + `ARCHITECTURE.md`
-
-Rule file not written yet: `API_GUIDE.md` (with the first Dio client). Write it when the first task needs it.
 
 ## Workflow
 
@@ -54,6 +53,8 @@ Rule file not written yet: `API_GUIDE.md` (with the first Dio client). Write it 
 | Repo Impl      | `{name}_repo_impl.dart` | `weather_repo_impl.dart`      |
 | Datasource     | `{name}_datasrc.dart`   | `weather_remote_datasrc.dart` |
 | Extension      | `{type}_extension.dart` | `date_time_extension.dart`    |
+| API resource   | `{name}_resource.dart`  | `forecast_resource.dart`      |
+| Model          | `{name}_model.dart`     | `forecast_model.dart`         |
 
 ### Class Naming
 

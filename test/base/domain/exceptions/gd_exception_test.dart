@@ -13,6 +13,20 @@ void main() {
     expect(exception.getMessage(lookupGDLocalizations(const Locale('vi'))), 'Đã có lỗi xảy ra. Vui lòng thử lại.');
   });
 
+  test('network and server failures show their own message in en and vi', () {
+    final en = lookupGDLocalizations(const Locale('en'));
+    final vi = lookupGDLocalizations(const Locale('vi'));
+
+    expect(GDNetworkException(error, StackTrace.empty).getMessage(en), "Couldn't connect. Check the internet connection and try again.");
+    expect(GDNetworkException(error, StackTrace.empty).getMessage(vi), 'Không kết nối được. Vui lòng kiểm tra mạng rồi thử lại.');
+    expect(GDServerException(error, StackTrace.empty).getMessage(en), "The service isn't responding right now. Please try again later.");
+    expect(GDServerException(error, StackTrace.empty).getMessage(vi), 'Dịch vụ đang không phản hồi. Vui lòng thử lại sau.');
+  });
+
+  test('failures of different kinds with the same error are not equal', () {
+    expect(GDNetworkException(error, StackTrace.empty), isNot(GDServerException(error, StackTrace.empty)));
+  });
+
   test('two failures with the same error are equal whatever their stack trace', () {
     expect(GDUnknownException(error, StackTrace.empty), GDUnknownException(error, StackTrace.current));
     expect(GDUnknownException(error, StackTrace.empty), isNot(GDUnknownException(StateError('other'), StackTrace.empty)));
