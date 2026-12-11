@@ -39,17 +39,21 @@ final class GDApiClient {
     }
   }
 
-  static GDException _mapDioException(DioException error, StackTrace stackTrace) => switch (error.type) {
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout ||
-    DioExceptionType.connectionError ||
-    DioExceptionType.badCertificate => GDNetworkException(error, stackTrace),
-    DioExceptionType.badResponse => GDServerException(error, stackTrace),
-    // Dio reports a socket closed mid-response and a body that is not valid JSON as unknown.
-    DioExceptionType.unknown when error.error is IOException => GDNetworkException(error, stackTrace),
-    DioExceptionType.unknown when error.error is FormatException => GDServerException(error, stackTrace),
-    // Nothing here cancels a request or sets a transform timeout.
-    DioExceptionType.unknown || DioExceptionType.cancel || DioExceptionType.transformTimeout => GDUnknownException(error, stackTrace),
-  };
+  // The failure keeps a summary, not the DioException: its text can hold the URL with the query (an HttpException's uri) or part of the body.
+  static GDException _mapDioException(DioException error, StackTrace stackTrace) {
+    final summary = 'DioException ${error.type.name}, status ${error.response?.statusCode}, cause ${error.error.runtimeType}';
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.connectionError ||
+      DioExceptionType.badCertificate => GDNetworkException(summary, stackTrace),
+      DioExceptionType.badResponse => GDServerException(summary, stackTrace),
+      // Dio reports a socket closed mid-response and a body that is not valid JSON as unknown.
+      DioExceptionType.unknown when error.error is IOException => GDNetworkException(summary, stackTrace),
+      DioExceptionType.unknown when error.error is FormatException => GDServerException(summary, stackTrace),
+      // Nothing here cancels a request or sets a transform timeout.
+      DioExceptionType.unknown || DioExceptionType.cancel || DioExceptionType.transformTimeout => GDUnknownException(summary, stackTrace),
+    };
+  }
 }

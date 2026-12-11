@@ -97,4 +97,13 @@ void main() {
     expect(apiLogs, hasLength(2));
     expect(apiLogs, everyElement(allOf(contains('Items list (GET $_url)'), isNot(contains('q-value')))));
   });
+
+  test('a mapped failure prints neither the query nor the body, so logging it leaks no location', () async {
+    final droppedMidResponse = FakeHttpAdapter.fail(HttpException('Connection closed before full header was received', uri: Uri.parse('$_url?secret=q-value')));
+    final brokenJson = FakeHttpAdapter.respond('{"secret": "q-value", ');
+
+    for (final adapter in [droppedMidResponse, brokenJson]) {
+      await expectLater(_get(_clientWith(adapter)), throwsA(isA<GDException>().having((failure) => failure.toString(), 'toString()', isNot(contains('q-value')))));
+    }
+  });
 }
