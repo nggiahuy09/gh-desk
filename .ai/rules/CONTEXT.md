@@ -24,10 +24,11 @@ Clean Architecture with feature-driven modules and BLoC.
 | Equality           | equatable ^2.1.0, `with Equatable`          | in use (3.0 drops runtimeType ==) |
 | Local DB           | drift ^2.31.0, drift_flutter ^0.2.8         | in use (newer need Dart 3.10)     |
 | Code generation    | build_runner ^2.15.1, drift_dev ^2.31.0     | in use (newer need Dart 3.10)     |
+| JSON models        | json_annotation, json_serializable ^6.14.1  | in use (6.15+ needs Dart 3.12)    |
 | Native bridge      | pigeon ^26.3.4 (Kotlin; Swift later)        | in use (27+ needs Dart 3.10)      |
 | On-device tests    | integration_test (SDK)                      | in use                            |
 | Current time       | clock ^1.1.2, fake_async ^1.3.3 (dev)       | in use                            |
-| HTTP               | dio (Open-Meteo)                            | planned, ask first                |
+| HTTP               | dio ^5.11.0 (`GDApiClient`, Open-Meteo)     | in use                            |
 | BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
 | Background         | flutter_foreground_task                     | planned, ask first                |
 
@@ -42,6 +43,7 @@ Every package not marked "in use" or "approved" needs the user's OK before it is
 - `LOGGING.md`: what, where and how to log.
 - `LOCALIZATION.md`: ARB files, key naming, translation, date and number formats.
 - `CACHING.md`: the persistent API cache, keys, TTL, stale data offline.
+- `API_GUIDE.md`: the shared HTTP client, calling an endpoint, parsing responses, failure mapping.
 - `CLAUDE.md`: workflow, conventions, constraints, validation.
 
 ## Entry Points
@@ -114,6 +116,7 @@ The task plan was written before this layout. Read its paths as:
 
 | Plan path                                       | Path here                                                         |
 | ----------------------------------------------- | ----------------------------------------------------------------- |
+| `data/api/{name}/*`                             | `lib/base/gateway/api/` + feature `data/datasources/remote/`      |
 | `core/theme/*`                                  | `lib/base/define/theme/`                                          |
 | `core/display/*`                                | `lib/base/gateway/display/`                                       |
 | `core/layout/*`                                 | `lib/src/shared/helpers/layout/`                                  |
