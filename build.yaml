@@ -13,3 +13,11 @@ targets:
           test_dir: test/drift/
           # ISO-8601 text keeps the timezone and reads in the sqlite3 shell; switching later needs a migration.
           store_date_time_values_as_text: true
+      json_serializable:
+        generate_for:
+          - lib/**/*_model.dart
+        options:
+          # A missing key or a value of another type throws CheckedFromJsonException, which GDApiClient maps to GDServerException.
+          checked: true
+          # Nested models serialize as JSON too, so a model written to the cache reads back.
+          explicit_to_json: true
