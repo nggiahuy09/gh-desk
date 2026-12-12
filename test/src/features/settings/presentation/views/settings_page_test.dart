@@ -214,7 +214,8 @@ void main() {
           await _openDisplay(tester);
 
           expect(tester.takeException(), isNull);
-          expect(find.byType(InkWell), findsNWidgets(6));
+          // Four menu items (back, Modules, Display, Weather) and the three language segments.
+          expect(find.byType(InkWell), findsNWidgets(7));
         });
       }
     }

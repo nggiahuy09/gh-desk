@@ -17,9 +17,13 @@ final class FakeGeolocator extends GeolocatorPlatform {
   final LocationPermission _permissionAfterRequest;
 
   final _calls = <String>[];
+  final _lastKnownForcedLocationManager = <bool>[];
   final _locationSettings = <LocationSettings?>[];
 
   List<String> get calls => List.unmodifiable(_calls);
+
+  // forceLocationManager of each getLastKnownPosition call.
+  List<bool> get lastKnownForcedLocationManager => List.unmodifiable(_lastKnownForcedLocationManager);
 
   // The settings of each getCurrentPosition call.
   List<LocationSettings?> get locationSettings => List.unmodifiable(_locationSettings);
@@ -48,6 +52,7 @@ final class FakeGeolocator extends GeolocatorPlatform {
   @override
   Future<Position?> getLastKnownPosition({bool forceLocationManager = false}) async {
     _calls.add('getLastKnownPosition');
+    _lastKnownForcedLocationManager.add(forceLocationManager);
     return lastKnownPosition;
   }
 

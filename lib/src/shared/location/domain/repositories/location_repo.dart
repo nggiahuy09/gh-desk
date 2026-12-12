@@ -11,4 +11,7 @@ abstract class LocationRepository {
 
   // Forgets the picked city, so the phone's position is used again.
   Future<Either<GDException, void>> useDeviceLocation();
+
+  // The picked city now, then again on every change; null while the phone's position is used.
+  Stream<Either<GDException, CityLocationEntity?>> watchCity();
 }

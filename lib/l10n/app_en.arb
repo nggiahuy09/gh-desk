@@ -94,7 +94,7 @@
   },
   "homeTemperatureValue": "{degrees}°",
   "@homeTemperatureValue": {
-    "description": "Home weather row: outdoor temperature in whole degrees Celsius.",
+    "description": "Home weather row: outdoor temperature in whole degrees of the unit picked in Settings (°C or °F).",
     "placeholders": {
       "degrees": {
         "type": "int"
@@ -397,6 +397,46 @@
   "@settingsLanguageSaveError": {
     "description": "Brief message after picking a language fails to save."
   },
+  "settingsWeatherNavLabel": "Weather",
+  "@settingsWeatherNavLabel": {
+    "description": "Settings side menu item that opens the weather settings."
+  },
+  "settingsWeatherTitle": "Weather",
+  "@settingsWeatherTitle": {
+    "description": "Title of the weather settings section."
+  },
+  "settingsWeatherLocationLabel": "Location",
+  "@settingsWeatherLocationLabel": {
+    "description": "Label above the place the weather is for."
+  },
+  "settingsWeatherCurrentLocation": "Current location",
+  "@settingsWeatherCurrentLocation": {
+    "description": "Weather settings: the place shown when the weather follows the phone's position. Tapping it opens the city search."
+  },
+  "settingsWeatherUnitLabel": "Unit",
+  "@settingsWeatherUnitLabel": {
+    "description": "Label above the temperature unit choice."
+  },
+  "settingsWeatherCelsiusLabel": "°C",
+  "@settingsWeatherCelsiusLabel": {
+    "description": "Temperature unit option: degrees Celsius."
+  },
+  "settingsWeatherFahrenheitLabel": "°F",
+  "@settingsWeatherFahrenheitLabel": {
+    "description": "Temperature unit option: degrees Fahrenheit."
+  },
+  "settingsWeatherRefreshLabel": "Refresh every",
+  "@settingsWeatherRefreshLabel": {
+    "description": "Label above the choice of how often the weather is fetched again; the options are durations like 15m, 30m, 1h."
+  },
+  "settingsWeatherLoadError": "Couldn't read the weather settings.",
+  "@settingsWeatherLoadError": {
+    "description": "Shown in the weather settings when the stored choices cannot be read; the defaults are shown."
+  },
+  "settingsWeatherSaveError": "Couldn't save the weather settings. Please try again.",
+  "@settingsWeatherSaveError": {
+    "description": "Brief message when a weather setting cannot be saved."
+  },
   "settingsModuleNeedsPermissionLabel": "Needs {permission}",
   "@settingsModuleNeedsPermissionLabel": {
     "description": "Shown under a feature that cannot run until a permission is granted; permission is that permission's name.",
@@ -578,5 +618,45 @@
   "weatherConditionUnknown": "Unknown",
   "@weatherConditionUnknown": {
     "description": "Weather condition: the weather service sent a code the app does not know."
+  },
+  "citySearchFieldLabel": "Search city",
+  "@citySearchFieldLabel": {
+    "description": "City search: the search field's hint and screen reader label."
+  },
+  "citySearchBackAction": "Back",
+  "@citySearchBackAction": {
+    "description": "City search: screen reader label of the back button."
+  },
+  "citySearchClearAction": "Clear",
+  "@citySearchClearAction": {
+    "description": "City search: screen reader label of the button that clears the field."
+  },
+  "citySearchUseDeviceLocationAction": "Use my location",
+  "@citySearchUseDeviceLocationAction": {
+    "description": "City search: the first chip, which makes the weather follow the phone's position again."
+  },
+  "citySearchSourceHint": "Results from Open-Meteo · tap one to choose",
+  "@citySearchSourceHint": {
+    "description": "City search: line under the results. Open-Meteo is a brand name, not translated."
+  },
+  "citySearchTypeHint": "Type at least 2 letters",
+  "@citySearchTypeHint": {
+    "description": "City search: line shown before enough has been typed to search."
+  },
+  "citySearchNoResults": "No matching places",
+  "@citySearchNoResults": {
+    "description": "City search: shown when nothing matches what was typed."
+  },
+  "citySearchOfflineError": "Couldn't connect. Check the internet connection.",
+  "@citySearchOfflineError": {
+    "description": "City search: shown when the search fails because the phone is offline."
+  },
+  "citySearchUnavailableError": "City search isn't responding. Try again later.",
+  "@citySearchUnavailableError": {
+    "description": "City search: shown when the search service fails."
+  },
+  "citySearchSaveError": "Couldn't save the place. Please try again.",
+  "@citySearchSaveError": {
+    "description": "City search: brief message when the picked place cannot be saved."
   }
 }

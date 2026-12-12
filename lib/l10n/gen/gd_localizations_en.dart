@@ -255,6 +255,36 @@ class GDLocalizationsEn extends GDLocalizations {
   String get settingsLanguageSaveError => 'Couldn\'t change the language. Please try again.';
 
   @override
+  String get settingsWeatherNavLabel => 'Weather';
+
+  @override
+  String get settingsWeatherTitle => 'Weather';
+
+  @override
+  String get settingsWeatherLocationLabel => 'Location';
+
+  @override
+  String get settingsWeatherCurrentLocation => 'Current location';
+
+  @override
+  String get settingsWeatherUnitLabel => 'Unit';
+
+  @override
+  String get settingsWeatherCelsiusLabel => '°C';
+
+  @override
+  String get settingsWeatherFahrenheitLabel => '°F';
+
+  @override
+  String get settingsWeatherRefreshLabel => 'Refresh every';
+
+  @override
+  String get settingsWeatherLoadError => 'Couldn\'t read the weather settings.';
+
+  @override
+  String get settingsWeatherSaveError => 'Couldn\'t save the weather settings. Please try again.';
+
+  @override
   String settingsModuleNeedsPermissionLabel(String permission) {
     return 'Needs $permission';
   }
@@ -387,4 +417,34 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get weatherConditionUnknown => 'Unknown';
+
+  @override
+  String get citySearchFieldLabel => 'Search city';
+
+  @override
+  String get citySearchBackAction => 'Back';
+
+  @override
+  String get citySearchClearAction => 'Clear';
+
+  @override
+  String get citySearchUseDeviceLocationAction => 'Use my location';
+
+  @override
+  String get citySearchSourceHint => 'Results from Open-Meteo · tap one to choose';
+
+  @override
+  String get citySearchTypeHint => 'Type at least 2 letters';
+
+  @override
+  String get citySearchNoResults => 'No matching places';
+
+  @override
+  String get citySearchOfflineError => 'Couldn\'t connect. Check the internet connection.';
+
+  @override
+  String get citySearchUnavailableError => 'City search isn\'t responding. Try again later.';
+
+  @override
+  String get citySearchSaveError => 'Couldn\'t save the place. Please try again.';
 }

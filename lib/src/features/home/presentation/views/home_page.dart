@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../clock/domain/entities/clock_precision_enum.dart';
 import '../../../clock/presentation/blocs/clock_bloc.dart';
-import '../../../weather/presentation/blocs/weather_bloc.dart';
+import '../../../weather/presentation/blocs/weather/weather_bloc.dart';
 import 'home_view.dart';
 
 final class HomePage extends StatefulWidget {

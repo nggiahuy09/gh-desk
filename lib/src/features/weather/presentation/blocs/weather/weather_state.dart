@@ -14,15 +14,16 @@ final class WeatherLoadingState extends WeatherState {
 }
 
 final class WeatherLoadedState extends WeatherState {
-  const WeatherLoadedState({required this.location, required this.weather, this.airQuality});
+  const WeatherLoadedState({required this.location, required this.weather, this.airQuality, this.unit = WeatherTemperatureUnit.celsius});
 
   // Null when the air quality could not be had; the row then leaves the AQI out.
   final AirQualityEntity? airQuality;
   final LocationEntity location;
   final CurrentWeatherEntity weather;
+  final WeatherTemperatureUnit unit;
 
   @override
-  List<Object?> get props => [...super.props, airQuality, location, weather];
+  List<Object?> get props => [...super.props, airQuality, location, weather, unit];
 }
 
 final class WeatherLoadErrorState extends WeatherState {

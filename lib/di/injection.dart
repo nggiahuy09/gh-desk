@@ -8,6 +8,7 @@ import '../src/features/clock/data/datasources/clock_ticker_datasrc.dart';
 import '../src/features/clock/data/repositories/clock_repo_impl.dart';
 import '../src/features/clock/domain/repositories/clock_repo.dart';
 import '../src/features/weather/data/datasources/local/weather_local_datasrc.dart';
+import '../src/features/weather/data/datasources/local/weather_settings_local_datasrc.dart';
 import '../src/features/weather/data/datasources/remote/weather_remote_datasrc.dart';
 import '../src/features/weather/data/repositories/weather_repo_impl.dart';
 import '../src/features/weather/domain/repositories/weather_repo.dart';
@@ -55,6 +56,7 @@ abstract final class GDInjection {
       ..registerLazySingleton(() => LocationPlatformDatasource(GeolocatorPlatform.instance))
       ..registerLazySingleton<LocationRepository>(LocationRepositoryImpl.new)
       ..registerLazySingleton(() => WeatherLocalDatasource(getIt.get<GDCacheStore>()))
+      ..registerLazySingleton(() => WeatherSettingsLocalDatasource(getIt.get<GDDatabase>().settingsDao))
       ..registerLazySingleton(() => WeatherRemoteDatasource(getIt.get<GDApiClient>()))
       ..registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new);
   }

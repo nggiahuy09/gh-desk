@@ -48,10 +48,12 @@ The repository owns the policy, typically:
 
 Pick the TTL from how often the source changes, not from how often the UI refreshes, then take a minute off when the refresh runs on a clock tick of the same length: an entry stamped just after one tick would otherwise still be fresh at the next, and every other refresh would be skipped. Log a served stale entry at `warning` only from the bloc, once (`LOGGING.md`).
 
-| Key                  | TTL        | Same place                     |
-| -------------------- | ---------- | ------------------------------ |
-| `weather.forecast`   | 14 minutes | both coordinates within 0.025° |
-| `weather.airQuality` | 59 minutes | both coordinates within 0.025° |
+| Key                  | TTL                                   | Same place                     |
+| -------------------- | ------------------------------------- | ------------------------------ |
+| `weather.forecast`   | refresh interval − 1 min (14, 29, 59) | both coordinates within 0.025° |
+| `weather.airQuality` | 59 minutes                            | both coordinates within 0.025° |
+
+The forecast TTL follows Settings › Weather and is read on every call, so a shorter interval applies at once to an entry cached under a longer one. An entry older than the TTL in force that is served because the fetch failed is marked stale.
 
 0.025° is about 2.5 km: a device fix rounded to 0.01° that moves a step or two (Android's approximate location sits on a ~2 km grid that shifts over time) keeps the cache, another city does not. It is not a multiple of 0.01, so a floating-point gap such as 0.010000000000001563 between two rounded fixes never falls just outside it. `WeatherRepositoryImpl` holds these values.
 
