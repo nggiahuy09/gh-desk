@@ -6,6 +6,7 @@ import '../../../../../base/define/theme/gd_theme.dart';
 import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/locale/domain/entities/locale_preference_enum.dart';
 import '../../../../shared/locale/presentation/blocs/app_locale_bloc.dart';
+import 'settings_segments_widget.dart';
 
 // Reads and changes the app-wide AppLocaleBloc provided above MaterialApp.
 final class SettingsDisplaySectionWidget extends StatelessWidget {
@@ -63,67 +64,15 @@ final class _LanguageSegments extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.gdStrings;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(color: context.gdColors.fill, borderRadius: BorderRadius.circular(GDRadius.control)),
-      child: Padding(
-        padding: const EdgeInsets.all(GDSpacing.xs),
-        child: Row(
-          children: [
-            for (final preference in LocalePreference.values)
-              Expanded(
-                child: _LanguageSegment(
-                  label: switch (preference) {
-                    LocalePreference.system => strings.settingsLanguageSystemLabel,
-                    LocalePreference.english => strings.settingsLanguageEnglishLabel,
-                    LocalePreference.vietnamese => strings.settingsLanguageVietnameseLabel,
-                  },
-                  isSelected: preference == selected,
-                  onTap: () => context.read<AppLocaleBloc>().add(AppLocaleChangeEvent(preference)),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-final class _LanguageSegment extends StatelessWidget {
-  const _LanguageSegment({required this.label, required this.isSelected, required this.onTap});
-
-  final String label;
-  final bool isSelected;
-  final void Function() onTap;
-
-  static const double _minHeight = 32.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.gdColors;
-    final borderRadius = BorderRadius.circular(GDRadius.control - GDSpacing.xs / 2);
-
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      selected: isSelected,
-      child: Material(
-        color: isSelected ? colors.surface : Colors.transparent,
-        borderRadius: borderRadius,
-        child: InkWell(
-          borderRadius: borderRadius,
-          // Picking the language already shown would only write it again.
-          onTap: isSelected ? null : onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: _minHeight),
-            child: Center(
-              child: Text(
-                label,
-                style: context.gdTextStyles.label.copyWith(color: isSelected ? colors.text : colors.textSecondary),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ),
-      ),
+    return SettingsSegmentsWidget(
+      options: LocalePreference.values,
+      selected: selected,
+      onSelect: (preference) => context.read<AppLocaleBloc>().add(AppLocaleChangeEvent(preference)),
+      labelOf: (preference) => switch (preference) {
+        LocalePreference.system => strings.settingsLanguageSystemLabel,
+        LocalePreference.english => strings.settingsLanguageEnglishLabel,
+        LocalePreference.vietnamese => strings.settingsLanguageVietnameseLabel,
+      },
     );
   }
 }
