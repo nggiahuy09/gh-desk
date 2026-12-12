@@ -21,6 +21,15 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appServerError => 'Dịch vụ đang không phản hồi. Vui lòng thử lại sau.';
 
   @override
+  String get appLocationPermissionError => 'Hãy cho phép truy cập vị trí, hoặc chọn thành phố trong Cài đặt.';
+
+  @override
+  String get appLocationServiceError => 'Định vị đang tắt. Hãy bật định vị, hoặc chọn thành phố trong Cài đặt.';
+
+  @override
+  String get appLocationUnavailableError => 'Không xác định được vị trí. Hãy thử lại, hoặc chọn thành phố trong Cài đặt.';
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}p';
   }

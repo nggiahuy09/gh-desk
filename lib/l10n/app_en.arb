@@ -16,6 +16,18 @@
   "@appServerError": {
     "description": "Generic message when an online service answers with an error or with data the app cannot read."
   },
+  "appLocationPermissionError": "Allow location access, or choose a city in Settings.",
+  "@appLocationPermissionError": {
+    "description": "Shown when the weather needs the phone's location but the location permission is not granted."
+  },
+  "appLocationServiceError": "Location is turned off. Turn it on, or choose a city in Settings.",
+  "@appLocationServiceError": {
+    "description": "Shown when the weather needs the phone's location but location is switched off in the phone settings."
+  },
+  "appLocationUnavailableError": "Couldn't find where you are. Try again, or choose a city in Settings.",
+  "@appLocationUnavailableError": {
+    "description": "Shown when the phone cannot get a location fix in time and has no earlier one."
+  },
   "appDurationMinutes": "{minutes}m",
   "@appDurationMinutes": {
     "description": "A duration under an hour, e.g. 52m. m is the short unit for minutes.",

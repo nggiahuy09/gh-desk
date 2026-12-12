@@ -48,12 +48,12 @@ The repository owns the policy, typically:
 
 Pick the TTL from how often the source changes, not from how often the UI refreshes. Log a served stale entry at `warning` only from the bloc, once (`LOGGING.md`).
 
-| Key                  | TTL        | Same place                    |
-| -------------------- | ---------- | ----------------------------- |
-| `weather.forecast`   | 15 minutes | both coordinates within 0.01° |
-| `weather.airQuality` | 1 hour     | both coordinates within 0.01° |
+| Key                  | TTL        | Same place                     |
+| -------------------- | ---------- | ------------------------------ |
+| `weather.forecast`   | 15 minutes | both coordinates within 0.025° |
+| `weather.airQuality` | 1 hour     | both coordinates within 0.025° |
 
-0.01° is about 1 km, finer than Open-Meteo's grid: a GPS fix that drifts keeps the cache, another city does not. `WeatherRepositoryImpl` holds these values.
+0.025° is about 2.5 km: a device fix rounded to 0.01° that moves a step or two (Android's approximate location sits on a ~2 km grid that shifts over time) keeps the cache, another city does not. It is not a multiple of 0.01, so a floating-point gap such as 0.010000000000001563 between two rounded fixes never falls just outside it. `WeatherRepositoryImpl` holds these values.
 
 ## Testing
 

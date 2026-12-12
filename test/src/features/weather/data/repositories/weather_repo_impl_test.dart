@@ -128,15 +128,28 @@ void main() {
       expect((await _getCurrentWeather()).getLeft().toNullable(), isA<GDNetworkException>());
     });
 
-    test('a cached value for a place within about a kilometre is served for this one', () async {
+    test('a cached value for a place within about 2.5 km is served for this one', () async {
       _answer(_forecastFixture);
       await _getCurrentWeather();
       final adapter = _answer(_laterForecast);
 
-      final nearby = await _getCurrentWeather(latitude: _latitude + 0.009, longitude: _longitude - 0.009);
+      final nearby = await _getCurrentWeather(latitude: _latitude + 0.024, longitude: _longitude - 0.024);
 
       expect(nearby.toNullable(), _fixtureWeather(_firstFetch, isStale: false));
       expect(adapter.requests, isEmpty);
+    });
+
+    test('offline, a device fix rounded a step or two away still gets the stale value', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather(latitude: 21.03, longitude: 105.85);
+      _dio.httpClientAdapter = _offline;
+      _now = _firstFetch.add(const Duration(minutes: 90));
+
+      // 105.86 - 105.85 is 0.010000000000001563 in floating point, so each gap here is a little over its step.
+      for (final (latitude, longitude) in [(21.03, 105.86), (21.05, 105.83), (21.01, 105.87)]) {
+        final result = await _getCurrentWeather(latitude: latitude, longitude: longitude);
+        expect(result.toNullable(), _fixtureWeather(_firstFetch, isStale: true), reason: '($latitude, $longitude)');
+      }
     });
 
     test('a fresh cached value for another place is not served: it fetches for the new place', () async {
@@ -144,10 +157,10 @@ void main() {
       await _getCurrentWeather();
       final adapter = _answer(_laterForecast);
 
-      final elsewhere = await _getCurrentWeather(latitude: _latitude + 0.02);
+      final elsewhere = await _getCurrentWeather(latitude: _latitude + 0.03);
 
       expect(elsewhere.toNullable()?.temperatureCelsius, 18.5);
-      expect(adapter.requests.single.uri.queryParameters['latitude'], '${_latitude + 0.02}');
+      expect(adapter.requests.single.uri.queryParameters['latitude'], '${_latitude + 0.03}');
     });
 
     test('offline, a cached value for another place is not served as stale either', () async {
@@ -155,7 +168,7 @@ void main() {
       await _getCurrentWeather();
       _dio.httpClientAdapter = _offline;
 
-      expect((await _getCurrentWeather(longitude: _longitude + 0.02)).getLeft().toNullable(), isA<GDNetworkException>());
+      expect((await _getCurrentWeather(longitude: _longitude + 0.03)).getLeft().toNullable(), isA<GDNetworkException>());
     });
 
     test('either side of the 180th meridian is the same place', () async {
@@ -208,7 +221,7 @@ void main() {
       _now = _firstFetch.add(const Duration(hours: 3));
 
       expect((await _getAirQuality()).toNullable(), AirQualityEntity(_firstFetch, 91, isStale: true));
-      expect((await _getAirQuality(latitude: _latitude - 0.02)).getLeft().toNullable(), isA<GDNetworkException>());
+      expect((await _getAirQuality(latitude: _latitude - 0.03)).getLeft().toNullable(), isA<GDNetworkException>());
     });
 
     test('weather and air quality are cached apart', () async {

@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../base/gateway/api/gd_api_client.dart';
 import '../base/gateway/cache/gd_cache_store.dart';
@@ -18,8 +19,14 @@ import '../src/shared/feature_registry/presentation/feature_pages.dart';
 import '../src/shared/locale/data/datasources/locale_local_datasrc.dart';
 import '../src/shared/locale/data/repositories/locale_repo_impl.dart';
 import '../src/shared/locale/domain/repositories/locale_repo.dart';
+import '../src/shared/location/data/datasources/local/location_local_datasrc.dart';
+import '../src/shared/location/data/datasources/location_platform_datasrc.dart';
+import '../src/shared/location/data/repositories/location_repo_impl.dart';
+import '../src/shared/location/domain/repositories/location_repo.dart';
+import '../src/shared/permissions/data/datasources/location_permission_platform_datasrc.dart';
 import '../src/shared/permissions/data/datasources/permission_platform_datasrc.dart';
 import '../src/shared/permissions/data/repositories/permission_repo_impl.dart';
+import '../src/shared/permissions/domain/entities/permission_kind_enum.dart';
 import '../src/shared/permissions/domain/repositories/permission_repo.dart';
 import 'di.dart';
 
@@ -40,10 +47,13 @@ abstract final class GDInjection {
       ..registerLazySingleton(() => LocaleLocalDatasource(getIt.get<GDDatabase>().settingsDao))
       ..registerLazySingleton<LocaleRepository>(LocaleRepositoryImpl.new)
       // The platform side of each permission kind; a kind left out reads as unavailable.
-      ..registerSingleton(const PermissionPlatformDatasources({}))
+      ..registerSingleton(PermissionPlatformDatasources({PermissionKind.location: LocationPermissionPlatformDatasource(GeolocatorPlatform.instance)}))
       ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new)
       ..registerSingleton(const ClockTickerDatasource())
       ..registerLazySingleton<ClockRepository>(ClockRepositoryImpl.new)
+      ..registerLazySingleton(() => LocationLocalDatasource(getIt.get<GDDatabase>().settingsDao))
+      ..registerLazySingleton(() => LocationPlatformDatasource(GeolocatorPlatform.instance))
+      ..registerLazySingleton<LocationRepository>(LocationRepositoryImpl.new)
       ..registerLazySingleton(() => WeatherLocalDatasource(getIt.get<GDCacheStore>()))
       ..registerLazySingleton(() => WeatherRemoteDatasource(getIt.get<GDApiClient>()))
       ..registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new);

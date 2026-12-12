@@ -40,3 +40,27 @@ final class GDServerException extends GDException {
   @override
   String getMessage(GDLocalizations strings) => strings.appServerError;
 }
+
+// The device location is needed but the location permission is not granted.
+final class GDLocationPermissionException extends GDException {
+  const GDLocationPermissionException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appLocationPermissionError;
+}
+
+// The device location is needed but location is switched off in the phone settings.
+final class GDLocationServiceException extends GDException {
+  const GDLocationServiceException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appLocationServiceError;
+}
+
+// No location fix in time and no earlier one to fall back on.
+final class GDLocationUnavailableException extends GDException {
+  const GDLocationUnavailableException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appLocationUnavailableError;
+}
