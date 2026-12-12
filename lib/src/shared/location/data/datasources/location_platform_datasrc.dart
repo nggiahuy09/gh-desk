@@ -11,14 +11,17 @@ final class LocationPlatformDatasource {
   final GeolocatorPlatform _geolocator;
 
   // Low power is enough for a city-level fix and works with the approximate (coarse) permission.
+  // Android's own LocationManager, not Google Play services: on phones whose Play services location gives nothing
+  // (Chinese ROMs such as ColorOS China) the fused request only times out, while the phone's network provider answers.
+  // The other platforms ignore the Android-only fields.
   Future<Position> getCurrentPosition(Duration timeLimit) => _mapFailures(
     () => _geolocator.getCurrentPosition(
-      locationSettings: LocationSettings(accuracy: LocationAccuracy.low, timeLimit: timeLimit),
+      locationSettings: AndroidSettings(accuracy: LocationAccuracy.low, timeLimit: timeLimit, forceLocationManager: true),
     ),
   );
 
-  // The last fix any app on the phone got; null when there is none.
-  Future<Position?> getLastKnownPosition() => _mapFailures(_geolocator.getLastKnownPosition);
+  // The best last fix any provider on the phone holds; null when there is none.
+  Future<Position?> getLastKnownPosition() => _mapFailures(() => _geolocator.getLastKnownPosition(forceLocationManager: true));
 
   Future<T> _mapFailures<T>(Future<T> Function() call) async {
     try {

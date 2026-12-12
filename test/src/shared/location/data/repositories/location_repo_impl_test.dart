@@ -47,6 +47,8 @@ void main() {
       final settings = geolocator.locationSettings.single;
       expect(settings?.accuracy, LocationAccuracy.low);
       expect(settings?.timeLimit, const Duration(seconds: 15));
+      // Play services location can give nothing on some ROMs; Android's own providers always answer.
+      expect(settings, isA<AndroidSettings>().having((settings) => settings.forceLocationManager, 'forceLocationManager', isTrue));
     });
 
     test('rounding works south of the equator and west of Greenwich', () async {
@@ -60,6 +62,7 @@ void main() {
 
       expect((await _repositoryWith(geolocator).getLocation()).toNullable(), const DeviceLocationEntity(latitude: 10.78, longitude: 106.70));
       expect(geolocator.calls, ['getCurrentPosition', 'getLastKnownPosition']);
+      expect(geolocator.lastKnownForcedLocationManager, [true]);
     });
 
     test('a failed position update also falls back to the last known fix', () async {
@@ -128,6 +131,28 @@ void main() {
         records.where((record) => record.loggerName == 'Location').map((record) => (record.level, record.message)),
         [(Level.WARNING, 'Ignored unreadable value under location.city (CheckedFromJsonException)')],
       );
+    });
+  });
+
+  group('watchCity', () {
+    test('sends no city at first, then each picked city, then none again after going back to the phone', () async {
+      final repository = _repositoryWith(FakeGeolocator());
+      final emitted = expectLater(repository.watchCity().map((result) => result.toNullable()), emitsInOrder([null, _daNang, null]));
+      await pumpEventQueue();
+
+      await repository.saveCity(_daNang);
+      await pumpEventQueue();
+      await repository.useDeviceLocation();
+
+      await emitted;
+    });
+
+    test('a stored city that is not a JSON object reads as none, with a warning', () async {
+      final records = captureLogs();
+      await database.settingsDao.write(_cityKey, 'Đà Nẵng');
+
+      expect((await _repositoryWith(FakeGeolocator()).watchCity().first).toNullable(), isNull);
+      expect(records.map((record) => record.message), contains('Ignored unreadable value under location.city (String)'));
     });
   });
 }
