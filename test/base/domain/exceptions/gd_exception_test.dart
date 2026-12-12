@@ -23,6 +23,18 @@ void main() {
     expect(GDServerException(error, StackTrace.empty).getMessage(vi), 'Dịch vụ đang không phản hồi. Vui lòng thử lại sau.');
   });
 
+  test('location failures show their own message in en and vi', () {
+    final en = lookupGDLocalizations(const Locale('en'));
+    final vi = lookupGDLocalizations(const Locale('vi'));
+
+    expect(GDLocationPermissionException(error, StackTrace.empty).getMessage(en), 'Allow location access, or choose a city in Settings.');
+    expect(GDLocationPermissionException(error, StackTrace.empty).getMessage(vi), 'Hãy cho phép truy cập vị trí, hoặc chọn thành phố trong Cài đặt.');
+    expect(GDLocationServiceException(error, StackTrace.empty).getMessage(en), 'Location is turned off. Turn it on, or choose a city in Settings.');
+    expect(GDLocationServiceException(error, StackTrace.empty).getMessage(vi), 'Định vị đang tắt. Hãy bật định vị, hoặc chọn thành phố trong Cài đặt.');
+    expect(GDLocationUnavailableException(error, StackTrace.empty).getMessage(en), "Couldn't find where you are. Try again, or choose a city in Settings.");
+    expect(GDLocationUnavailableException(error, StackTrace.empty).getMessage(vi), 'Không xác định được vị trí. Hãy thử lại, hoặc chọn thành phố trong Cài đặt.');
+  });
+
   test('failures of different kinds with the same error are not equal', () {
     expect(GDNetworkException(error, StackTrace.empty), isNot(GDServerException(error, StackTrace.empty)));
   });

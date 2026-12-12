@@ -21,6 +21,15 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appServerError => 'The service isn\'t responding right now. Please try again later.';
 
   @override
+  String get appLocationPermissionError => 'Allow location access, or choose a city in Settings.';
+
+  @override
+  String get appLocationServiceError => 'Location is turned off. Turn it on, or choose a city in Settings.';
+
+  @override
+  String get appLocationUnavailableError => 'Couldn\'t find where you are. Try again, or choose a city in Settings.';
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}m';
   }

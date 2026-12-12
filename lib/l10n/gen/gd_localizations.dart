@@ -116,6 +116,24 @@ abstract class GDLocalizations {
   /// **'The service isn\'t responding right now. Please try again later.'**
   String get appServerError;
 
+  /// Shown when the weather needs the phone's location but the location permission is not granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access, or choose a city in Settings.'**
+  String get appLocationPermissionError;
+
+  /// Shown when the weather needs the phone's location but location is switched off in the phone settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off. Turn it on, or choose a city in Settings.'**
+  String get appLocationServiceError;
+
+  /// Shown when the phone cannot get a location fix in time and has no earlier one.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find where you are. Try again, or choose a city in Settings.'**
+  String get appLocationUnavailableError;
+
   /// A duration under an hour, e.g. 52m. m is the short unit for minutes.
   ///
   /// In en, this message translates to:
