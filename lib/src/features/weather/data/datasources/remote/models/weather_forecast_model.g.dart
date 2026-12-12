@@ -28,17 +28,14 @@ WeatherCurrentModel _$WeatherCurrentModelFromJson(Map<String, dynamic> json) =>
       json,
       ($checkedConvert) {
         final val = WeatherCurrentModel(
-          temperatureCelsius: $checkedConvert(
-            'temperature_2m',
-            (v) => (v as num).toDouble(),
-          ),
-          weatherCode: $checkedConvert(
+          $checkedConvert('temperature_2m', (v) => (v as num).toDouble()),
+          $checkedConvert(
             'weather_code',
-            (v) => (v as num).toInt(),
+            (v) => WeatherCurrentModel._weatherCodeFromJson(v),
           ),
           isDay: $checkedConvert(
             'is_day',
-            (v) => WeatherCurrentModel._isDayFromJson((v as num).toInt()),
+            (v) => WeatherCurrentModel._isDayFromJson(v),
           ),
         );
         return val;

@@ -56,7 +56,7 @@ Future<WeatherForecastModel> getForecast({required double latitude, required dou
 - Field names follow Dart; the wire name goes in `@JsonKey(name: 'temperature_2m')`.
 - A wire value that needs checking or converting gets a private static `fromJson`/`toJson` pair on the model (`is_day` 0/1 to `bool`); it throws `FormatException` for a value it does not accept.
 - `build.yaml` sets `checked: true`: a missing key or a value of another type throws `CheckedFromJsonException`, which the client maps to `GDServerException`. `explicit_to_json: true` makes nested models serialize as maps.
-- Numbers: a `double` field accepts `27` as `27.0`; an `int` field truncates `3.5` to `3` (generated `(v as num).toInt()`).
+- Numbers: a `double` field accepts `27` as `27.0`; an `int` field truncates `3.5` to `3` (generated `(v as num).toInt()`). To reject that, give the field a static `fromJson` taking `Object?`, which gets the raw value (`AirQualityCurrentModel._usAqiFromJson`).
 - Never hand-edit `*.g.dart`; regenerate with `fvm dart run build_runner build` and commit the output.
 
 ## Failures
