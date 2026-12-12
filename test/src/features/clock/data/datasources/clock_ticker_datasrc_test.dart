@@ -49,6 +49,16 @@ void main() {
     });
   });
 
+  test('ticks on every quarter hour at quarter-hour precision', () {
+    _runTicker(DateTime(2026, 12, 8, 9, 41, 30), const Duration(minutes: 15), (async, ticks, _) {
+      async.elapse(const Duration(minutes: 3, seconds: 30));
+      expect(ticks, [DateTime(2026, 12, 8, 9, 30), DateTime(2026, 12, 8, 9, 45)]);
+
+      async.elapse(const Duration(minutes: 15));
+      expect(ticks.last, DateTime(2026, 12, 8, 10));
+    });
+  });
+
   test('one tick per minute over an hour, with no timer left after cancel', () {
     fakeAsync((async) {
       final ticks = <DateTime>[];
@@ -113,6 +123,20 @@ void main() {
 
         async.elapse(const Duration(seconds: 30));
         expect(ticks, [DateTime(2026, 12, 8, 9, 41), DateTime(2026, 12, 8, 9, 50), DateTime(2026, 12, 8, 9, 51)]);
+        expect(async.pendingTimers, hasLength(1));
+      });
+    });
+
+    // A listener refreshing on resume (the weather) needs the tick even when no new minute has started.
+    test('ticks the same minute again when the app comes back within it', () {
+      _runShiftedTicker((async, ticks, _, shift) {
+        shift.call(const Duration(seconds: 10));
+        _resumeApp(binding);
+        async.flushMicrotasks();
+        expect(ticks, [DateTime(2026, 12, 8, 9, 41), DateTime(2026, 12, 8, 9, 41)]);
+
+        async.elapse(const Duration(seconds: 20));
+        expect(ticks.last, DateTime(2026, 12, 8, 9, 42));
         expect(async.pendingTimers, hasLength(1));
       });
     });
