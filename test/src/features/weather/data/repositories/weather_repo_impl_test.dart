@@ -1,0 +1,222 @@
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
+import 'package:gh_deck/base/gateway/api/gd_api_client.dart';
+import 'package:gh_deck/base/gateway/cache/gd_cache_store.dart';
+import 'package:gh_deck/base/gateway/database/gd_database.dart';
+import 'package:gh_deck/di/di.dart';
+import 'package:gh_deck/src/features/weather/data/datasources/local/weather_local_datasrc.dart';
+import 'package:gh_deck/src/features/weather/data/datasources/remote/weather_remote_datasrc.dart';
+import 'package:gh_deck/src/features/weather/data/repositories/weather_repo_impl.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/air_quality_entity.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/current_weather_entity.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/weather_condition_enum.dart';
+import 'package:logging/logging.dart';
+
+import '../../../../../helpers/fake_http_adapter.dart';
+import '../../../../../helpers/log_capture.dart';
+
+const _fixtures = 'test/src/features/weather/data/datasources/remote/fixtures';
+
+// Central Hà Nội, where the fixtures were fetched.
+const _latitude = 21.0285;
+const _longitude = 105.8542;
+
+// The fixtures: 20.2 °C, overcast (WMO 3), daytime; US AQI 91.
+final String _forecastFixture = File('$_fixtures/forecast_current.json').readAsStringSync();
+final String _airQualityFixture = File('$_fixtures/air_quality_current.json').readAsStringSync();
+const _laterForecast = '{"current": {"temperature_2m": 18.5, "weather_code": 61, "is_day": 0}}';
+const _laterAirQuality = '{"current": {"us_aqi": 42}}';
+
+final _firstFetch = DateTime.utc(2026, 12, 12, 1);
+final _offline = FakeHttpAdapter.fail(const SocketException('Failed host lookup: api.open-meteo.com'));
+
+late Dio _dio;
+late DateTime _now;
+
+CurrentWeatherEntity _fixtureWeather(DateTime fetchedAt, {required bool isStale}) =>
+    CurrentWeatherEntity(condition: WeatherCondition.overcast, fetchedAt: fetchedAt, temperatureCelsius: 20.2, isDay: true, isStale: isStale);
+
+FakeHttpAdapter _answer(String body) {
+  final adapter = FakeHttpAdapter.respond(body);
+  _dio.httpClientAdapter = adapter;
+  return adapter;
+}
+
+// The repository stamps a fetch with clock.now(), the cache store with its own clock: both read _now.
+Future<Either<GDException, CurrentWeatherEntity>> _getCurrentWeather({double latitude = _latitude, double longitude = _longitude}) =>
+    withClock(Clock(() => _now), () => WeatherRepositoryImpl().getCurrentWeather(latitude: latitude, longitude: longitude));
+
+Future<Either<GDException, AirQualityEntity>> _getAirQuality({double latitude = _latitude, double longitude = _longitude}) =>
+    withClock(Clock(() => _now), () => WeatherRepositoryImpl().getAirQuality(latitude: latitude, longitude: longitude));
+
+void main() {
+  late GDDatabase database;
+
+  setUp(() {
+    database = GDDatabase(NativeDatabase.memory());
+    _dio = Dio();
+    _now = _firstFetch;
+    getIt
+      ..registerSingleton(WeatherLocalDatasource(GDCacheStore(database.cacheItemsDao, () => _now)))
+      ..registerSingleton(WeatherRemoteDatasource(GDApiClient(_dio)));
+    addTearDown(() async {
+      await getIt.reset();
+      await database.close();
+    });
+  });
+
+  group('getCurrentWeather', () {
+    test('with nothing cached it fetches, maps the WMO code and stamps the fetch time', () async {
+      _answer(_forecastFixture);
+
+      expect((await _getCurrentWeather()).toNullable(), _fixtureWeather(_firstFetch, isStale: false));
+    });
+
+    test('inside the 15-minute TTL the cached value comes back without a network call', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      final adapter = _answer(_laterForecast);
+      _now = _firstFetch.add(const Duration(minutes: 14, seconds: 59));
+
+      expect((await _getCurrentWeather()).toNullable(), _fixtureWeather(_firstFetch, isStale: false));
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('from the TTL on it fetches again and caches the new value', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      _answer(_laterForecast);
+      final refetchedAt = _firstFetch.add(const Duration(minutes: 15));
+      _now = refetchedAt;
+
+      final expected = CurrentWeatherEntity(condition: WeatherCondition.rain, fetchedAt: refetchedAt, temperatureCelsius: 18.5, isDay: false, isStale: false);
+      expect((await _getCurrentWeather()).toNullable(), expected);
+
+      final adapter = _answer(_forecastFixture);
+      _now = refetchedAt.add(const Duration(minutes: 1));
+      expect((await _getCurrentWeather()).toNullable(), expected, reason: 'the new value is the one cached');
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('offline, the last value is served marked stale with its own fetch time', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      _dio.httpClientAdapter = _offline;
+      _now = _firstFetch.add(const Duration(hours: 5));
+
+      expect((await _getCurrentWeather()).toNullable(), _fixtureWeather(_firstFetch, isStale: true));
+    });
+
+    test('a server error also falls back to the stale value', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      _dio.httpClientAdapter = FakeHttpAdapter.respond('{"error": true, "reason": "Too many requests"}', statusCode: 429);
+      _now = _firstFetch.add(const Duration(hours: 1));
+
+      expect((await _getCurrentWeather()).toNullable(), _fixtureWeather(_firstFetch, isStale: true));
+    });
+
+    test('offline with nothing cached, the network failure comes back', () async {
+      _dio.httpClientAdapter = _offline;
+
+      expect((await _getCurrentWeather()).getLeft().toNullable(), isA<GDNetworkException>());
+    });
+
+    test('a cached value for a place within about a kilometre is served for this one', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      final adapter = _answer(_laterForecast);
+
+      final nearby = await _getCurrentWeather(latitude: _latitude + 0.009, longitude: _longitude - 0.009);
+
+      expect(nearby.toNullable(), _fixtureWeather(_firstFetch, isStale: false));
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('a fresh cached value for another place is not served: it fetches for the new place', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      final adapter = _answer(_laterForecast);
+
+      final elsewhere = await _getCurrentWeather(latitude: _latitude + 0.02);
+
+      expect(elsewhere.toNullable()?.temperatureCelsius, 18.5);
+      expect(adapter.requests.single.uri.queryParameters['latitude'], '${_latitude + 0.02}');
+    });
+
+    test('offline, a cached value for another place is not served as stale either', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      _dio.httpClientAdapter = _offline;
+
+      expect((await _getCurrentWeather(longitude: _longitude + 0.02)).getLeft().toNullable(), isA<GDNetworkException>());
+    });
+
+    test('either side of the 180th meridian is the same place', () async {
+      _answer(_forecastFixture);
+      await _getCurrentWeather(latitude: -16.5, longitude: 179.998);
+      final adapter = _answer(_laterForecast);
+
+      expect((await _getCurrentWeather(latitude: -16.5, longitude: -179.998)).toNullable(), _fixtureWeather(_firstFetch, isStale: false));
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('when the cache cannot be written the fetched value still comes back, and the failure is logged', () async {
+      final records = captureLogs();
+      await database.customStatement("CREATE TRIGGER no_cache BEFORE INSERT ON cache_items BEGIN SELECT RAISE(ABORT, 'disk full'); END");
+      _answer(_forecastFixture);
+
+      expect((await _getCurrentWeather()).toNullable(), _fixtureWeather(_firstFetch, isStale: false));
+      expect(
+        records.where((record) => record.loggerName == 'Weather').map((record) => (record.level, record.message)),
+        [(Level.WARNING, 'Caching CachedForecastModel failed (SqliteException)')],
+      );
+    });
+  });
+
+  group('getAirQuality', () {
+    test('with nothing cached it fetches and stamps the fetch time', () async {
+      _answer(_airQualityFixture);
+
+      expect((await _getAirQuality()).toNullable(), AirQualityEntity(_firstFetch, 91, isStale: false));
+    });
+
+    test('the cached value lasts an hour, then it fetches again', () async {
+      _answer(_airQualityFixture);
+      await _getAirQuality();
+
+      final adapter = _answer(_laterAirQuality);
+      _now = _firstFetch.add(const Duration(minutes: 59, seconds: 59));
+      expect((await _getAirQuality()).toNullable(), AirQualityEntity(_firstFetch, 91, isStale: false));
+      expect(adapter.requests, isEmpty);
+
+      final refetchedAt = _firstFetch.add(const Duration(hours: 1));
+      _now = refetchedAt;
+      expect((await _getAirQuality()).toNullable(), AirQualityEntity(refetchedAt, 42, isStale: false));
+    });
+
+    test('offline, the last value is served marked stale; with nothing for this place the failure comes back', () async {
+      _answer(_airQualityFixture);
+      await _getAirQuality();
+      _dio.httpClientAdapter = _offline;
+      _now = _firstFetch.add(const Duration(hours: 3));
+
+      expect((await _getAirQuality()).toNullable(), AirQualityEntity(_firstFetch, 91, isStale: true));
+      expect((await _getAirQuality(latitude: _latitude - 0.02)).getLeft().toNullable(), isA<GDNetworkException>());
+    });
+
+    test('weather and air quality are cached apart', () async {
+      _answer(_airQualityFixture);
+      await _getAirQuality();
+      _dio.httpClientAdapter = _offline;
+
+      expect((await _getCurrentWeather()).getLeft().toNullable(), isA<GDNetworkException>());
+    });
+  });
+}

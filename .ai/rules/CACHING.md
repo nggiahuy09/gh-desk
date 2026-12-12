@@ -41,12 +41,19 @@ Do not cache:
 
 The repository owns the policy, typically:
 
-1. Read the cache. A fresh entry is returned without a network call.
-2. Otherwise fetch. On success, write the cache and return the new value.
-3. If the fetch fails and a stale entry exists, return the stale value; the entity carries `fetchedAt` and `isStale` so the panel can show its age.
+1. Read the cache. An entry recorded for another place counts as nothing cached, fresh or stale. A fresh entry is returned without a network call.
+2. Otherwise fetch. On success, write the cache and return the new value. A failed write is logged at `warning` (error type only) and the fetched value is still returned.
+3. If the fetch fails with a `GDException` and a stale entry exists, return the stale value; the entity carries `fetchedAt` and `isStale` so the panel can show its age.
 4. If the fetch fails and nothing is cached, return the failure as `Left`.
 
 Pick the TTL from how often the source changes, not from how often the UI refreshes. Log a served stale entry at `warning` only from the bloc, once (`LOGGING.md`).
+
+| Key                  | TTL        | Same place                    |
+| -------------------- | ---------- | ----------------------------- |
+| `weather.forecast`   | 15 minutes | both coordinates within 0.01° |
+| `weather.airQuality` | 1 hour     | both coordinates within 0.01° |
+
+0.01° is about 1 km, finer than Open-Meteo's grid: a GPS fix that drifts keeps the cache, another city does not. `WeatherRepositoryImpl` holds these values.
 
 ## Testing
 
