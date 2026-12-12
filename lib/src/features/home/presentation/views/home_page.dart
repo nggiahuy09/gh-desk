@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../clock/domain/entities/clock_precision_enum.dart';
 import '../../../clock/presentation/blocs/clock_bloc.dart';
+import '../../../weather/presentation/blocs/weather_bloc.dart';
 import 'home_view.dart';
 
 final class HomePage extends StatefulWidget {
@@ -12,7 +13,7 @@ final class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-// Kept alive while another shell page shows, so the clock keeps ticking and coming back never shows it loading.
+// Kept alive while another shell page shows, so the clock and weather keep going and coming back never shows them loading.
 final class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
@@ -20,8 +21,11 @@ final class _HomePageState extends State<HomePage> with AutomaticKeepAliveClient
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return BlocProvider(
-      create: (_) => ClockBloc(precision: ClockPrecision.minute),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ClockBloc(precision: ClockPrecision.minute)),
+        BlocProvider(create: (_) => WeatherBloc()),
+      ],
       child: const HomeView(),
     );
   }

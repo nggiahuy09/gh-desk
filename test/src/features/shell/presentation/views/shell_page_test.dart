@@ -9,6 +9,7 @@ import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_modu
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
 const _notifications = FeatureModuleEntity(dependsOn: [], id: 'notifications', enabledByDefault: true, title: _title);
@@ -33,6 +34,7 @@ void main() {
     registerFeatureRegistry(_modules, repository, null, _pages);
     clock = FakeClockRepository();
     registerClockRepository(clock);
+    registerWeatherRepositories();
   });
 
   testWidgets('Home comes first, then the page of each active module in registry order', (tester) async {

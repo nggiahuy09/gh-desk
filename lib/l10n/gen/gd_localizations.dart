@@ -194,6 +194,60 @@ abstract class GDLocalizations {
   /// **'AQI'**
   String get homeAqiLabel;
 
+  /// Home weather row: shown in place of the city name when the weather is for the phone's own position.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get homeWeatherCurrentLocation;
+
+  /// Home weather row when the weather could not be refreshed: the condition (already translated) and when it was last fetched (already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'{condition} · updated {time}'**
+  String homeWeatherStaleSummary(String condition, String time);
+
+  /// Home weather row before the first weather arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the weather…'**
+  String get homeWeatherLoading;
+
+  /// Home weather row: shown in place of the temperature while there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'--°'**
+  String get homeTemperaturePlaceholder;
+
+  /// Home weather row when the location permission is missing; tapping the row opens the steps to grant it.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location for weather'**
+  String get homeWeatherPermissionError;
+
+  /// Home weather row when location is switched off in the phone settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get homeWeatherLocationOffError;
+
+  /// Home weather row when the phone cannot get a location fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find your location'**
+  String get homeWeatherLocationUnavailableError;
+
+  /// Home weather row when the phone is offline and no earlier weather is stored for this place.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline, no weather yet'**
+  String get homeWeatherOfflineError;
+
+  /// Home weather row when the weather service fails and no earlier weather is stored.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather unavailable'**
+  String get homeWeatherUnavailableError;
+
   /// Home battery row: phone battery level.
   ///
   /// In en, this message translates to:
@@ -601,6 +655,78 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Partly cloudy'**
   String get weatherConditionPartlyCloudy;
+
+  /// Weather condition: no clouds (WMO code 0).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get weatherConditionClear;
+
+  /// Weather condition: a few clouds (WMO code 1).
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly clear'**
+  String get weatherConditionMainlyClear;
+
+  /// Weather condition: the sky is covered by clouds (WMO code 3).
+  ///
+  /// In en, this message translates to:
+  /// **'Overcast'**
+  String get weatherConditionOvercast;
+
+  /// Weather condition: fog or rime fog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get weatherConditionFog;
+
+  /// Weather condition: light, fine rain of any intensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Drizzle'**
+  String get weatherConditionDrizzle;
+
+  /// Weather condition: rain of any intensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get weatherConditionRain;
+
+  /// Weather condition: freezing drizzle or freezing rain.
+  ///
+  /// In en, this message translates to:
+  /// **'Freezing rain'**
+  String get weatherConditionFreezingRain;
+
+  /// Weather condition: rain showers of any intensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Showers'**
+  String get weatherConditionRainShowers;
+
+  /// Weather condition: snowfall or snow grains.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get weatherConditionSnow;
+
+  /// Weather condition: snow showers.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow showers'**
+  String get weatherConditionSnowShowers;
+
+  /// Weather condition: thunderstorm, with or without hail.
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorm'**
+  String get weatherConditionThunderstorm;
+
+  /// Weather condition: the weather service sent a code the app does not know.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get weatherConditionUnknown;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

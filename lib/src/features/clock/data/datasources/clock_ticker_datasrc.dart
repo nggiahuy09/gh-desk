@@ -46,9 +46,11 @@ final class _Ticker {
   }
 
   // A paused listener gets the time when it resumes instead.
+  // Sent even inside the boundary already sent, so a listener can act on the resume itself.
   void _onAppResume() {
     if (_controller.isPaused) return;
     _stop();
+    _lastBoundary = null;
     _tick();
   }
 

@@ -9,6 +9,7 @@ import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
 // Two module pages after Home, so the page indicator shows as on the design canvas.
@@ -29,6 +30,7 @@ void main() {
       },
     );
     registerClockRepository();
+    registerWeatherRepositories();
   });
 
   for (final screen in TestScreen.values) {

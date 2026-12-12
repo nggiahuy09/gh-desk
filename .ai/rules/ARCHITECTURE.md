@@ -151,7 +151,8 @@ The shell (`lib/src/features/shell/`, route `GDRoutes.home`) is the swipeable lo
 
 - Code reads the current time with `clock.now()` (`package:clock`), never `DateTime.now()`, so a test can run it in `fakeAsync` and move time across minutes, midnight or a changed system time.
 - A clock on screen comes from `ClockBloc(precision: ClockPrecision.minute | second)` (`lib/src/features/clock/`), never a `Timer` in a widget. It sends the local time cut down to the precision on listen, on every app resume and at each boundary; each tick reads the time again, so drift or a changed system time is fixed by the next tick. A resume ticks at once because a timer can fire late after the phone sleeps with the screen off. Closing the bloc stops its timer and its lifecycle listener.
-- Home provides a minute `ClockBloc` in `HomePage`. A test that shows Home (the shell, the app, leaving Settings or a permission guide) calls `registerClockRepository()` (`test/helpers/fake_clock_repo.dart`): the time stays at the canvas's 09:41 on Tuesday 8 December until the test sends a tick.
+- A refresh that follows the clock watches `WatchClockUseCase` with `ClockPrecision.quarterHour`, as `WeatherBloc` does. A resume always ticks, even inside the boundary already sent, so a refresh also runs when the user comes back (for example after granting a permission).
+- Home provides a minute `ClockBloc` and a `WeatherBloc` in `HomePage`. A test that shows Home (the shell, the app, leaving Settings or a permission guide) calls `registerClockRepository()` (`test/helpers/fake_clock_repo.dart`) and `registerWeatherRepositories()` (`test/helpers/fake_weather_repo.dart`): the time stays at the canvas's 09:41 on Tuesday 8 December until the test sends a tick, and the weather is the canvas's 27°, partly cloudy in Hà Nội, AQI 86.
 
 ## Import Boundaries
 

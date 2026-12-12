@@ -81,6 +81,35 @@ class GDLocalizationsEn extends GDLocalizations {
   String get homeAqiLabel => 'AQI';
 
   @override
+  String get homeWeatherCurrentLocation => 'Current location';
+
+  @override
+  String homeWeatherStaleSummary(String condition, String time) {
+    return '$condition · updated $time';
+  }
+
+  @override
+  String get homeWeatherLoading => 'Getting the weather…';
+
+  @override
+  String get homeTemperaturePlaceholder => '--°';
+
+  @override
+  String get homeWeatherPermissionError => 'Allow location for weather';
+
+  @override
+  String get homeWeatherLocationOffError => 'Location is off';
+
+  @override
+  String get homeWeatherLocationUnavailableError => 'Can\'t find your location';
+
+  @override
+  String get homeWeatherOfflineError => 'Offline, no weather yet';
+
+  @override
+  String get homeWeatherUnavailableError => 'Weather unavailable';
+
+  @override
   String homeBatteryPercentValue(int percent) {
     return '$percent%';
   }
@@ -322,4 +351,40 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get weatherConditionPartlyCloudy => 'Partly cloudy';
+
+  @override
+  String get weatherConditionClear => 'Clear';
+
+  @override
+  String get weatherConditionMainlyClear => 'Mostly clear';
+
+  @override
+  String get weatherConditionOvercast => 'Overcast';
+
+  @override
+  String get weatherConditionFog => 'Fog';
+
+  @override
+  String get weatherConditionDrizzle => 'Drizzle';
+
+  @override
+  String get weatherConditionRain => 'Rain';
+
+  @override
+  String get weatherConditionFreezingRain => 'Freezing rain';
+
+  @override
+  String get weatherConditionRainShowers => 'Showers';
+
+  @override
+  String get weatherConditionSnow => 'Snow';
+
+  @override
+  String get weatherConditionSnowShowers => 'Snow showers';
+
+  @override
+  String get weatherConditionThunderstorm => 'Thunderstorm';
+
+  @override
+  String get weatherConditionUnknown => 'Unknown';
 }

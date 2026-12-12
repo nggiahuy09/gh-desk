@@ -26,9 +26,10 @@ final class WeatherRepositoryImpl extends WeatherRepository with GDRepository {
     return (cachedLatitude - latitude).abs() <= _samePlaceDegrees && math.min(longitudeGap, 360.0 - longitudeGap) <= _samePlaceDegrees;
   }
 
-  // Open-Meteo refreshes current conditions every 15 minutes and the US AQI every hour.
-  static const _airQualityTtl = Duration(hours: 1);
-  static const _forecastTtl = Duration(minutes: 15);
+  // Open-Meteo refreshes current conditions every 15 minutes and the US AQI every hour. A minute short of each, because
+  // refreshes come on quarter-hour ticks and an entry stamped just after one tick must have expired by the matching later one.
+  static const _airQualityTtl = Duration(minutes: 59);
+  static const _forecastTtl = Duration(minutes: 14);
   // About 2.5 km: two or three 0.01° steps of a rounded device fix (Android's approximate grid is about 2 km) keep the cache,
   // another city does not. Not a multiple of 0.01, so a float gap like 0.010000000000001563 never falls just outside it.
   static const _samePlaceDegrees = 0.025;

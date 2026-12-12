@@ -17,6 +17,7 @@ import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/fake_permission_repo.dart';
+import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
 const _clock = FeatureModuleEntity(dependsOn: [], id: 'clock', enabledByDefault: true, title: _clockTitle);
@@ -43,6 +44,7 @@ void main() {
     localeRepository = FakeLocaleRepository();
     registerLocaleRepository(localeRepository);
     registerClockRepository();
+    registerWeatherRepositories();
   });
 
   testWidgets('every registered module shows with its switch, and the summary counts the active ones', (tester) async {
