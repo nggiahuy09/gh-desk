@@ -30,7 +30,7 @@ void main() {
     test('the fixture parses to the current temperature, weather code and daylight', () async {
       expect(
         await _getForecast(FakeHttpAdapter.respond(_forecastFixture)),
-        const WeatherForecastModel(WeatherCurrentModel(temperatureCelsius: 20.2, weatherCode: 3, isDay: true)),
+        const WeatherForecastModel(WeatherCurrentModel(20.2, 3, isDay: true)),
       );
     });
 
@@ -47,7 +47,7 @@ void main() {
     test('a whole-degree temperature and night time parse too', () async {
       final adapter = FakeHttpAdapter.respond(_withCurrent('{"temperature_2m": 27, "weather_code": 0, "is_day": 0}'));
 
-      expect(await _getForecast(adapter), const WeatherForecastModel(WeatherCurrentModel(temperatureCelsius: 27.0, weatherCode: 0, isDay: false)));
+      expect(await _getForecast(adapter), const WeatherForecastModel(WeatherCurrentModel(27.0, 0, isDay: false)));
     });
 
     test('toJson reads back as the same model, as the cache stores it', () async {
@@ -63,6 +63,9 @@ void main() {
         'a missing field': _withCurrent('{"temperature_2m": 20.2, "weather_code": 3}'),
         'a temperature as text': _withCurrent('{"temperature_2m": "20.2", "weather_code": 3, "is_day": 1}'),
         'is_day outside 0 and 1': _withCurrent('{"temperature_2m": 20.2, "weather_code": 3, "is_day": 2}'),
+        'a fractional is_day': _withCurrent('{"temperature_2m": 20.2, "weather_code": 3, "is_day": 0.5}'),
+        'a fractional weather_code': _withCurrent('{"temperature_2m": 20.2, "weather_code": 3.5, "is_day": 1}'),
+        'a negative weather_code': _withCurrent('{"temperature_2m": 20.2, "weather_code": -1, "is_day": 1}'),
         'a null temperature': _withCurrent('{"temperature_2m": null, "weather_code": 3, "is_day": 1}'),
         'an empty body': '',
         'a JSON list': '[]',
