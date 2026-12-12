@@ -14,7 +14,8 @@ import '../../../../shared/permissions/domain/entities/permission_kind_enum.dart
 import '../../../clock/presentation/blocs/clock_bloc.dart';
 import '../../../weather/domain/entities/air_quality_entity.dart';
 import '../../../weather/domain/entities/current_weather_entity.dart';
-import '../../../weather/presentation/blocs/weather_bloc.dart';
+import '../../../weather/domain/entities/weather_temperature_unit_enum.dart';
+import '../../../weather/presentation/blocs/weather/weather_bloc.dart';
 import '../home_preview_data.dart';
 
 // Left Home column: status row, clock and date, then weather and battery.
@@ -144,18 +145,24 @@ final class _WeatherRow extends StatelessWidget {
           isDimmed: true,
           onTap: reason.isLocationPermission ? () => _onPermissionTap(context) : null,
         ),
-        WeatherLoadedState(:final airQuality, :final location, :final weather) => _LoadedWeatherRow(airQuality: airQuality, location: location, weather: weather),
+        WeatherLoadedState(:final airQuality, :final location, :final unit, :final weather) => _LoadedWeatherRow(
+          airQuality: airQuality,
+          location: location,
+          weather: weather,
+          unit: unit,
+        ),
       },
     );
   }
 }
 
 final class _LoadedWeatherRow extends StatelessWidget {
-  const _LoadedWeatherRow({required this.location, required this.weather, this.airQuality});
+  const _LoadedWeatherRow({required this.location, required this.weather, required this.unit, this.airQuality});
 
   final AirQualityEntity? airQuality;
   final LocationEntity location;
   final CurrentWeatherEntity weather;
+  final WeatherTemperatureUnit unit;
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +182,7 @@ final class _LoadedWeatherRow extends StatelessWidget {
       trailing: airQuality == null ? null : _AirQualityText(airQuality: airQuality),
       // A stale row says when it was fetched instead of where, so the caption still fits.
       caption: weather.isStale ? strings.homeWeatherStaleSummary(condition, formats.time(weather.fetchedAt)) : strings.homeWeatherSummary(condition, place),
-      value: strings.homeTemperatureValue(weather.temperatureCelsius.round()),
+      value: strings.homeTemperatureValue(unit.fromCelsius(weather.temperatureCelsius).round()),
       isDimmed: weather.isStale,
     );
   }

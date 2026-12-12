@@ -4,13 +4,15 @@ import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/air_quality_entity.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/current_weather_entity.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/weather_condition_enum.dart';
-import 'package:gh_deck/src/features/weather/presentation/blocs/weather_bloc.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/weather_preferences_entity.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/weather_temperature_unit_enum.dart';
+import 'package:gh_deck/src/features/weather/presentation/blocs/weather/weather_bloc.dart';
 import 'package:gh_deck/src/shared/location/domain/entities/location_entity.dart';
 import 'package:logging/logging.dart';
 
-import '../../../../../helpers/fake_clock_repo.dart';
-import '../../../../../helpers/fake_weather_repo.dart';
-import '../../../../../helpers/log_capture.dart';
+import '../../../../../../helpers/fake_clock_repo.dart';
+import '../../../../../../helpers/fake_weather_repo.dart';
+import '../../../../../../helpers/log_capture.dart';
 
 final _cause = StateError('cause');
 
@@ -148,5 +150,37 @@ void main() {
     expect(bloc.state, WeatherLoadedState(airQuality: designAirQuality, location: designLocation, weather: designWeather));
     expect(_weatherLogs(records), [(Level.WARNING, 'Weather refresh tick failed')]);
     expect(weather.places, hasLength(1));
+  });
+
+  test('a unit picked in Settings comes with the next weather, refreshed at once', () async {
+    final bloc = await _openBloc();
+
+    await weather.savePreferences(const WeatherPreferencesEntity(unit: WeatherTemperatureUnit.fahrenheit));
+    await pumpEventQueue();
+
+    expect(bloc.state, WeatherLoadedState(airQuality: designAirQuality, location: designLocation, weather: designWeather, unit: WeatherTemperatureUnit.fahrenheit));
+    expect(weather.places, hasLength(2));
+  });
+
+  test('a city picked in Settings shows at once, without waiting for the next tick', () async {
+    const daNang = CityLocationEntity(latitude: 16.07, longitude: 108.22, name: 'Đà Nẵng');
+    final bloc = await _openBloc();
+
+    await location.saveCity(daNang);
+    await pumpEventQueue();
+
+    expect(bloc.state, WeatherLoadedState(airQuality: designAirQuality, location: daNang, weather: designWeather));
+    expect(weather.places.last, (16.07, 108.22));
+  });
+
+  test('unreadable preferences fall back to Celsius and are logged', () async {
+    final records = captureLogs();
+    final bloc = await _openBloc();
+
+    weather.emitPreferencesFailure(GDUnknownException(_cause, StackTrace.empty));
+    await pumpEventQueue();
+
+    expect((bloc.state as WeatherLoadedState).unit, WeatherTemperatureUnit.celsius);
+    expect(_weatherLogs(records), contains((Level.WARNING, 'Weather preferences failed to load')));
   });
 }
