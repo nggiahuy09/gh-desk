@@ -11,6 +11,7 @@ import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
 final _failure = GDUnknownException(StateError('timer'), StackTrace.empty);
@@ -23,6 +24,7 @@ void main() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     clock = FakeClockRepository();
     registerClockRepository(clock);
+    registerWeatherRepositories();
   });
 
   testWidgets('shows the clock, weather, battery and the four tiles in English', (tester) async {

@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'helpers/fake_clock_repo.dart';
 import 'helpers/fake_feature_registry.dart';
 import 'helpers/fake_locale_repo.dart';
+import 'helpers/fake_weather_repo.dart';
 
 // The Home date, which follows the app language.
 const _dateEn = 'Tuesday, 8 December';
@@ -20,6 +21,7 @@ void main() {
   setUp(() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
+    registerWeatherRepositories();
   });
 
   testWidgets('GHDeckApp boots on the home route before the language is read', (tester) async {
