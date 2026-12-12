@@ -176,7 +176,7 @@ abstract class GDLocalizations {
   /// **'{count, plural, other{{count} new}}'**
   String homeUnreadCount(int count);
 
-  /// Home weather row: outdoor temperature in whole degrees Celsius.
+  /// Home weather row: outdoor temperature in whole degrees of the unit picked in Settings (°C or °F).
   ///
   /// In en, this message translates to:
   /// **'{degrees}°'**
@@ -470,6 +470,66 @@ abstract class GDLocalizations {
   /// **'Couldn\'t change the language. Please try again.'**
   String get settingsLanguageSaveError;
 
+  /// Settings side menu item that opens the weather settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get settingsWeatherNavLabel;
+
+  /// Title of the weather settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get settingsWeatherTitle;
+
+  /// Label above the place the weather is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get settingsWeatherLocationLabel;
+
+  /// Weather settings: the place shown when the weather follows the phone's position. Tapping it opens the city search.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get settingsWeatherCurrentLocation;
+
+  /// Label above the temperature unit choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get settingsWeatherUnitLabel;
+
+  /// Temperature unit option: degrees Celsius.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get settingsWeatherCelsiusLabel;
+
+  /// Temperature unit option: degrees Fahrenheit.
+  ///
+  /// In en, this message translates to:
+  /// **'°F'**
+  String get settingsWeatherFahrenheitLabel;
+
+  /// Label above the choice of how often the weather is fetched again; the options are durations like 15m, 30m, 1h.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh every'**
+  String get settingsWeatherRefreshLabel;
+
+  /// Shown in the weather settings when the stored choices cannot be read; the defaults are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the weather settings.'**
+  String get settingsWeatherLoadError;
+
+  /// Brief message when a weather setting cannot be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the weather settings. Please try again.'**
+  String get settingsWeatherSaveError;
+
   /// Shown under a feature that cannot run until a permission is granted; permission is that permission's name.
   ///
   /// In en, this message translates to:
@@ -727,6 +787,66 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get weatherConditionUnknown;
+
+  /// City search: the search field's hint and screen reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Search city'**
+  String get citySearchFieldLabel;
+
+  /// City search: screen reader label of the back button.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get citySearchBackAction;
+
+  /// City search: screen reader label of the button that clears the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get citySearchClearAction;
+
+  /// City search: the first chip, which makes the weather follow the phone's position again.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get citySearchUseDeviceLocationAction;
+
+  /// City search: line under the results. Open-Meteo is a brand name, not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Results from Open-Meteo · tap one to choose'**
+  String get citySearchSourceHint;
+
+  /// City search: line shown before enough has been typed to search.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters'**
+  String get citySearchTypeHint;
+
+  /// City search: shown when nothing matches what was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching places'**
+  String get citySearchNoResults;
+
+  /// City search: shown when the search fails because the phone is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check the internet connection.'**
+  String get citySearchOfflineError;
+
+  /// City search: shown when the search service fails.
+  ///
+  /// In en, this message translates to:
+  /// **'City search isn\'t responding. Try again later.'**
+  String get citySearchUnavailableError;
+
+  /// City search: brief message when the picked place cannot be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the place. Please try again.'**
+  String get citySearchSaveError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

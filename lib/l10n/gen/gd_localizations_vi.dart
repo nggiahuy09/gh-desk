@@ -254,6 +254,36 @@ class GDLocalizationsVi extends GDLocalizations {
   String get settingsLanguageSaveError => 'Không đổi được ngôn ngữ. Vui lòng thử lại.';
 
   @override
+  String get settingsWeatherNavLabel => 'Thời tiết';
+
+  @override
+  String get settingsWeatherTitle => 'Thời tiết';
+
+  @override
+  String get settingsWeatherLocationLabel => 'Vị trí';
+
+  @override
+  String get settingsWeatherCurrentLocation => 'Vị trí hiện tại';
+
+  @override
+  String get settingsWeatherUnitLabel => 'Đơn vị';
+
+  @override
+  String get settingsWeatherCelsiusLabel => '°C';
+
+  @override
+  String get settingsWeatherFahrenheitLabel => '°F';
+
+  @override
+  String get settingsWeatherRefreshLabel => 'Làm mới mỗi';
+
+  @override
+  String get settingsWeatherLoadError => 'Không đọc được cài đặt thời tiết.';
+
+  @override
+  String get settingsWeatherSaveError => 'Không lưu được cài đặt thời tiết. Vui lòng thử lại.';
+
+  @override
   String settingsModuleNeedsPermissionLabel(String permission) {
     return 'Cần quyền $permission';
   }
@@ -386,4 +416,34 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get weatherConditionUnknown => 'Không rõ';
+
+  @override
+  String get citySearchFieldLabel => 'Tìm thành phố';
+
+  @override
+  String get citySearchBackAction => 'Quay lại';
+
+  @override
+  String get citySearchClearAction => 'Xoá';
+
+  @override
+  String get citySearchUseDeviceLocationAction => 'Dùng vị trí của tôi';
+
+  @override
+  String get citySearchSourceHint => 'Kết quả từ Open-Meteo · chạm để chọn';
+
+  @override
+  String get citySearchTypeHint => 'Gõ ít nhất 2 chữ';
+
+  @override
+  String get citySearchNoResults => 'Không tìm thấy nơi nào';
+
+  @override
+  String get citySearchOfflineError => 'Không kết nối được. Vui lòng kiểm tra mạng.';
+
+  @override
+  String get citySearchUnavailableError => 'Tìm kiếm đang không phản hồi. Vui lòng thử lại sau.';
+
+  @override
+  String get citySearchSaveError => 'Không lưu được vị trí. Vui lòng thử lại.';
 }
