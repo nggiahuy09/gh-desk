@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 
 import '../../../../../../base/extensions/stream_extension.dart';
 import '../../../../../../di/di.dart';
+import '../../../../../shared/helpers/bloc/gd_event_transformers.dart';
 import '../../../../../shared/location/domain/entities/location_entity.dart';
 import '../../../../../shared/location/domain/repositories/location_repo.dart';
 import '../../../../../shared/location/domain/usecases/watch_city_uc.dart';
@@ -22,7 +23,7 @@ part 'weather_settings_state.dart';
 final class WeatherSettingsBloc extends Bloc<WeatherSettingsEvent, WeatherSettingsState> {
   WeatherSettingsBloc() : super(const WeatherSettingsLoadingState()) {
     on<_WeatherSettingsWatchEvent>(_watchEventHandler);
-    on<WeatherSettingsChangeEvent>(_changeEventHandler);
+    on<WeatherSettingsChangeEvent>(_changeEventHandler, transformer: sequential());
 
     add(const _WeatherSettingsWatchEvent());
   }
@@ -47,16 +48,19 @@ final class WeatherSettingsBloc extends Bloc<WeatherSettingsEvent, WeatherSettin
     },
   );
 
-  // The saving state in between lets a repeated failure reach the listener again.
+  // The saving state already shows the new choice, so a tap on the other control during the save sends it along instead
+  // of the old one; changes are saved one after another. A failure goes back to what was shown before.
+  // The saving state in between also lets a repeated failure reach the listener again.
   Future<void> _changeEventHandler(WeatherSettingsChangeEvent event, Emitter<WeatherSettingsState> emit) async {
+    final previous = state.preferences;
     final preferences = WeatherPreferencesEntity(refreshInterval: event.refreshInterval, unit: event.unit);
-    emit(WeatherSettingsSavingState(city: state.city, preferences: state.preferences));
+    emit(WeatherSettingsSavingState(city: state.city, preferences: preferences));
 
     final result = await _savePreferences.execute(preferences);
     result.fold(
       (failure) {
         _log.severe('Saving weather settings failed', failure.error, failure.stackTrace);
-        emit(WeatherSettingsSaveErrorState(city: state.city, preferences: state.preferences));
+        emit(WeatherSettingsSaveErrorState(city: state.city, preferences: previous));
       },
       (_) {
         _log.info('Weather unit ${event.unit.name}, refresh every ${event.refreshInterval.duration.inMinutes} min');

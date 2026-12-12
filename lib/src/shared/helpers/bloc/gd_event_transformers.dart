@@ -7,6 +7,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 EventTransformer<E> debounceRestartable<E>(Duration duration) =>
     (events, mapper) => _DebounceRestartable<E>(events, mapper, duration).stream;
 
+// Handles one event at a time, in the order they came: the next starts once the one before has finished.
+EventTransformer<E> sequential<E>() =>
+    (events, mapper) => events.asyncExpand(mapper);
+
 final class _DebounceRestartable<E> {
   _DebounceRestartable(this._events, this._mapper, this._duration) {
     _controller = StreamController<E>(onListen: _onListen, onCancel: _onCancel);

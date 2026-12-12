@@ -38,6 +38,8 @@ final class FakeWeatherRepository extends WeatherRepository {
   final _searches = <(String, String)>[];
   final _storedPreferences = <WeatherPreferencesEntity>[const WeatherPreferencesEntity()];
   final _weatherAnswers = <Either<GDException, CurrentWeatherEntity>>[Right(designWeather)];
+  // While set, saves wait for it, so a test can act while a save is still running.
+  Completer<void>? _saveGate;
 
   // The place of each weather request, in order.
   List<(double, double)> get places => List.unmodifiable(_places);
@@ -57,6 +59,13 @@ final class FakeWeatherRepository extends WeatherRepository {
 
   void emitPreferencesFailure(GDException failure) => _preferenceChanges.add(Left(failure));
 
+  void holdSaves() => _saveGate = Completer<void>();
+
+  void releaseSaves() {
+    _saveGate?.complete();
+    _saveGate = null;
+  }
+
   @override
   Future<Either<GDException, AirQualityEntity>> getAirQuality({required double latitude, required double longitude}) async => _airQualityAnswers.last;
 
@@ -70,6 +79,7 @@ final class FakeWeatherRepository extends WeatherRepository {
   @override
   Future<Either<GDException, void>> savePreferences(WeatherPreferencesEntity preferences) async {
     _savedPreferences.add(preferences);
+    await _saveGate?.future;
     final answer = _saveAnswers.last;
     if (answer.isRight()) {
       _storedPreferences.add(preferences);

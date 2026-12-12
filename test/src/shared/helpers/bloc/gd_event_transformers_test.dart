@@ -75,4 +75,31 @@ void main() {
       expect(async.pendingTimers, isEmpty);
     });
   });
+
+  test('sequential handles each event, one after another in order', () {
+    fakeAsync((async) {
+      final bloc = _SlowBloc()
+        ..add('°F')
+        ..add('1h');
+      async.elapse(_work);
+      expect(bloc.state, ['°F'], reason: 'the second waits for the first');
+
+      async.elapse(_work);
+      expect(bloc.state, ['°F', '1h']);
+      unawaited(bloc.close());
+      async.flushMicrotasks();
+    });
+  });
+}
+
+// Adds each event to its state after a moment of work, one event at a time.
+final class _SlowBloc extends Bloc<String, List<String>> {
+  _SlowBloc() : super(const []) {
+    on<String>(_handle, transformer: sequential());
+  }
+
+  Future<void> _handle(String event, Emitter<List<String>> emit) async {
+    await Future<void>.delayed(_work);
+    emit([...state, event]);
+  }
 }
