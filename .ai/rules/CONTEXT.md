@@ -29,6 +29,7 @@ Clean Architecture with feature-driven modules and BLoC.
 | On-device tests    | integration_test (SDK)                      | in use                            |
 | Current time       | clock ^1.1.2, fake_async ^1.3.3 (dev)       | in use                            |
 | HTTP               | dio ^5.11.0 (`GDApiClient`, Open-Meteo)     | in use                            |
+| Location           | geolocator ^14.0.2 (coarse permission only) | in use (14.0.3+ needs Dart 3.10)  |
 | BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
 | Background         | flutter_foreground_task                     | planned, ask first                |
 
@@ -110,6 +111,14 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - Each API gets an on-device test in `integration_test/pigeon/`, skipped on platforms with no host side yet. `fvm flutter test` does not run them; the `Device tests` workflow runs them on an Android emulator when native, Pigeon or integration test files change.
 - `PingApi` is the smoke test: the Kotlin side answers `pong`.
 
+## Location
+
+- `LocationRepository` (`lib/src/shared/location/`) gives the weather place: the city picked in Settings (`location.city` in `settings`, JSON name, latitude, longitude), or with none the phone's position. Removing the key goes back to the phone.
+- The phone's position is a low-power fix (15 s limit, then the last known fix), rounded to 0.01° (about 1 km) before it leaves the repository. GPS places carry no city name: there is no reverse geocoding.
+- Failures the panel acts on: `GDLocationPermissionException` (grant, or pick a city), `GDLocationServiceException` (location switched off), `GDLocationUnavailableException` (no fix and none known). `LocationPlatformDatasource` maps geolocator's exceptions to them.
+- The manifest asks for `ACCESS_COARSE_LOCATION` only. `LocationPermissionPlatformDatasource` is the permission gate's datasource for `PermissionKind.location`. geolocator's own manifest adds a location foreground service that the app never starts.
+- Tests fake the platform side with `FakeGeolocator` (`test/helpers/fake_geolocator.dart`), which extends `GeolocatorPlatform`.
+
 ## Plan Path Mapping
 
 The task plan was written before this layout. Read its paths as:
@@ -124,6 +133,7 @@ The task plan was written before this layout. Read its paths as:
 | `data/cache`, `CacheRepository`                 | `lib/base/gateway/cache/` (`GDCacheStore`, `GDCacheEntry`)        |
 | `core/features/*`                               | `lib/src/shared/feature_registry/`                                |
 | `core/permissions/*`                            | `lib/src/shared/permissions/`                                     |
+| `core/location/*`                               | `lib/src/shared/location/`                                        |
 | `data/db/*`, tables, DAOs                       | `lib/base/gateway/database/`; feature local datasources wrap DAOs |
 | Pigeon APIs, Kotlin bridges                     | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)     |
 | `services/*` (foreground, scheduler, ble, sync) | `lib/base/gateway/{background,ble}/`                              |
