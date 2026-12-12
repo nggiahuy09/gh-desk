@@ -57,6 +57,9 @@ dependencies:
   # Either<GDException, T> returned by repositories and use cases
   fpdart: ^1.2.0
 
+  # Device location and the location permission, for the weather place (14.0.3+ pulls package_info_plus 10, which needs Dart 3.10)
+  geolocator: ^14.0.2
+
   # Service locator for the database, datasources and repositories (lib/di)
   get_it: ^9.3.0
 
