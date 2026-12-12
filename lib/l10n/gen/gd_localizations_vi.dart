@@ -81,6 +81,35 @@ class GDLocalizationsVi extends GDLocalizations {
   String get homeAqiLabel => 'AQI';
 
   @override
+  String get homeWeatherCurrentLocation => 'Vị trí hiện tại';
+
+  @override
+  String homeWeatherStaleSummary(String condition, String time) {
+    return '$condition · cập nhật $time';
+  }
+
+  @override
+  String get homeWeatherLoading => 'Đang lấy thời tiết…';
+
+  @override
+  String get homeTemperaturePlaceholder => '--°';
+
+  @override
+  String get homeWeatherPermissionError => 'Cho phép vị trí để xem thời tiết';
+
+  @override
+  String get homeWeatherLocationOffError => 'Định vị đang tắt';
+
+  @override
+  String get homeWeatherLocationUnavailableError => 'Không xác định được vị trí';
+
+  @override
+  String get homeWeatherOfflineError => 'Mất mạng, chưa có thời tiết';
+
+  @override
+  String get homeWeatherUnavailableError => 'Không có dữ liệu thời tiết';
+
+  @override
   String homeBatteryPercentValue(int percent) {
     return '$percent%';
   }
@@ -321,4 +350,40 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get weatherConditionPartlyCloudy => 'Ít mây';
+
+  @override
+  String get weatherConditionClear => 'Trời quang';
+
+  @override
+  String get weatherConditionMainlyClear => 'Hầu như quang';
+
+  @override
+  String get weatherConditionOvercast => 'Nhiều mây';
+
+  @override
+  String get weatherConditionFog => 'Sương mù';
+
+  @override
+  String get weatherConditionDrizzle => 'Mưa phùn';
+
+  @override
+  String get weatherConditionRain => 'Mưa';
+
+  @override
+  String get weatherConditionFreezingRain => 'Mưa băng';
+
+  @override
+  String get weatherConditionRainShowers => 'Mưa rào';
+
+  @override
+  String get weatherConditionSnow => 'Tuyết';
+
+  @override
+  String get weatherConditionSnowShowers => 'Mưa tuyết';
+
+  @override
+  String get weatherConditionThunderstorm => 'Dông';
+
+  @override
+  String get weatherConditionUnknown => 'Không rõ';
 }

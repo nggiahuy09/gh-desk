@@ -117,6 +117,50 @@
   "@homeAqiLabel": {
     "description": "Home weather row: abbreviation shown before the air quality index number. Not translated."
   },
+  "homeWeatherCurrentLocation": "Current location",
+  "@homeWeatherCurrentLocation": {
+    "description": "Home weather row: shown in place of the city name when the weather is for the phone's own position."
+  },
+  "homeWeatherStaleSummary": "{condition} · updated {time}",
+  "@homeWeatherStaleSummary": {
+    "description": "Home weather row when the weather could not be refreshed: the condition (already translated) and when it was last fetched (already formatted).",
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeatherLoading": "Getting the weather…",
+  "@homeWeatherLoading": {
+    "description": "Home weather row before the first weather arrives."
+  },
+  "homeTemperaturePlaceholder": "--°",
+  "@homeTemperaturePlaceholder": {
+    "description": "Home weather row: shown in place of the temperature while there is none."
+  },
+  "homeWeatherPermissionError": "Allow location for weather",
+  "@homeWeatherPermissionError": {
+    "description": "Home weather row when the location permission is missing; tapping the row opens the steps to grant it."
+  },
+  "homeWeatherLocationOffError": "Location is off",
+  "@homeWeatherLocationOffError": {
+    "description": "Home weather row when location is switched off in the phone settings."
+  },
+  "homeWeatherLocationUnavailableError": "Can't find your location",
+  "@homeWeatherLocationUnavailableError": {
+    "description": "Home weather row when the phone cannot get a location fix."
+  },
+  "homeWeatherOfflineError": "Offline, no weather yet",
+  "@homeWeatherOfflineError": {
+    "description": "Home weather row when the phone is offline and no earlier weather is stored for this place."
+  },
+  "homeWeatherUnavailableError": "Weather unavailable",
+  "@homeWeatherUnavailableError": {
+    "description": "Home weather row when the weather service fails and no earlier weather is stored."
+  },
   "homeBatteryPercentValue": "{percent}%",
   "@homeBatteryPercentValue": {
     "description": "Home battery row: phone battery level.",
@@ -486,5 +530,53 @@
   "weatherConditionPartlyCloudy": "Partly cloudy",
   "@weatherConditionPartlyCloudy": {
     "description": "Weather condition: some clouds, some sun."
+  },
+  "weatherConditionClear": "Clear",
+  "@weatherConditionClear": {
+    "description": "Weather condition: no clouds (WMO code 0)."
+  },
+  "weatherConditionMainlyClear": "Mostly clear",
+  "@weatherConditionMainlyClear": {
+    "description": "Weather condition: a few clouds (WMO code 1)."
+  },
+  "weatherConditionOvercast": "Overcast",
+  "@weatherConditionOvercast": {
+    "description": "Weather condition: the sky is covered by clouds (WMO code 3)."
+  },
+  "weatherConditionFog": "Fog",
+  "@weatherConditionFog": {
+    "description": "Weather condition: fog or rime fog."
+  },
+  "weatherConditionDrizzle": "Drizzle",
+  "@weatherConditionDrizzle": {
+    "description": "Weather condition: light, fine rain of any intensity."
+  },
+  "weatherConditionRain": "Rain",
+  "@weatherConditionRain": {
+    "description": "Weather condition: rain of any intensity."
+  },
+  "weatherConditionFreezingRain": "Freezing rain",
+  "@weatherConditionFreezingRain": {
+    "description": "Weather condition: freezing drizzle or freezing rain."
+  },
+  "weatherConditionRainShowers": "Showers",
+  "@weatherConditionRainShowers": {
+    "description": "Weather condition: rain showers of any intensity."
+  },
+  "weatherConditionSnow": "Snow",
+  "@weatherConditionSnow": {
+    "description": "Weather condition: snowfall or snow grains."
+  },
+  "weatherConditionSnowShowers": "Snow showers",
+  "@weatherConditionSnowShowers": {
+    "description": "Weather condition: snow showers."
+  },
+  "weatherConditionThunderstorm": "Thunderstorm",
+  "@weatherConditionThunderstorm": {
+    "description": "Weather condition: thunderstorm, with or without hail."
+  },
+  "weatherConditionUnknown": "Unknown",
+  "@weatherConditionUnknown": {
+    "description": "Weather condition: the weather service sent a code the app does not know."
   }
 }
