@@ -7,7 +7,7 @@ import '../database/gd_database.dart';
 
 // Last API response per key over cache_items, with a TTL; a feature's local datasource wraps it.
 final class GDCacheStore {
-  GDCacheStore(this._dao, [this._now = DateTime.now]);
+  GDCacheStore(this._dao, this._now);
 
   final CacheItemsDao _dao;
   final DateTime Function() _now;
