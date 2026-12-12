@@ -78,21 +78,41 @@ void main() {
       expect((await _getCurrentWeather()).toNullable(), _fixtureWeather(_firstFetch, isStale: false));
     });
 
-    test('inside the 15-minute TTL the cached value comes back without a network call', () async {
+    test('inside the 14-minute TTL the cached value comes back without a network call', () async {
       _answer(_forecastFixture);
       await _getCurrentWeather();
       final adapter = _answer(_laterForecast);
-      _now = _firstFetch.add(const Duration(minutes: 14, seconds: 59));
+      _now = _firstFetch.add(const Duration(minutes: 13, seconds: 59));
 
       expect((await _getCurrentWeather()).toNullable(), _fixtureWeather(_firstFetch, isStale: false));
       expect(adapter.requests, isEmpty);
+    });
+
+    // Refreshes come on quarter-hour ticks; the fetch stamps its time a moment after the tick that started it.
+    test('each quarter-hour tick fetches again, even when the last fetch finished a moment after its tick', () async {
+      final tick = DateTime.utc(2026, 12, 12, 1, 45);
+      _now = tick.add(const Duration(milliseconds: 500));
+      _answer(_forecastFixture);
+      await _getCurrentWeather();
+      _answer(_airQualityFixture);
+      await _getAirQuality();
+
+      final forecastAdapter = _answer(_laterForecast);
+      _now = tick.add(const Duration(minutes: 15, milliseconds: 10));
+      expect((await _getCurrentWeather()).toNullable()?.temperatureCelsius, 18.5);
+      expect(forecastAdapter.requests, hasLength(1));
+
+      final airQualityAdapter = _answer(_laterAirQuality);
+      _now = tick.add(const Duration(hours: 1, milliseconds: 10));
+      expect((await _getAirQuality()).toNullable()?.usAqi, 42);
+      expect(airQualityAdapter.requests, hasLength(1));
     });
 
     test('from the TTL on it fetches again and caches the new value', () async {
       _answer(_forecastFixture);
       await _getCurrentWeather();
       _answer(_laterForecast);
-      final refetchedAt = _firstFetch.add(const Duration(minutes: 15));
+      final refetchedAt = _firstFetch.add(const Duration(minutes: 14));
       _now = refetchedAt;
 
       final expected = CurrentWeatherEntity(condition: WeatherCondition.rain, fetchedAt: refetchedAt, temperatureCelsius: 18.5, isDay: false, isStale: false);
@@ -200,16 +220,16 @@ void main() {
       expect((await _getAirQuality()).toNullable(), AirQualityEntity(_firstFetch, 91, isStale: false));
     });
 
-    test('the cached value lasts an hour, then it fetches again', () async {
+    test('the cached value lasts 59 minutes, then it fetches again', () async {
       _answer(_airQualityFixture);
       await _getAirQuality();
 
       final adapter = _answer(_laterAirQuality);
-      _now = _firstFetch.add(const Duration(minutes: 59, seconds: 59));
+      _now = _firstFetch.add(const Duration(minutes: 58, seconds: 59));
       expect((await _getAirQuality()).toNullable(), AirQualityEntity(_firstFetch, 91, isStale: false));
       expect(adapter.requests, isEmpty);
 
-      final refetchedAt = _firstFetch.add(const Duration(hours: 1));
+      final refetchedAt = _firstFetch.add(const Duration(minutes: 59));
       _now = refetchedAt;
       expect((await _getAirQuality()).toNullable(), AirQualityEntity(refetchedAt, 42, isStale: false));
     });
