@@ -14,7 +14,7 @@ final class LocationRepositoryImpl extends LocationRepository with GDRepository 
   final LocationLocalDatasource _local = getIt.get<LocationLocalDatasource>();
   final LocationPlatformDatasource _platform = getIt.get<LocationPlatformDatasource>();
 
-  // Two decimals is about 1 km, the same tolerance the weather cache uses for "the same place".
+  // Two decimals is about 1 km; the weather cache counts fixes a few steps apart as the same place.
   static double _rounded(double degrees) => (degrees * 100.0).roundToDouble() / 100.0;
 
   // A low-power fix usually comes in seconds; past this the last known fix is used.
