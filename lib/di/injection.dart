@@ -1,7 +1,15 @@
+import 'package:clock/clock.dart';
+
+import '../base/gateway/api/gd_api_client.dart';
+import '../base/gateway/cache/gd_cache_store.dart';
 import '../base/gateway/database/gd_database.dart';
 import '../src/features/clock/data/datasources/clock_ticker_datasrc.dart';
 import '../src/features/clock/data/repositories/clock_repo_impl.dart';
 import '../src/features/clock/domain/repositories/clock_repo.dart';
+import '../src/features/weather/data/datasources/local/weather_local_datasrc.dart';
+import '../src/features/weather/data/datasources/remote/weather_remote_datasrc.dart';
+import '../src/features/weather/data/repositories/weather_repo_impl.dart';
+import '../src/features/weather/domain/repositories/weather_repo.dart';
 import '../src/shared/feature_registry/data/datasources/feature_registry_local_datasrc.dart';
 import '../src/shared/feature_registry/data/repositories/feature_registry_repo_impl.dart';
 import '../src/shared/feature_registry/domain/entities/feature_registry.dart';
@@ -20,6 +28,9 @@ abstract final class GDInjection {
   static void inject() {
     getIt
       ..registerLazySingleton(GDDatabase.open, dispose: (database) => database.close())
+      ..registerLazySingleton(GDApiClient.create)
+      // Reads the time per call, so it follows a clock swapped in by withClock.
+      ..registerLazySingleton(() => GDCacheStore(getIt.get<GDDatabase>().cacheItemsDao, () => clock.now()))
       // Every feature's module, in the order Settings lists them.
       ..registerSingleton(FeatureRegistry(const []))
       // The lock-screen page of each module that has one, by module id.
@@ -32,6 +43,9 @@ abstract final class GDInjection {
       ..registerSingleton(const PermissionPlatformDatasources({}))
       ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new)
       ..registerSingleton(const ClockTickerDatasource())
-      ..registerLazySingleton<ClockRepository>(ClockRepositoryImpl.new);
+      ..registerLazySingleton<ClockRepository>(ClockRepositoryImpl.new)
+      ..registerLazySingleton(() => WeatherLocalDatasource(getIt.get<GDCacheStore>()))
+      ..registerLazySingleton(() => WeatherRemoteDatasource(getIt.get<GDApiClient>()))
+      ..registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new);
   }
 }
