@@ -1,0 +1,152 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/air_quality_entity.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/current_weather_entity.dart';
+import 'package:gh_deck/src/features/weather/domain/entities/weather_condition_enum.dart';
+import 'package:gh_deck/src/features/weather/presentation/blocs/weather_bloc.dart';
+import 'package:gh_deck/src/shared/location/domain/entities/location_entity.dart';
+import 'package:logging/logging.dart';
+
+import '../../../../../helpers/fake_clock_repo.dart';
+import '../../../../../helpers/fake_weather_repo.dart';
+import '../../../../../helpers/log_capture.dart';
+
+final _cause = StateError('cause');
+
+final CurrentWeatherEntity _staleWeather = CurrentWeatherEntity(
+  condition: WeatherCondition.rain,
+  fetchedAt: DateTime(2026, 12, 8, 7, 12),
+  temperatureCelsius: 18.4,
+  isDay: false,
+  isStale: true,
+);
+
+// Each failure the repositories can return, by the reason the row shows for it.
+final Map<GDException, WeatherErrorReason> _reasonByFailure = {
+  GDLocationPermissionException(_cause, StackTrace.empty): WeatherErrorReason.locationPermission,
+  GDLocationServiceException(_cause, StackTrace.empty): WeatherErrorReason.locationOff,
+  GDLocationUnavailableException(_cause, StackTrace.empty): WeatherErrorReason.locationUnavailable,
+  GDNetworkException(_cause, StackTrace.empty): WeatherErrorReason.offline,
+  GDServerException(_cause, StackTrace.empty): WeatherErrorReason.unavailable,
+  GDUnknownException(_cause, StackTrace.empty): WeatherErrorReason.unavailable,
+};
+
+Iterable<(Level, String)> _weatherLogs(List<LogRecord> records) => records.where((record) => record.loggerName == 'Weather').map((record) => (record.level, record.message));
+
+// Opens the bloc and lets its first refresh finish.
+Future<WeatherBloc> _openBloc() async {
+  final bloc = WeatherBloc();
+  addTearDown(bloc.close);
+  await pumpEventQueue();
+  return bloc;
+}
+
+void main() {
+  late FakeClockRepository clock;
+  late FakeLocationRepository location;
+  late FakeWeatherRepository weather;
+
+  setUp(() {
+    clock = FakeClockRepository();
+    location = FakeLocationRepository();
+    weather = FakeWeatherRepository();
+    registerClockRepository(clock);
+    registerWeatherRepositories(location: location, weather: weather);
+  });
+
+  test('starts loading, then shows the weather and air quality where the location is', () async {
+    final bloc = WeatherBloc();
+    addTearDown(bloc.close);
+    expect(bloc.state, const WeatherLoadingState());
+
+    await pumpEventQueue();
+
+    expect(bloc.state, WeatherLoadedState(airQuality: designAirQuality, location: designLocation, weather: designWeather));
+    expect(weather.places, [(21.03, 105.85)]);
+  });
+
+  test('failed air quality only leaves the AQI out, and is not logged', () async {
+    final records = captureLogs();
+    weather.answerAirQuality(Left(GDNetworkException(_cause, StackTrace.empty)));
+
+    final bloc = await _openBloc();
+
+    expect(bloc.state, WeatherLoadedState(location: designLocation, weather: designWeather));
+    expect(_weatherLogs(records), isEmpty);
+  });
+
+  test('a location failure shows its reason and fetches no weather', () async {
+    for (final MapEntry(key: failure, value: reason) in _reasonByFailure.entries.take(3)) {
+      location.answer(Left(failure));
+
+      final bloc = await _openBloc();
+
+      expect(bloc.state, WeatherLoadErrorState(reason: reason), reason: '${failure.runtimeType}');
+    }
+    expect(weather.places, isEmpty);
+  });
+
+  test('a weather failure shows its reason', () async {
+    for (final MapEntry(key: failure, value: reason) in _reasonByFailure.entries.skip(3)) {
+      weather.answerWeather(Left(failure));
+
+      final bloc = await _openBloc();
+
+      expect(bloc.state, WeatherLoadErrorState(reason: reason), reason: '${failure.runtimeType}');
+    }
+  });
+
+  test('expected failures are logged as warnings, an unknown one as severe', () async {
+    final records = captureLogs();
+    location.answer(Left(GDLocationPermissionException(_cause, StackTrace.empty)));
+    await _openBloc();
+    location.answer(const Right(designLocation));
+    weather.answerWeather(Left(GDUnknownException(_cause, StackTrace.empty)));
+    await _openBloc();
+
+    expect(_weatherLogs(records), [
+      (Level.WARNING, 'Weather refresh failed (GDLocationPermissionException)'),
+      (Level.SEVERE, 'Weather refresh failed (GDUnknownException)'),
+    ]);
+  });
+
+  test('each tick refreshes, so a picked city or a stale answer shows on the next one', () async {
+    const daNang = CityLocationEntity(latitude: 16.07, longitude: 108.22, name: 'Đà Nẵng');
+    final bloc = await _openBloc();
+    location.answer(const Right(daNang));
+    weather
+      ..answerWeather(Right(_staleWeather))
+      ..answerAirQuality(Right(AirQualityEntity(DateTime(2026, 12, 8, 7), 42, isStale: true)));
+
+    clock.tick(DateTime(2026, 12, 8, 9, 45));
+    await pumpEventQueue();
+
+    expect(bloc.state, WeatherLoadedState(airQuality: AirQualityEntity(DateTime(2026, 12, 8, 7), 42, isStale: true), location: daNang, weather: _staleWeather));
+    expect(weather.places, [(21.03, 105.85), (16.07, 108.22)]);
+  });
+
+  test('a stale value is logged once, however many refreshes serve it again', () async {
+    final records = captureLogs();
+    weather.answerWeather(Right(_staleWeather));
+    await _openBloc();
+
+    clock.tick(DateTime(2026, 12, 8, 9, 45));
+    await pumpEventQueue();
+
+    expect(_weatherLogs(records), [(Level.WARNING, 'Showing the weather fetched at 2026-12-08T07:12:00.000: the refresh failed')]);
+  });
+
+  test('a failed tick keeps the row as it is and is logged', () async {
+    final records = captureLogs();
+    final bloc = await _openBloc();
+    weather.answerWeather(Right(_staleWeather));
+
+    clock.emitFailure(GDUnknownException(_cause, StackTrace.empty));
+    await pumpEventQueue();
+
+    expect(bloc.state, WeatherLoadedState(airQuality: designAirQuality, location: designLocation, weather: designWeather));
+    expect(_weatherLogs(records), [(Level.WARNING, 'Weather refresh tick failed')]);
+    expect(weather.places, hasLength(1));
+  });
+}
