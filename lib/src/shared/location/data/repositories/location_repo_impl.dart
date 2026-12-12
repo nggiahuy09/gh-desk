@@ -15,6 +15,8 @@ final class LocationRepositoryImpl extends LocationRepository with GDRepository 
   final LocationPlatformDatasource _platform = getIt.get<LocationPlatformDatasource>();
 
   // Two decimals is about 1 km; the weather cache counts fixes a few steps apart as the same place.
+  static CityLocationEntity _cityEntityOf(CityModel city) => CityLocationEntity(latitude: city.latitude, longitude: city.longitude, name: city.name);
+
   static double _rounded(double degrees) => (degrees * 100.0).roundToDouble() / 100.0;
 
   // A low-power fix usually comes in seconds; past this the last known fix is used.
@@ -23,7 +25,7 @@ final class LocationRepositoryImpl extends LocationRepository with GDRepository 
   @override
   Future<Either<GDException, LocationEntity>> getLocation() => guard(() async {
     final city = await _local.readCity();
-    if (city != null) return CityLocationEntity(latitude: city.latitude, longitude: city.longitude, name: city.name);
+    if (city != null) return _cityEntityOf(city);
 
     final position = await _currentOrLastKnownPosition();
     return DeviceLocationEntity(latitude: _rounded(position.latitude), longitude: _rounded(position.longitude));
@@ -35,6 +37,9 @@ final class LocationRepositoryImpl extends LocationRepository with GDRepository 
 
   @override
   Future<Either<GDException, void>> useDeviceLocation() => guard(_local.removeCity);
+
+  @override
+  Stream<Either<GDException, CityLocationEntity?>> watchCity() => guardStream(_local.watchCity().map((city) => city == null ? null : _cityEntityOf(city)));
 
   // A desk display rarely moves, so with no fix in time the last known one is still the right place.
   Future<Position> _currentOrLastKnownPosition() async {
