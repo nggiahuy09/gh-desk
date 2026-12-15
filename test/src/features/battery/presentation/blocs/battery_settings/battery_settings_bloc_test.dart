@@ -49,6 +49,21 @@ void main() {
     expect(bloc.state.isModuleActive, isTrue);
   });
 
+  test('a failed module status read keeps the settings and the last hint, and is only a warning', () async {
+    final records = captureLogs();
+    getIt.registerSingleton<BatteryAlertRepository>(FakeBatteryAlertRepository(preferences: _changed));
+    final bloc = await _openBloc();
+    await modules.setEnabled(batteryAlertsModule.id, isEnabled: true);
+    await pumpEventQueue();
+
+    modules.emitFailure(_failure);
+    await pumpEventQueue();
+
+    expect(bloc.state, const BatterySettingsLoadedState(preferences: _changed, isModuleActive: true));
+    expect(records.where((record) => record.level == Level.SEVERE), isEmpty);
+    expect(records.where((record) => record.level == Level.WARNING), isNotEmpty);
+  });
+
   test('a change is saved at once and shown while it saves', () async {
     final alerts = FakeBatteryAlertRepository();
     getIt.registerSingleton<BatteryAlertRepository>(alerts);

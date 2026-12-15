@@ -36,20 +36,25 @@ final class BatterySettingsBloc extends Bloc<BatterySettingsEvent, BatterySettin
 
   static final _log = Logger('Battery');
 
-  // A failed read keeps what is shown (the defaults before the first good read).
+  // A failed read of the preferences keeps what is shown (the defaults before the first good read).
   Future<void> _watchEventHandler(_BatterySettingsWatchEvent event, Emitter<BatterySettingsState> emit) => emit.forEach(
     _watchPreferences.execute(null).combineLatestWith(_watchStatuses.execute(null), (preferences, statuses) => (preferences, statuses)),
     onData: (values) {
       final (preferences, statuses) = values;
-      final failure = preferences.getLeft().toNullable() ?? statuses.getLeft().toNullable();
+      final failure = preferences.getLeft().toNullable();
       if (failure != null) {
         _log.severe('Battery settings failed to load', failure.error, failure.stackTrace);
         return BatterySettingsLoadErrorState(preferences: state.preferences, isModuleActive: state.isModuleActive);
       }
-      return BatterySettingsLoadedState(
-        preferences: preferences.getOrElse((_) => const BatteryAlertPreferencesEntity()),
-        isModuleActive: statuses.getOrElse((_) => const []).any((status) => status.module.id == batteryAlertsModule.id && status.isActive),
+      // The module statuses only feed the hint, so a failed read keeps the last one instead of hiding the settings.
+      final isModuleActive = statuses.fold(
+        (failure) {
+          _log.warning('Module statuses failed to load; keeping the Battery alerts hint as it is', failure.error, failure.stackTrace);
+          return state.isModuleActive;
+        },
+        (statuses) => statuses.any((status) => status.module.id == batteryAlertsModule.id && status.isActive),
       );
+      return BatterySettingsLoadedState(preferences: preferences.getOrElse((_) => const BatteryAlertPreferencesEntity()), isModuleActive: isModuleActive);
     },
   );
 
