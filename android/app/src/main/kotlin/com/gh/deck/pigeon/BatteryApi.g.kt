@@ -214,7 +214,8 @@ enum class PlatformBatteryPlug(val raw: Int) {
   USB(2),
   WIRELESS(3),
   DOCK(4),
-  UNKNOWN(5);
+  OTHER(5),
+  UNKNOWN(6);
 
   companion object {
     fun ofRaw(raw: Int): PlatformBatteryPlug? {

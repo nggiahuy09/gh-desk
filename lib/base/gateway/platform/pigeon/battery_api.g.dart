@@ -113,6 +113,7 @@ enum PlatformBatteryPlug {
   usb,
   wireless,
   dock,
+  other,
   unknown,
 }
 

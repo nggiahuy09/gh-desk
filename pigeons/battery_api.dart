@@ -33,14 +33,15 @@ class PlatformBatterySnapshot {
   bool isPresent;
 }
 
-enum PlatformBatteryHealth { good, overheat, dead, overVoltage, failure, cold, unknown }
-
-enum PlatformBatteryPlug { none, ac, usb, wireless, dock, unknown }
-
-// Android's BATTERY_STATUS_*: notCharging is plugged in but held (for example by an 80% charge limit).
-enum PlatformBatteryStatus { charging, discharging, full, notCharging, unknown }
-
 @HostApi()
 abstract class BatteryApi {
   PlatformBatterySnapshot read();
 }
+
+enum PlatformBatteryHealth { good, overheat, dead, overVoltage, failure, cold, unknown }
+
+// other is plugged into a source Android has no constant for (e.g. an OEM fast charger); unknown is not reported.
+enum PlatformBatteryPlug { none, ac, usb, wireless, dock, other, unknown }
+
+// Android's BATTERY_STATUS_*: notCharging is plugged in but held (for example by an 80% charge limit).
+enum PlatformBatteryStatus { charging, discharging, full, notCharging, unknown }

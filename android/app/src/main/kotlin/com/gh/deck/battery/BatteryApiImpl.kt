@@ -21,7 +21,7 @@ class BatteryApiImpl(private val context: Context) : BatteryApi {
             plug = plug(intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)),
             status = status(intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)),
             temperatureCelsius = temperatureCelsius(intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)),
-            level = level(intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)),
+            level = level(intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)),
             isPresent = intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true),
         )
     }
@@ -36,7 +36,7 @@ class BatteryApiImpl(private val context: Context) : BatteryApi {
         else -> PlatformBatteryHealth.UNKNOWN
     }
 
-    // Same integer maths as the system status bar (SettingsLib's getBatteryLevel), so both show the same percent.
+    // Same integer maths and default scale as SettingsLib's getBatteryLevel, so the app shows the system's percent.
     private fun level(level: Int, scale: Int): Long? = if (level < 0 || scale <= 0) null else (level * 100 / scale).coerceIn(0, 100).toLong()
 
     // BATTERY_PLUGGED_DOCK is an API 33 constant inlined at compile time, so matching it is safe on older versions.
@@ -46,6 +46,7 @@ class BatteryApiImpl(private val context: Context) : BatteryApi {
         BatteryManager.BATTERY_PLUGGED_USB -> PlatformBatteryPlug.USB
         BatteryManager.BATTERY_PLUGGED_WIRELESS -> PlatformBatteryPlug.WIRELESS
         BatteryManager.BATTERY_PLUGGED_DOCK -> PlatformBatteryPlug.DOCK
+        in 1..Int.MAX_VALUE -> PlatformBatteryPlug.OTHER
         else -> PlatformBatteryPlug.UNKNOWN
     }
 
