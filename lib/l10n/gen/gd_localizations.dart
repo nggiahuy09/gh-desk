@@ -935,7 +935,7 @@ abstract class GDLocalizations {
   /// Settings › Battery: shown while the Battery alerts module is off or missing the notification permission.
   ///
   /// In en, this message translates to:
-  /// **'Turn on Battery alerts in Modules to get these notifications.'**
+  /// **'Battery alerts aren\'t running. Turn them on in Modules and allow notifications.'**
   String get settingsBatteryModuleOffHint;
 
   /// Settings › Battery: switch for the hot battery alert.

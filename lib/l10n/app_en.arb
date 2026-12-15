@@ -728,7 +728,7 @@
   "@settingsBatteryTitle": {
     "description": "Title of Settings › Battery."
   },
-  "settingsBatteryModuleOffHint": "Turn on Battery alerts in Modules to get these notifications.",
+  "settingsBatteryModuleOffHint": "Battery alerts aren't running. Turn them on in Modules and allow notifications.",
   "@settingsBatteryModuleOffHint": {
     "description": "Settings › Battery: shown while the Battery alerts module is off or missing the notification permission."
   },

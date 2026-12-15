@@ -140,7 +140,7 @@
   "batteryChargedAlertBody": "Có thể rút sạc.",
   "settingsBatteryNavLabel": "Pin",
   "settingsBatteryTitle": "Pin",
-  "settingsBatteryModuleOffHint": "Bật Cảnh báo pin trong Tính năng để nhận các thông báo này.",
+  "settingsBatteryModuleOffHint": "Cảnh báo pin chưa chạy. Bật trong Tính năng và cho phép thông báo.",
   "settingsBatteryHotLabel": "Pin nóng",
   "settingsBatteryHotThresholdLabel": "Báo từ",
   "settingsBatteryChargedLabel": "Sạc đủ",

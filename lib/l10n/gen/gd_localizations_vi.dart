@@ -512,7 +512,7 @@ class GDLocalizationsVi extends GDLocalizations {
   String get settingsBatteryTitle => 'Pin';
 
   @override
-  String get settingsBatteryModuleOffHint => 'Bật Cảnh báo pin trong Tính năng để nhận các thông báo này.';
+  String get settingsBatteryModuleOffHint => 'Cảnh báo pin chưa chạy. Bật trong Tính năng và cho phép thông báo.';
 
   @override
   String get settingsBatteryHotLabel => 'Pin nóng';

@@ -513,7 +513,7 @@ class GDLocalizationsEn extends GDLocalizations {
   String get settingsBatteryTitle => 'Battery';
 
   @override
-  String get settingsBatteryModuleOffHint => 'Turn on Battery alerts in Modules to get these notifications.';
+  String get settingsBatteryModuleOffHint => 'Battery alerts aren\'t running. Turn them on in Modules and allow notifications.';
 
   @override
   String get settingsBatteryHotLabel => 'Hot battery';

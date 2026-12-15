@@ -13,6 +13,7 @@ import 'package:gh_deck/src/features/battery/domain/entities/battery_hot_thresho
 import 'package:gh_deck/src/features/battery/domain/repositories/battery_alert_repo.dart';
 import 'package:gh_deck/src/shared/permissions/domain/entities/permission_kind_enum.dart';
 import 'package:gh_deck/src/shared/permissions/domain/entities/permission_status_enum.dart';
+import 'package:gh_deck/src/shared/permissions/domain/repositories/permission_repo.dart';
 
 import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/fake_battery_repo.dart';
@@ -46,14 +47,23 @@ void main() {
       expect(find.text(option), findsOneWidget, reason: option);
     }
     expect(tester.widgetList<Switch>(find.byType(Switch)).map((toggle) => toggle.value), [isTrue, isTrue]);
-    expect(find.text('Turn on Battery alerts in Modules to get these notifications.'), findsOneWidget);
+    expect(find.text("Battery alerts aren't running. Turn them on in Modules and allow notifications."), findsOneWidget);
   });
 
   testWidgets('with the module on, the hint is gone', (tester) async {
     await modules.setEnabled(batteryAlertsModule.id, isEnabled: true);
     await _openBattery(tester);
 
-    expect(find.textContaining('Turn on Battery alerts'), findsNothing);
+    expect(find.textContaining("aren't running"), findsNothing);
+  });
+
+  testWidgets('switched on but without the notification permission, the hint still shows', (tester) async {
+    await getIt.unregister<PermissionRepository>();
+    getIt.registerSingleton<PermissionRepository>(FakePermissionRepository({PermissionKind.postNotifications: PermissionStatus.denied}));
+    await modules.setEnabled(batteryAlertsModule.id, isEnabled: true);
+    await _openBattery(tester);
+
+    expect(find.textContaining("aren't running"), findsOneWidget);
   });
 
   testWidgets('picking a threshold or a switch saves every choice together', (tester) async {
