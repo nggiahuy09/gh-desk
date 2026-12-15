@@ -4,6 +4,8 @@ import 'package:geolocator/geolocator.dart';
 import '../base/gateway/api/gd_api_client.dart';
 import '../base/gateway/cache/gd_cache_store.dart';
 import '../base/gateway/database/gd_database.dart';
+import '../base/gateway/notification/gd_notification_service.dart';
+import '../base/gateway/platform/pigeon/app_settings_api.g.dart';
 import '../base/gateway/platform/pigeon/battery_api.g.dart';
 import '../src/features/battery/data/datasources/battery_platform_datasrc.dart';
 import '../src/features/battery/data/repositories/battery_repo_impl.dart';
@@ -29,6 +31,7 @@ import '../src/shared/location/data/datasources/location_platform_datasrc.dart';
 import '../src/shared/location/data/repositories/location_repo_impl.dart';
 import '../src/shared/location/domain/repositories/location_repo.dart';
 import '../src/shared/permissions/data/datasources/location_permission_platform_datasrc.dart';
+import '../src/shared/permissions/data/datasources/notification_permission_platform_datasrc.dart';
 import '../src/shared/permissions/data/datasources/permission_platform_datasrc.dart';
 import '../src/shared/permissions/data/repositories/permission_repo_impl.dart';
 import '../src/shared/permissions/domain/entities/permission_kind_enum.dart';
@@ -51,8 +54,14 @@ abstract final class GDInjection {
       ..registerLazySingleton<FeatureRegistryRepository>(FeatureRegistryRepositoryImpl.new)
       ..registerLazySingleton(() => LocaleLocalDatasource(getIt.get<GDDatabase>().settingsDao))
       ..registerLazySingleton<LocaleRepository>(LocaleRepositoryImpl.new)
+      ..registerLazySingleton(GDNotificationService.create)
       // The platform side of each permission kind; a kind left out reads as unavailable.
-      ..registerSingleton(PermissionPlatformDatasources({PermissionKind.location: LocationPermissionPlatformDatasource(GeolocatorPlatform.instance)}))
+      ..registerLazySingleton(
+        () => PermissionPlatformDatasources({
+          PermissionKind.location: LocationPermissionPlatformDatasource(GeolocatorPlatform.instance),
+          PermissionKind.postNotifications: NotificationPermissionPlatformDatasource(AppSettingsApi(), getIt.get<GDNotificationService>()),
+        }),
+      )
       ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new)
       ..registerSingleton(const ClockTickerDatasource())
       ..registerLazySingleton<ClockRepository>(ClockRepositoryImpl.new)
