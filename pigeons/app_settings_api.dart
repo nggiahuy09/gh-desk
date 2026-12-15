@@ -11,6 +11,6 @@ import 'package:pigeon/pigeon.dart';
 )
 @HostApi()
 abstract class AppSettingsApi {
-  // The app's notification settings (Android 8+), or its App info page on older versions.
+  // The app's notification settings (Android 8+), or its App info page on older versions or ROMs without that screen.
   void openNotificationSettings();
 }
