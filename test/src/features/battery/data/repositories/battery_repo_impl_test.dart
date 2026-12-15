@@ -76,6 +76,59 @@ void main() {
     }
   });
 
+  group('sharing', () {
+    test('every watcher shares one read, and a later one gets the latest reading at once', () {
+      fakeAsync((async) {
+        final api = FakeBatteryApi();
+        getIt.registerSingleton(BatteryPlatformDatasource(api));
+        final repository = BatteryRepositoryImpl();
+        final first = <Either<GDException, BatteryEntity>>[];
+        final second = <Either<GDException, BatteryEntity>>[];
+        final firstSubscription = repository.watchBattery().listen(first.add);
+        async.flushMicrotasks();
+
+        final secondSubscription = repository.watchBattery().listen(second.add);
+        async.flushMicrotasks();
+        expect(second, first);
+        expect(api.readCount, 1);
+
+        api.answer(batterySnapshot(level: 61));
+        async.elapse(const Duration(seconds: 15));
+        expect(api.readCount, 2);
+        expect(_battery(first).level, 61);
+        expect(_battery(second).level, 61);
+
+        unawaited(firstSubscription.cancel());
+        unawaited(secondSubscription.cancel());
+        async.flushMicrotasks();
+        expect(async.pendingTimers, isEmpty);
+        unawaited(getIt.reset());
+        async.flushMicrotasks();
+      }, initialTime: _start);
+    });
+
+    test('once every watcher is gone, the next one starts reading afresh', () {
+      fakeAsync((async) {
+        final api = FakeBatteryApi();
+        getIt.registerSingleton(BatteryPlatformDatasource(api));
+        final repository = BatteryRepositoryImpl();
+        unawaited(repository.watchBattery().listen((_) {}).cancel());
+        async.flushMicrotasks();
+
+        final results = <Either<GDException, BatteryEntity>>[];
+        final subscription = repository.watchBattery().listen(results.add);
+        async.flushMicrotasks();
+        expect(api.readCount, 2);
+        expect(results, hasLength(1));
+
+        unawaited(subscription.cancel());
+        async.flushMicrotasks();
+        unawaited(getIt.reset());
+        async.flushMicrotasks();
+      }, initialTime: _start);
+    });
+  });
+
   group('pacing', () {
     test('reads every 15 seconds while not charging', () {
       _runRepository(batterySnapshot(), (async, api, _) {
