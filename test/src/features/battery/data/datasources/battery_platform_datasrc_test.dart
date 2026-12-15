@@ -132,6 +132,50 @@ void main() {
     });
   });
 
+  test('shown again without focus (split screen) reads at once', () {
+    _runPoller((async, api, _, _, _) {
+      _hideApp(binding);
+      const [AppLifecycleState.hidden, AppLifecycleState.inactive].forEach(binding.handleAppLifecycleStateChanged);
+      async.flushMicrotasks();
+      expect(api.readCount, 2);
+
+      async.elapse(_interval);
+      expect(api.readCount, 3);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+  });
+
+  test('listened to while the app is hidden, it reads nothing until the app shows', () {
+    _hideApp(binding);
+    fakeAsync((async) {
+      final api = FakeBatteryApi();
+      final subscription = BatteryPlatformDatasource(api).watch((_) => _interval).listen((_) {});
+      async.elapse(const Duration(minutes: 1));
+      expect(api.readCount, 0);
+      expect(async.pendingTimers, isEmpty);
+
+      _showApp(binding);
+      async.flushMicrotasks();
+      expect(api.readCount, 1);
+
+      unawaited(subscription.cancel());
+      async.flushMicrotasks();
+    });
+  });
+
+  test('a read taking over 5 seconds arrives as an error and reading goes on', () {
+    _runPoller((async, api, snapshots, errors, _) {
+      api.hold();
+      async.elapse(_interval + const Duration(seconds: 5));
+      expect(errors, [isA<TimeoutException>()]);
+
+      api.release();
+      async.elapse(_interval);
+      expect(api.readCount, 3);
+      expect(snapshots, hasLength(2));
+    });
+  });
+
   test('leaves no timer and ignores the app once the listener is gone', () {
     fakeAsync((async) {
       final api = FakeBatteryApi();
