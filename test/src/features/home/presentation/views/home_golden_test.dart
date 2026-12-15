@@ -6,6 +6,7 @@ import 'package:gh_deck/src/features/shell/presentation/views/shell_view.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 
 import '../../../../../helpers/app_fonts.dart';
+import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
@@ -31,6 +32,7 @@ void main() {
     );
     registerClockRepository();
     registerWeatherRepositories();
+    registerBatteryRepository();
   });
 
   for (final screen in TestScreen.values) {

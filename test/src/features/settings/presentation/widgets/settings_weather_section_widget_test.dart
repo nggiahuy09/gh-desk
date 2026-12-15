@@ -11,6 +11,7 @@ import 'package:gh_deck/src/features/weather/domain/entities/weather_temperature
 import 'package:gh_deck/src/features/weather/presentation/views/city_search_page.dart';
 
 import '../../../../../helpers/app_fonts.dart';
+import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
@@ -28,6 +29,7 @@ void main() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
     registerWeatherRepositories(location: location, weather: weather);
+    registerBatteryRepository();
   });
 
   testWidgets('shows the picked city, the unit and the refresh interval', (tester) async {

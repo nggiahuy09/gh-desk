@@ -8,6 +8,7 @@ import 'package:gh_deck/src/features/home/presentation/widgets/home_tile_widget.
 import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
 
 import '../../../../../helpers/app_fonts.dart';
+import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
@@ -25,6 +26,7 @@ void main() {
     clock = FakeClockRepository();
     registerClockRepository(clock);
     registerWeatherRepositories();
+    registerBatteryRepository();
   });
 
   testWidgets('shows the clock, weather, battery and the four tiles in English', (tester) async {

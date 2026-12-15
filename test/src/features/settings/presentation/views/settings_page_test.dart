@@ -13,6 +13,7 @@ import 'package:gh_deck/src/shared/permissions/domain/entities/permission_kind_e
 import 'package:gh_deck/src/shared/permissions/domain/entities/permission_status_enum.dart';
 import 'package:gh_deck/src/shared/permissions/presentation/views/permission_guide_page.dart';
 
+import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
@@ -45,6 +46,7 @@ void main() {
     registerLocaleRepository(localeRepository);
     registerClockRepository();
     registerWeatherRepositories();
+    registerBatteryRepository();
   });
 
   testWidgets('every registered module shows with its switch, and the summary counts the active ones', (tester) async {
