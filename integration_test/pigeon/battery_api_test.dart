@@ -18,6 +18,7 @@ void main() {
       expect(snapshot.level, isNotNull);
       expect(snapshot.level, inInclusiveRange(0, 100));
       expect(snapshot.temperatureCelsius, anyOf(isNull, inInclusiveRange(-40.0, 100.0)));
+      expect(snapshot.chargeTimeRemainingMillis, anyOf(isNull, greaterThanOrEqualTo(0)));
     },
     skip: defaultTargetPlatform != TargetPlatform.android,
   );

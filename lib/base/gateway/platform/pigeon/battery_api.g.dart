@@ -131,6 +131,7 @@ class PlatformBatterySnapshot {
     required this.plug,
     required this.status,
     this.temperatureCelsius,
+    this.chargeTimeRemainingMillis,
     this.level,
     required this.isPresent,
   });
@@ -143,6 +144,8 @@ class PlatformBatterySnapshot {
 
   double? temperatureCelsius;
 
+  int? chargeTimeRemainingMillis;
+
   int? level;
 
   bool isPresent;
@@ -153,6 +156,7 @@ class PlatformBatterySnapshot {
       plug,
       status,
       temperatureCelsius,
+      chargeTimeRemainingMillis,
       level,
       isPresent,
     ];
@@ -168,8 +172,9 @@ class PlatformBatterySnapshot {
       plug: result[1]! as PlatformBatteryPlug,
       status: result[2]! as PlatformBatteryStatus,
       temperatureCelsius: result[3] as double?,
-      level: result[4] as int?,
-      isPresent: result[5]! as bool,
+      chargeTimeRemainingMillis: result[4] as int?,
+      level: result[5] as int?,
+      isPresent: result[6]! as bool,
     );
   }
 
@@ -182,7 +187,7 @@ class PlatformBatterySnapshot {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(health, other.health) && _deepEquals(plug, other.plug) && _deepEquals(status, other.status) && _deepEquals(temperatureCelsius, other.temperatureCelsius) && _deepEquals(level, other.level) && _deepEquals(isPresent, other.isPresent);
+    return _deepEquals(health, other.health) && _deepEquals(plug, other.plug) && _deepEquals(status, other.status) && _deepEquals(temperatureCelsius, other.temperatureCelsius) && _deepEquals(chargeTimeRemainingMillis, other.chargeTimeRemainingMillis) && _deepEquals(level, other.level) && _deepEquals(isPresent, other.isPresent);
   }
 
   @override

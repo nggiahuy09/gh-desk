@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.Build
 import com.gh.deck.pigeon.BatteryApi
 import com.gh.deck.pigeon.BatteryApiError
 import com.gh.deck.pigeon.PlatformBatteryHealth
@@ -21,9 +22,17 @@ class BatteryApiImpl(private val context: Context) : BatteryApi {
             plug = plug(intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)),
             status = status(intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)),
             temperatureCelsius = temperatureCelsius(intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)),
+            chargeTimeRemainingMillis = chargeTimeRemainingMillis(),
             level = level(intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)),
             isPresent = intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true),
         )
+    }
+
+    // -1 while discharging or when the system has too little data to tell.
+    private fun chargeTimeRemainingMillis(): Long? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        val millis = context.getSystemService(BatteryManager::class.java)?.computeChargeTimeRemaining() ?: return null
+        return if (millis < 0) null else millis
     }
 
     private fun health(value: Int): PlatformBatteryHealth = when (value) {
