@@ -66,6 +66,31 @@ void main() {
     });
   });
 
+  group('raised alerts', () {
+    test('are none while nothing is stored', () async {
+      expect((await _repositoryIn(database, plugin, 'en').readRaisedAlerts()).toNullable(), isEmpty);
+    });
+
+    test('are stored by name under battery.alerts.raised and read back', () async {
+      final repository = _repositoryIn(database, plugin, 'en');
+
+      expect(await repository.saveRaisedAlerts({BatteryAlert.hot, BatteryAlert.charged}), const Right<GDException, void>(null));
+
+      expect(await database.settingsDao.read('battery.alerts.raised', (json) => json), ['hot', 'charged']);
+      expect((await repository.readRaisedAlerts()).toNullable(), {BatteryAlert.hot, BatteryAlert.charged});
+    });
+
+    test('a name the app does not know, or a value of another shape, is left out', () async {
+      final repository = _repositoryIn(database, plugin, 'en');
+
+      await database.settingsDao.write('battery.alerts.raised', ['hot', 'cold', 3]);
+      expect((await repository.readRaisedAlerts()).toNullable(), {BatteryAlert.hot});
+
+      await database.settingsDao.write('battery.alerts.raised', {'hot': true});
+      expect((await repository.readRaisedAlerts()).toNullable(), isEmpty);
+    });
+  });
+
   group('show', () {
     test('a hot alert quotes the rounded temperature', () async {
       expect(await _repositoryIn(database, plugin, 'en').show(BatteryAlert.hot, _hot), const Right<GDException, void>(null));

@@ -14,12 +14,15 @@ import '../../../../../shared/feature_registry/domain/repositories/feature_regis
 import '../../../../../shared/feature_registry/domain/usecases/watch_feature_statuses_uc.dart';
 import '../../../../../shared/helpers/bloc/gd_event_transformers.dart';
 import '../../../../../shared/permissions/domain/repositories/permission_repo.dart';
+import '../../../domain/entities/battery_alert_enum.dart';
 import '../../../domain/entities/battery_alert_preferences_entity.dart';
 import '../../../domain/entities/battery_alerts_module.dart';
 import '../../../domain/entities/battery_entity.dart';
 import '../../../domain/repositories/battery_alert_repo.dart';
 import '../../../domain/repositories/battery_repo.dart';
 import '../../../domain/rules/battery_alert_tracker.dart';
+import '../../../domain/usecases/read_raised_battery_alerts_uc.dart';
+import '../../../domain/usecases/save_raised_battery_alerts_uc.dart';
 import '../../../domain/usecases/show_battery_alert_uc.dart';
 import '../../../domain/usecases/watch_battery_alert_preferences_uc.dart';
 import '../../../domain/usecases/watch_battery_uc.dart';
@@ -38,12 +41,12 @@ final class BatteryAlertBloc extends Bloc<BatteryAlertEvent, BatteryAlertState> 
     add(const _BatteryAlertWatchModuleEvent());
   }
 
+  final _readRaisedAlerts = ReadRaisedBatteryAlertsUseCase(getIt.get<BatteryAlertRepository>());
+  final _saveRaisedAlerts = SaveRaisedBatteryAlertsUseCase(getIt.get<BatteryAlertRepository>());
   final _showAlert = ShowBatteryAlertUseCase(getIt.get<BatteryAlertRepository>());
   final _watchBattery = WatchBatteryUseCase(getIt.get<BatteryRepository>());
   final _watchPreferences = WatchBatteryAlertPreferencesUseCase(getIt.get<BatteryAlertRepository>());
   final _watchStatuses = WatchFeatureStatusesUseCase(getIt.get<FeatureRegistry>(), getIt.get<FeatureRegistryRepository>(), getIt.get<PermissionRepository>());
-
-  static final _log = Logger('BatteryAlerts');
 
   // Null when the statuses cannot be read, so a passing failure keeps the alerts as they are.
   static bool? _isActiveIn(Either<GDException, List<FeatureStatusEntity>> statuses) => statuses.fold(
@@ -54,18 +57,31 @@ final class BatteryAlertBloc extends Bloc<BatteryAlertEvent, BatteryAlertState> 
     (statuses) => statuses.any((status) => status.module.id == batteryAlertsModule.id && status.isActive),
   );
 
+  static final _log = Logger('BatteryAlerts');
+
   // Only a change between active and not restarts the watch, so another module's switch never resets the tracker.
   Future<void> _watchModuleEventHandler(_BatteryAlertWatchModuleEvent event, Emitter<BatteryAlertState> emit) => emit.onEach(
     _watchStatuses.execute(null).map(_isActiveIn).where((isActive) => isActive != null).distinct(),
     onData: (isActive) => maybeAdd(_BatteryAlertModuleChangedEvent(isActive: isActive ?? false)),
   );
 
-  // Each activation starts a fresh tracker, so switching the module on while the battery is hot alerts once.
+  // The tracker starts from the alerts raised when the app last ran, so a restart while a condition holds does not alert
+  // again. Switching the module off (or losing the permission) forgets them, so switching it on while hot alerts once.
   Future<void> _moduleChangedEventHandler(_BatteryAlertModuleChangedEvent event, Emitter<BatteryAlertState> emit) async {
-    if (!event.isActive) return emit(const BatteryAlertIdleState());
+    if (!event.isActive) {
+      emit(const BatteryAlertIdleState());
+      return _saveRaised(const {});
+    }
 
     emit(const BatteryAlertWatchingState());
-    final tracker = BatteryAlertTracker();
+    final raised = await _readRaisedAlerts.execute(null);
+    if (emit.isDone) return;
+    final tracker = BatteryAlertTracker(
+      raised.getOrElse((failure) {
+        _log.warning('Raised battery alerts failed to load; starting with none', failure.error, failure.stackTrace);
+        return const {};
+      }),
+    );
     await emit.onEach(
       _watchBattery
           .execute(null)
@@ -89,12 +105,20 @@ final class BatteryAlertBloc extends Bloc<BatteryAlertEvent, BatteryAlertState> 
       _log.warning('Battery alert settings failed to load; using the defaults', failure.error, failure.stackTrace);
       return const BatteryAlertPreferencesEntity();
     });
-    for (final alert in tracker.check(reading, choices)) {
+    final raisedBefore = tracker.raised;
+    final alerts = tracker.check(reading, choices);
+    if (!setEquals(raisedBefore, tracker.raised)) await _saveRaised(tracker.raised);
+    for (final alert in alerts) {
       final result = await _showAlert.execute(ShowBatteryAlertInput(reading, alert));
       result.fold(
         (failure) => _log.severe('Posting the ${alert.name} battery alert failed', failure.error, failure.stackTrace),
         (_) => _log.info('Posted the ${alert.name} battery alert'),
       );
     }
+  }
+
+  Future<void> _saveRaised(Set<BatteryAlert> alerts) async {
+    final result = await _saveRaisedAlerts.execute(alerts);
+    result.fold((failure) => _log.warning('Saving the raised battery alerts failed', failure.error, failure.stackTrace), (_) {});
   }
 }

@@ -91,6 +91,36 @@ void main() {
     expect(alerts.shown, [(BatteryAlert.hot, _hot)]);
   });
 
+  test('an app restart while the battery stays hot does not alert again', () async {
+    final before = await _openBloc();
+    battery.add(const Right(_hot));
+    await pumpEventQueue();
+    await before.close();
+
+    await _openBloc();
+    battery.add(const Right(_hot));
+    await pumpEventQueue();
+
+    expect(alerts.shown, [(BatteryAlert.hot, _hot)]);
+    expect(alerts.raised, {BatteryAlert.hot});
+  });
+
+  test('cooling down is remembered too, so after a restart the next hot spell alerts', () async {
+    final before = await _openBloc();
+    battery
+      ..add(const Right(_hot))
+      ..add(const Right(_cool));
+    await pumpEventQueue();
+    await before.close();
+    expect(alerts.raised, isEmpty);
+
+    await _openBloc();
+    battery.add(const Right(_hot));
+    await pumpEventQueue();
+
+    expect(alerts.shown, [(BatteryAlert.hot, _hot), (BatteryAlert.hot, _hot)]);
+  });
+
   test('switched off it stops watching the battery and posts nothing', () async {
     final bloc = await _openBloc();
 
@@ -102,14 +132,17 @@ void main() {
     expect(bloc.state, const BatteryAlertIdleState());
     expect(battery.hasListener, isFalse);
     expect(alerts.shown, isEmpty);
+    expect(alerts.raised, isEmpty);
   });
 
+  // Switching off forgets what was raised. The user switches in Settings, so off and on arrive apart.
   test('switched on again while hot it posts once more, with a fresh start', () async {
     await _openBloc();
     battery.add(const Right(_hot));
     await pumpEventQueue();
 
     await modules.setEnabled(batteryAlertsModule.id, isEnabled: false);
+    await pumpEventQueue();
     await modules.setEnabled(batteryAlertsModule.id, isEnabled: true);
     await pumpEventQueue();
     battery.add(const Right(_hot));

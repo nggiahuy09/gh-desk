@@ -50,6 +50,7 @@ final class FakeBatteryAlertRepository extends BatteryAlertRepository {
       _saveAnswer = saveAnswer;
 
   final _changes = StreamController<Either<GDException, BatteryAlertPreferencesEntity>>.broadcast();
+  final _raised = <BatteryAlert>{};
   final _saved = <BatteryAlertPreferencesEntity>[];
   final _shown = <(BatteryAlert, BatteryEntity)>[];
 
@@ -57,7 +58,13 @@ final class FakeBatteryAlertRepository extends BatteryAlertRepository {
 
   BatteryAlertPreferencesEntity _preferences;
 
+  // What the app would find stored as raised on its next start.
+  Set<BatteryAlert> get raised => Set.unmodifiable(_raised);
+
   List<BatteryAlertPreferencesEntity> get saved => List.unmodifiable(_saved);
+
+  @override
+  Future<Either<GDException, Set<BatteryAlert>>> readRaisedAlerts() async => Right(Set.of(_raised));
 
   List<(BatteryAlert, BatteryEntity)> get shown => List.unmodifiable(_shown);
 
@@ -70,6 +77,14 @@ final class FakeBatteryAlertRepository extends BatteryAlertRepository {
       _changes.add(Right(preferences));
     }
     return answer;
+  }
+
+  @override
+  Future<Either<GDException, void>> saveRaisedAlerts(Set<BatteryAlert> alerts) async {
+    _raised
+      ..clear()
+      ..addAll(alerts);
+    return const Right(null);
   }
 
   @override

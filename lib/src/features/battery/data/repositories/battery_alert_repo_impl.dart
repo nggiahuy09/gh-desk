@@ -16,9 +16,21 @@ final class BatteryAlertRepositoryImpl extends BatteryAlertRepository with GDRep
   final BatteryAlertNotificationDatasource _notifications = getIt.get<BatteryAlertNotificationDatasource>();
   final BatteryAlertSettingsLocalDatasource _settings = getIt.get<BatteryAlertSettingsLocalDatasource>();
 
+  // Stored by name: renaming a BatteryAlert value forgets that it was raised, which at worst alerts once more.
+  @override
+  Future<Either<GDException, Set<BatteryAlert>>> readRaisedAlerts() => guard(() async {
+    final names = await _settings.readRaisedAlerts();
+    return BatteryAlert.values.where((alert) => names.contains(alert.name)).toSet();
+  });
+
   @override
   Future<Either<GDException, void>> savePreferences(BatteryAlertPreferencesEntity preferences) => guard(() async {
     await _settings.writePreferences(preferences.toModel());
+  });
+
+  @override
+  Future<Either<GDException, void>> saveRaisedAlerts(Set<BatteryAlert> alerts) => guard(() async {
+    await _settings.writeRaisedAlerts([for (final alert in alerts) alert.name]);
   });
 
   @override
