@@ -4,6 +4,10 @@ import 'package:geolocator/geolocator.dart';
 import '../base/gateway/api/gd_api_client.dart';
 import '../base/gateway/cache/gd_cache_store.dart';
 import '../base/gateway/database/gd_database.dart';
+import '../base/gateway/platform/pigeon/battery_api.g.dart';
+import '../src/features/battery/data/datasources/battery_platform_datasrc.dart';
+import '../src/features/battery/data/repositories/battery_repo_impl.dart';
+import '../src/features/battery/domain/repositories/battery_repo.dart';
 import '../src/features/clock/data/datasources/clock_ticker_datasrc.dart';
 import '../src/features/clock/data/repositories/clock_repo_impl.dart';
 import '../src/features/clock/domain/repositories/clock_repo.dart';
@@ -58,6 +62,8 @@ abstract final class GDInjection {
       ..registerLazySingleton(() => WeatherLocalDatasource(getIt.get<GDCacheStore>()))
       ..registerLazySingleton(() => WeatherSettingsLocalDatasource(getIt.get<GDDatabase>().settingsDao))
       ..registerLazySingleton(() => WeatherRemoteDatasource(getIt.get<GDApiClient>()))
-      ..registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new);
+      ..registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new)
+      ..registerLazySingleton(() => BatteryPlatformDatasource(BatteryApi()))
+      ..registerLazySingleton<BatteryRepository>(BatteryRepositoryImpl.new);
   }
 }
