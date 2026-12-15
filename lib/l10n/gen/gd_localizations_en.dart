@@ -477,4 +477,10 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get citySearchSaveError => 'Couldn\'t save the place. Please try again.';
+
+  @override
+  String get notificationAlertsChannelName => 'Alerts';
+
+  @override
+  String get notificationAlertsChannelDescription => 'Warnings from GH Deck, such as a hot or fully charged battery.';
 }

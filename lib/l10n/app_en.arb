@@ -677,5 +677,13 @@
   "citySearchSaveError": "Couldn't save the place. Please try again.",
   "@citySearchSaveError": {
     "description": "City search: brief message when the picked place cannot be saved."
+  },
+  "notificationAlertsChannelName": "Alerts",
+  "@notificationAlertsChannelName": {
+    "description": "Name of the Android notification channel for warnings such as a hot battery; shown in the phone's notification settings."
+  },
+  "notificationAlertsChannelDescription": "Warnings from GH Deck, such as a hot or fully charged battery.",
+  "@notificationAlertsChannelDescription": {
+    "description": "Description of the Alerts notification channel, shown under its name in the phone's notification settings."
   }
 }
