@@ -7,8 +7,13 @@ import '../base/gateway/database/gd_database.dart';
 import '../base/gateway/notification/gd_notification_service.dart';
 import '../base/gateway/platform/pigeon/app_settings_api.g.dart';
 import '../base/gateway/platform/pigeon/battery_api.g.dart';
-import '../src/features/battery/data/datasources/battery_platform_datasrc.dart';
+import '../src/features/battery/data/datasources/local/battery_alert_settings_local_datasrc.dart';
+import '../src/features/battery/data/datasources/platform/battery_alert_notification_datasrc.dart';
+import '../src/features/battery/data/datasources/platform/battery_platform_datasrc.dart';
+import '../src/features/battery/data/repositories/battery_alert_repo_impl.dart';
 import '../src/features/battery/data/repositories/battery_repo_impl.dart';
+import '../src/features/battery/domain/entities/battery_alerts_module.dart';
+import '../src/features/battery/domain/repositories/battery_alert_repo.dart';
 import '../src/features/battery/domain/repositories/battery_repo.dart';
 import '../src/features/clock/data/datasources/clock_ticker_datasrc.dart';
 import '../src/features/clock/data/repositories/clock_repo_impl.dart';
@@ -47,7 +52,7 @@ abstract final class GDInjection {
       // Reads the time per call, so it follows a clock swapped in by withClock.
       ..registerLazySingleton(() => GDCacheStore(getIt.get<GDDatabase>().cacheItemsDao, () => clock.now()))
       // Every feature's module, in the order Settings lists them.
-      ..registerSingleton(FeatureRegistry(const []))
+      ..registerSingleton(FeatureRegistry(const [batteryAlertsModule]))
       // The lock-screen page of each module that has one, by module id.
       ..registerSingleton(FeaturePages(getIt.get<FeatureRegistry>(), const {}))
       ..registerLazySingleton(() => FeatureRegistryLocalDatasource(getIt.get<GDDatabase>().settingsDao))
@@ -73,6 +78,9 @@ abstract final class GDInjection {
       ..registerLazySingleton(() => WeatherRemoteDatasource(getIt.get<GDApiClient>()))
       ..registerLazySingleton<WeatherRepository>(WeatherRepositoryImpl.new)
       ..registerLazySingleton(() => BatteryPlatformDatasource(BatteryApi()))
-      ..registerLazySingleton<BatteryRepository>(BatteryRepositoryImpl.new);
+      ..registerLazySingleton<BatteryRepository>(BatteryRepositoryImpl.new)
+      ..registerLazySingleton(() => BatteryAlertSettingsLocalDatasource(getIt.get<GDDatabase>().settingsDao))
+      ..registerLazySingleton(() => BatteryAlertNotificationDatasource(getIt.get<GDNotificationService>()))
+      ..registerLazySingleton<BatteryAlertRepository>(BatteryAlertRepositoryImpl.new);
   }
 }

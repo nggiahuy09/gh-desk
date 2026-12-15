@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 
-import '../../../../../di/di.dart';
-import '../../domain/entities/battery_entity.dart';
-import '../../domain/repositories/battery_repo.dart';
-import '../../domain/usecases/watch_battery_uc.dart';
+import '../../../../../../di/di.dart';
+import '../../../domain/entities/battery_entity.dart';
+import '../../../domain/repositories/battery_repo.dart';
+import '../../../domain/usecases/watch_battery_uc.dart';
 
 part 'battery_event.dart';
 part 'battery_state.dart';

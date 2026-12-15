@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-import '../../../../../base/gateway/platform/pigeon/battery_api.g.dart';
+import '../../../../../../base/gateway/platform/pigeon/battery_api.g.dart';
 
 final class BatteryPlatformDatasource {
   const BatteryPlatformDatasource(this._api);

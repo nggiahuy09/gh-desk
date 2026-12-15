@@ -883,6 +883,108 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Warnings from GH Deck, such as a hot or fully charged battery.'**
   String get notificationAlertsChannelDescription;
+
+  /// Name of the Battery alerts module in Settings › Modules: notifications when the battery is hot or charged.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery alerts'**
+  String get batteryAlertsModuleTitle;
+
+  /// Notification title when the phone battery reaches the hot threshold the user picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery is hot'**
+  String get batteryHotAlertTitle;
+
+  /// Notification body for a hot battery, with its temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'{temperature}°C. Unplug the charger or move the phone somewhere cooler.'**
+  String batteryHotAlertBody(int temperature);
+
+  /// Notification body when Android reports the battery overheating but gives no temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Android reports the battery is overheating. Unplug the charger or move the phone somewhere cooler.'**
+  String get batteryOverheatAlertBody;
+
+  /// Notification title when a plugged-in battery reaches the charge level the user picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery at {percent}%'**
+  String batteryChargedAlertTitle(int percent);
+
+  /// Notification body when the battery reached the charge level the user picked.
+  ///
+  /// In en, this message translates to:
+  /// **'You can unplug the charger.'**
+  String get batteryChargedAlertBody;
+
+  /// Settings side menu item that opens the battery alert settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get settingsBatteryNavLabel;
+
+  /// Title of Settings › Battery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get settingsBatteryTitle;
+
+  /// Settings › Battery: shown while the Battery alerts module is off or missing the notification permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery alerts aren\'t running. Turn them on in Modules and allow notifications.'**
+  String get settingsBatteryModuleOffHint;
+
+  /// Settings › Battery: switch for the hot battery alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot battery'**
+  String get settingsBatteryHotLabel;
+
+  /// Settings › Battery: label above the temperature choices for the hot battery alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert from'**
+  String get settingsBatteryHotThresholdLabel;
+
+  /// Settings › Battery: switch for the alert when a plugged-in battery reaches a level.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged'**
+  String get settingsBatteryChargedLabel;
+
+  /// Settings › Battery: label above the battery level choices for the charged alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert at'**
+  String get settingsBatteryChargeLimitLabel;
+
+  /// Settings › Battery: one temperature choice.
+  ///
+  /// In en, this message translates to:
+  /// **'{celsius}°C'**
+  String settingsBatteryCelsiusOption(int celsius);
+
+  /// Settings › Battery: one battery level choice.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String settingsBatteryPercentOption(int percent);
+
+  /// Settings › Battery when the stored choices cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the battery settings.'**
+  String get settingsBatteryLoadError;
+
+  /// Settings › Battery: brief message when a change cannot be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the battery settings. Please try again.'**
+  String get settingsBatterySaveError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

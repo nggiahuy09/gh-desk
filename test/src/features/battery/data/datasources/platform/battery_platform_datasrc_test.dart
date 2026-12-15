@@ -5,9 +5,9 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/base/gateway/platform/pigeon/battery_api.g.dart';
-import 'package:gh_deck/src/features/battery/data/datasources/battery_platform_datasrc.dart';
+import 'package:gh_deck/src/features/battery/data/datasources/platform/battery_platform_datasrc.dart';
 
-import '../../../../../helpers/fake_battery_api.dart';
+import '../../../../../../helpers/fake_battery_api.dart';
 
 const _interval = Duration(seconds: 10);
 final _failure = PlatformException(code: 'channel-error');

@@ -7,7 +7,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/base/gateway/platform/pigeon/battery_api.g.dart';
 import 'package:gh_deck/di/di.dart';
-import 'package:gh_deck/src/features/battery/data/datasources/battery_platform_datasrc.dart';
+import 'package:gh_deck/src/features/battery/data/datasources/platform/battery_platform_datasrc.dart';
 import 'package:gh_deck/src/features/battery/data/repositories/battery_repo_impl.dart';
 import 'package:gh_deck/src/features/battery/domain/entities/battery_charge_state_enum.dart';
 import 'package:gh_deck/src/features/battery/domain/entities/battery_entity.dart';
@@ -74,6 +74,59 @@ void main() {
     ]) {
       _runRepository(batterySnapshot(health: health), (_, _, results) => expect(_battery(results).health, expected));
     }
+  });
+
+  group('sharing', () {
+    test('every watcher shares one read, and a later one gets the latest reading at once', () {
+      fakeAsync((async) {
+        final api = FakeBatteryApi();
+        getIt.registerSingleton(BatteryPlatformDatasource(api));
+        final repository = BatteryRepositoryImpl();
+        final first = <Either<GDException, BatteryEntity>>[];
+        final second = <Either<GDException, BatteryEntity>>[];
+        final firstSubscription = repository.watchBattery().listen(first.add);
+        async.flushMicrotasks();
+
+        final secondSubscription = repository.watchBattery().listen(second.add);
+        async.flushMicrotasks();
+        expect(second, first);
+        expect(api.readCount, 1);
+
+        api.answer(batterySnapshot(level: 61));
+        async.elapse(const Duration(seconds: 15));
+        expect(api.readCount, 2);
+        expect(_battery(first).level, 61);
+        expect(_battery(second).level, 61);
+
+        unawaited(firstSubscription.cancel());
+        unawaited(secondSubscription.cancel());
+        async.flushMicrotasks();
+        expect(async.pendingTimers, isEmpty);
+        unawaited(getIt.reset());
+        async.flushMicrotasks();
+      }, initialTime: _start);
+    });
+
+    test('once every watcher is gone, the next one starts reading afresh', () {
+      fakeAsync((async) {
+        final api = FakeBatteryApi();
+        getIt.registerSingleton(BatteryPlatformDatasource(api));
+        final repository = BatteryRepositoryImpl();
+        unawaited(repository.watchBattery().listen((_) {}).cancel());
+        async.flushMicrotasks();
+
+        final results = <Either<GDException, BatteryEntity>>[];
+        final subscription = repository.watchBattery().listen(results.add);
+        async.flushMicrotasks();
+        expect(api.readCount, 2);
+        expect(results, hasLength(1));
+
+        unawaited(subscription.cancel());
+        async.flushMicrotasks();
+        unawaited(getIt.reset());
+        async.flushMicrotasks();
+      }, initialTime: _start);
+    });
   });
 
   group('pacing', () {
@@ -190,6 +243,30 @@ void main() {
         api.answer(_charging);
         async.elapse(const Duration(seconds: 15));
         expect(_battery(results).chargeState, BatteryChargeState.charging);
+        expect(_battery(results).fullAt, isNull);
+      });
+    });
+
+    test('is empty at 100% even while Android still reports charging and gives an estimate', () {
+      final snapshot = batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, chargeTimeRemainingMillis: 0, level: 100);
+      _runRepository(snapshot, (_, _, results) {
+        expect(_battery(results).chargeState, BatteryChargeState.charging);
+        expect(_battery(results).fullAt, isNull);
+      });
+    });
+
+    test("Android's kept estimate is dropped at 100% and not shown again below it", () {
+      const remaining = Duration(minutes: 10);
+      final charging = batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, chargeTimeRemainingMillis: remaining.inMilliseconds, level: 99);
+      _runRepository(charging, (async, api, results) {
+        expect(_battery(results).fullAt, isNotNull);
+
+        api.answer(batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, level: 100));
+        async.elapse(const Duration(seconds: 5));
+        expect(_battery(results).fullAt, isNull);
+
+        api.answer(batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, level: 99));
+        async.elapse(const Duration(seconds: 5));
         expect(_battery(results).fullAt, isNull);
       });
     });

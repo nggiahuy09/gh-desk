@@ -48,16 +48,17 @@ final class GDNotificationService {
     return await plugin.areNotificationsEnabled() ?? false;
   }
 
-  // A kind replaces its own notification still showing instead of adding a second one.
-  Future<void> show({required GDNotificationKind kind, required String body, required String title}) async {
+  // A kind replaces its own notification still showing instead of adding a second one. The text is built in the phone
+  // language, like the channel names, so it reads the same as the rest of the notification shade.
+  Future<void> show({required GDNotificationKind kind, required String Function(GDLocalizations strings) body, required String Function(GDLocalizations strings) title}) async {
     final plugin = _plugin;
     if (plugin == null) return;
     final strings = await _ensureSetUp(plugin);
     final channel = kind.channel;
     await plugin.show(
       id: kind.id,
-      title: title,
-      body: body,
+      title: title.call(strings),
+      body: body.call(strings),
       notificationDetails: AndroidNotificationDetails(
         channel.id,
         channel.name.call(strings),

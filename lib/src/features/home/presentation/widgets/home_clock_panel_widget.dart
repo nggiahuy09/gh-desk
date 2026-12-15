@@ -12,7 +12,7 @@ import '../../../../shared/helpers/layout/gd_layout.dart';
 import '../../../../shared/location/domain/entities/location_entity.dart';
 import '../../../../shared/permissions/domain/entities/permission_kind_enum.dart';
 import '../../../battery/domain/entities/battery_entity.dart';
-import '../../../battery/presentation/blocs/battery_bloc.dart';
+import '../../../battery/presentation/blocs/battery/battery_bloc.dart';
 import '../../../clock/presentation/blocs/clock_bloc.dart';
 import '../../../weather/domain/entities/air_quality_entity.dart';
 import '../../../weather/domain/entities/current_weather_entity.dart';

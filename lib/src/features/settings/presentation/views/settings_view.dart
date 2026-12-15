@@ -10,6 +10,7 @@ import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/feature_registry/domain/entities/feature_status_entity.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
 import '../blocs/settings_modules_bloc.dart';
+import '../widgets/settings_battery_section_widget.dart';
 import '../widgets/settings_display_section_widget.dart';
 import '../widgets/settings_weather_section_widget.dart';
 
@@ -62,6 +63,7 @@ final class _SettingsViewState extends State<SettingsView> {
                   _SettingsSection.modules => const _ModulesSection(),
                   _SettingsSection.display => const SettingsDisplaySectionWidget(),
                   _SettingsSection.weather => const SettingsWeatherSectionWidget(),
+                  _SettingsSection.battery => const SettingsBatterySectionWidget(),
                 },
               ),
             ),
@@ -112,6 +114,11 @@ final class _SettingsNav extends StatelessWidget {
                   label: strings.settingsWeatherNavLabel,
                   isSelected: section == _SettingsSection.weather,
                   onTap: () => onSectionTap.call(_SettingsSection.weather),
+                ),
+                _SettingsNavItem(
+                  label: strings.settingsBatteryNavLabel,
+                  isSelected: section == _SettingsSection.battery,
+                  onTap: () => onSectionTap.call(_SettingsSection.battery),
                 ),
               ],
             ),
@@ -297,4 +304,4 @@ final class _ModuleRow extends StatelessWidget {
   }
 }
 
-enum _SettingsSection { modules, display, weather }
+enum _SettingsSection { modules, display, weather, battery }

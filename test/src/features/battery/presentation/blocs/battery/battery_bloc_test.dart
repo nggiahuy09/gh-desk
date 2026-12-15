@@ -8,10 +8,10 @@ import 'package:gh_deck/src/features/battery/domain/entities/battery_charge_stat
 import 'package:gh_deck/src/features/battery/domain/entities/battery_entity.dart';
 import 'package:gh_deck/src/features/battery/domain/entities/battery_health_enum.dart';
 import 'package:gh_deck/src/features/battery/domain/repositories/battery_repo.dart';
-import 'package:gh_deck/src/features/battery/presentation/blocs/battery_bloc.dart';
+import 'package:gh_deck/src/features/battery/presentation/blocs/battery/battery_bloc.dart';
 import 'package:logging/logging.dart';
 
-import '../../../../../helpers/log_capture.dart';
+import '../../../../../../helpers/log_capture.dart';
 
 const _battery = BatteryEntity(chargeState: BatteryChargeState.discharging, health: BatteryHealth.good, fullAt: null, temperatureCelsius: 31.0, level: 62, isPresent: true);
 const _lower = BatteryEntity(chargeState: BatteryChargeState.discharging, health: BatteryHealth.good, fullAt: null, temperatureCelsius: 31.0, level: 61, isPresent: true);
