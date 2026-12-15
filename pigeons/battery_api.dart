@@ -27,7 +27,7 @@ class PlatformBatterySnapshot {
   // Null when the battery does not report it.
   double? temperatureCelsius;
 
-  // Android's own estimate until full (BatteryManager.computeChargeTimeRemaining, Android 9+); null when it has none.
+  // Android's own estimate until full (BatteryManager.computeChargeTimeRemaining, Android 9+), asked only while charging; null otherwise or when it has none.
   int? chargeTimeRemainingMillis;
 
   // Percent 0–100, rounded down like the system status bar; null when the battery does not report it.

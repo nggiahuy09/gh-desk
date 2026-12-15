@@ -17,18 +17,22 @@ class BatteryApiImpl(private val context: Context) : BatteryApi {
     override fun read(): PlatformBatterySnapshot {
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             ?: throw BatteryApiError("unavailable", "No battery broadcast received yet")
+        val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+        // Asked only while charging, as the Dart side reads it (an unreported plug counts): it is another binder call.
+        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING && plugged != 0
         return PlatformBatterySnapshot(
             health = health(intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)),
-            plug = plug(intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)),
-            status = status(intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)),
+            plug = plug(plugged),
+            status = status(status),
             temperatureCelsius = temperatureCelsius(intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)),
-            chargeTimeRemainingMillis = chargeTimeRemainingMillis(),
+            chargeTimeRemainingMillis = if (isCharging) chargeTimeRemainingMillis() else null,
             level = level(intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)),
             isPresent = intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true),
         )
     }
 
-    // -1 while discharging or when the system has too little data to tell.
+    // -1 when the system has too little data to tell.
     private fun chargeTimeRemainingMillis(): Long? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
         val millis = context.getSystemService(BatteryManager::class.java)?.computeChargeTimeRemaining() ?: return null
