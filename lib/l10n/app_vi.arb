@@ -129,5 +129,7 @@
   "citySearchNoResults": "Không tìm thấy nơi nào",
   "citySearchOfflineError": "Không kết nối được. Vui lòng kiểm tra mạng.",
   "citySearchUnavailableError": "Tìm kiếm đang không phản hồi. Vui lòng thử lại sau.",
-  "citySearchSaveError": "Không lưu được vị trí. Vui lòng thử lại."
+  "citySearchSaveError": "Không lưu được vị trí. Vui lòng thử lại.",
+  "notificationAlertsChannelName": "Cảnh báo",
+  "notificationAlertsChannelDescription": "Cảnh báo từ GH Deck, như pin quá nóng hoặc đã sạc đầy."
 }

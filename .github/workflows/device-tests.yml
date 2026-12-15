@@ -7,6 +7,7 @@ on:
     paths:
       - android/**
       - integration_test/**
+      - lib/base/gateway/notification/**
       - lib/base/gateway/platform/**
       - pigeons/**
       - tool/pigeon.dart
@@ -18,6 +19,7 @@ on:
     paths:
       - android/**
       - integration_test/**
+      - lib/base/gateway/notification/**
       - lib/base/gateway/platform/**
       - pigeons/**
       - tool/pigeon.dart

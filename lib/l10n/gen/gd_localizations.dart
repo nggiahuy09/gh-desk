@@ -871,6 +871,18 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save the place. Please try again.'**
   String get citySearchSaveError;
+
+  /// Name of the Android notification channel for warnings such as a hot battery; shown in the phone's notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get notificationAlertsChannelName;
+
+  /// Description of the Alerts notification channel, shown under its name in the phone's notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings from GH Deck, such as a hot or fully charged battery.'**
+  String get notificationAlertsChannelDescription;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

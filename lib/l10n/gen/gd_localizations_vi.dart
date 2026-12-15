@@ -476,4 +476,10 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get citySearchSaveError => 'Không lưu được vị trí. Vui lòng thử lại.';
+
+  @override
+  String get notificationAlertsChannelName => 'Cảnh báo';
+
+  @override
+  String get notificationAlertsChannelDescription => 'Cảnh báo từ GH Deck, như pin quá nóng hoặc đã sạc đầy.';
 }
