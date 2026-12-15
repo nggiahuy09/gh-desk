@@ -9,4 +9,9 @@ enum BatteryChargeState {
   unknown;
 
   bool get isCharging => this == BatteryChargeState.charging;
+
+  bool get isPluggedIn => switch (this) {
+    BatteryChargeState.charging || BatteryChargeState.full || BatteryChargeState.notCharging => true,
+    BatteryChargeState.discharging || BatteryChargeState.unknown => false,
+  };
 }
