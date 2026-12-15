@@ -244,6 +244,7 @@ data class PlatformBatterySnapshot (
   val plug: PlatformBatteryPlug,
   val status: PlatformBatteryStatus,
   val temperatureCelsius: Double? = null,
+  val chargeTimeRemainingMillis: Long? = null,
   val level: Long? = null,
   val isPresent: Boolean
 )
@@ -254,9 +255,10 @@ data class PlatformBatterySnapshot (
       val plug = pigeonVar_list[1] as PlatformBatteryPlug
       val status = pigeonVar_list[2] as PlatformBatteryStatus
       val temperatureCelsius = pigeonVar_list[3] as Double?
-      val level = pigeonVar_list[4] as Long?
-      val isPresent = pigeonVar_list[5] as Boolean
-      return PlatformBatterySnapshot(health, plug, status, temperatureCelsius, level, isPresent)
+      val chargeTimeRemainingMillis = pigeonVar_list[4] as Long?
+      val level = pigeonVar_list[5] as Long?
+      val isPresent = pigeonVar_list[6] as Boolean
+      return PlatformBatterySnapshot(health, plug, status, temperatureCelsius, chargeTimeRemainingMillis, level, isPresent)
     }
   }
   fun toList(): List<Any?> {
@@ -265,6 +267,7 @@ data class PlatformBatterySnapshot (
       plug,
       status,
       temperatureCelsius,
+      chargeTimeRemainingMillis,
       level,
       isPresent,
     )
@@ -277,7 +280,7 @@ data class PlatformBatterySnapshot (
       return true
     }
     val other = other as PlatformBatterySnapshot
-    return BatteryApiPigeonUtils.deepEquals(this.health, other.health) && BatteryApiPigeonUtils.deepEquals(this.plug, other.plug) && BatteryApiPigeonUtils.deepEquals(this.status, other.status) && BatteryApiPigeonUtils.deepEquals(this.temperatureCelsius, other.temperatureCelsius) && BatteryApiPigeonUtils.deepEquals(this.level, other.level) && BatteryApiPigeonUtils.deepEquals(this.isPresent, other.isPresent)
+    return BatteryApiPigeonUtils.deepEquals(this.health, other.health) && BatteryApiPigeonUtils.deepEquals(this.plug, other.plug) && BatteryApiPigeonUtils.deepEquals(this.status, other.status) && BatteryApiPigeonUtils.deepEquals(this.temperatureCelsius, other.temperatureCelsius) && BatteryApiPigeonUtils.deepEquals(this.chargeTimeRemainingMillis, other.chargeTimeRemainingMillis) && BatteryApiPigeonUtils.deepEquals(this.level, other.level) && BatteryApiPigeonUtils.deepEquals(this.isPresent, other.isPresent)
   }
 
   override fun hashCode(): Int {
@@ -286,6 +289,7 @@ data class PlatformBatterySnapshot (
     result = 31 * result + BatteryApiPigeonUtils.deepHash(this.plug)
     result = 31 * result + BatteryApiPigeonUtils.deepHash(this.status)
     result = 31 * result + BatteryApiPigeonUtils.deepHash(this.temperatureCelsius)
+    result = 31 * result + BatteryApiPigeonUtils.deepHash(this.chargeTimeRemainingMillis)
     result = 31 * result + BatteryApiPigeonUtils.deepHash(this.level)
     result = 31 * result + BatteryApiPigeonUtils.deepHash(this.isPresent)
     return result
