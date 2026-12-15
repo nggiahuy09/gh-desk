@@ -144,7 +144,7 @@ The shell (`lib/src/features/shell/`, route `GDRoutes.home`) is the swipeable lo
 
 - `PermissionKind` lists the permissions modules can need, each with its ARB label, title and body; `PermissionStatus` is `granted`, `denied` (the system pop-up can ask), `blocked` (only system Settings can grant it) or `unavailable`.
 - `PermissionRepository` checks, watches, requests and opens settings. `watch` checks again on every app resume and after each request, so a grant made in system Settings shows up when the user comes back.
-- The platform side is one `PermissionPlatformDatasource` per kind, passed to `PermissionPlatformDatasources` in `GDInjection`. A kind with no datasource is `unavailable`, so a module needing it never runs. The task that first needs a permission adds its datasource (usually over a Pigeon API) and registers it there.
+- The platform side is one `PermissionPlatformDatasource` per kind, passed to `PermissionPlatformDatasources` in `GDInjection`. A kind with no datasource is `unavailable`, so a module needing it never runs. The task that first needs a permission adds its datasource (usually over a Pigeon API) and registers it there. `location` (geolocator) and `postNotifications` (`GDNotificationService`) have one so far.
 - `PermissionGuidePage` (route `GDRoutes.permissionGuideOf(kind)`) shows the steps for one kind and pops `true` once it is granted, `false` when the user leaves; opened directly it goes Home.
 
 ## Time

@@ -30,6 +30,7 @@ Clean Architecture with feature-driven modules and BLoC.
 | Current time       | clock ^1.1.2, fake_async ^1.3.3 (dev)       | in use                            |
 | HTTP               | dio ^5.11.0 (`GDApiClient`, Open-Meteo)     | in use                            |
 | Location           | geolocator ^14.0.2 (coarse permission only) | in use (14.0.3+ needs Dart 3.10)  |
+| Notifications      | flutter_local_notifications ^20.1.0         | in use (21+ needs Flutter 3.38)   |
 | BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
 | Background         | flutter_foreground_task                     | planned, ask first                |
 
@@ -66,7 +67,7 @@ lib/
 │   ├── define/            # Constants, theme tokens, configs
 │   ├── domain/            # GDException, GDUseCase/GDStreamUseCase, GDRepository (guard)
 │   ├── extensions/        # Dart/bloc extensions (maybeAdd)
-│   ├── gateway/           # Clients for external systems: database, cache, platform (Pigeon), ble, api, display, background
+│   ├── gateway/           # Clients for external systems: database, cache, platform (Pigeon), ble, api, display, notification, background
 │   ├── logging/           # GDLogging, GDBlocObserver
 │   └── routes/            # GDRoutes, createRouter
 ├── di/                    # getIt (di.dart), GDInjection.inject() (injection.dart)
@@ -110,7 +111,17 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - Host errors reach Dart as `PlatformException`. Only a feature's `{feature}_platform_datasrc.dart` calls a generated API; the repository's `guard` turns errors into `Left`.
 - Each API gets an on-device test in `integration_test/pigeon/`, skipped on platforms with no host side yet. `fvm flutter test` does not run them; the `Device tests` workflow runs them on an Android emulator when native, Pigeon or integration test files change.
 - `PingApi` is the smoke test: the Kotlin side answers `pong`.
+- `AppSettingsApi.openNotificationSettings()` opens the app's notification settings (Android 8+) or its App info page, for a notification permission only Settings can grant again.
 - `BatteryApi.read()` returns a `PlatformBatterySnapshot` from Android's sticky `ACTION_BATTERY_CHANGED`, with no receiver left registered, so callers poll it. Level is the status bar's rounded-down percent and temperature is °C; either is null when the battery does not report it. `status` keeps Android's `notCharging` (plugged in but held, e.g. by an 80% charge limit) apart from `discharging`. `health` is Android's health condition (good, overheat, cold…), not the "maximum capacity" percent ColorOS Settings shows, which normal apps cannot read. `plug` is `other` for a charger Android has no constant for (an OEM fast charger counts as plugged in) and `unknown` only when nothing is reported. `chargeTimeRemainingMillis` is Android's own estimate until full (`computeChargeTimeRemaining`, Android 9+), asked only while charging and null otherwise or when it has none. `isPresent` is false on a device with no battery. With no broadcast yet it throws `BatteryApiError('unavailable')`. The `Device tests` workflow fakes the emulator battery with `dumpsys battery set` and `adb emu power health`, then runs `battery_api_test.dart` with `--dart-define=GD_BATTERY_FIXTURE=true` to check every mapped value.
+
+## Notifications
+
+- `GDNotificationService` (`lib/base/gateway/notification/`) posts local notifications through flutter_local_notifications. It sets the plugin up and creates every `GDNotificationChannel` on first use, not at startup; a failed set-up is tried again on the next call. Off Android (no Android plugin) it is unsupported: it posts nothing and reports notifications off.
+- Channels: `alerts` (high importance) for warnings such as the battery ones. Android keeps the user's settings by channel id, so an id never changes once released. Channel names follow the phone language, since they show in Android's own settings.
+- The status bar icon is `android/app/src/main/res/drawable/ic_notification.xml`; Android draws it white.
+- The plugin needs core library desugaring (`isCoreLibraryDesugaringEnabled` and `desugar_jdk_libs` in `android/app/build.gradle.kts`). Its own manifest adds `POST_NOTIFICATIONS` and `VIBRATE`.
+- `NotificationPermissionPlatformDatasource` is the permission gate's datasource for `PermissionKind.postNotifications`. Notifications that are off read as denied; a refused request reads as blocked, because Android shows its pop-up twice at most (never before Android 13), so the guide then offers Settings.
+- Tests fake the plugin with `FakeNotificationPlugin` (`test/helpers/fake_notification_plugin.dart`), which extends `AndroidFlutterLocalNotificationsPlugin`. On a device, Android drops a notification silently until `POST_NOTIFICATIONS` is granted; `integration_test/notification/` checks the channel either way.
 
 ## Location
 
