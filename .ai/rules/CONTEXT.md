@@ -128,6 +128,7 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - `chargeState`: unplugged is always `discharging` (Android's status can stay `full` after unplugging); plugged in, or with no plug reported, Android's status decides.
 - `fullAt` while charging: Android's estimate first, kept through reads without one until charging stops, else `BatteryChargeEstimator`, the rate between the moments each new percent was first read (at least two percents, rises from the last 20 minutes but always the last three). It starts again when charging stops or the level drops, and is rounded to the minute.
 - `BatteryBloc` logs only the first failure of a run, since a platform with no battery API fails on every read.
+- The Home battery row (`_BatteryRow` in `home_clock_panel_widget.dart`) colours only what needs a look (`HomeStatusLevel.fromBatteryCharge` / `fromBatteryTemperature`): the level warn at 30% or less and error at 15% or less while discharging, ok when full on the charger; the caption warn from 40 °C and error from 45 °C or on Android's overheat, judged on the rounded temperature shown. Otherwise it keeps the canvas's uncoloured look. Loading, a failed read and a device with no battery show `--%`, dimmed.
 - Tests fake the platform with `FakeBatteryApi` (`test/helpers/fake_battery_api.dart`), which extends the generated `BatteryApi`; `batterySnapshot()` builds a reading.
 
 ## Plan Path Mapping
