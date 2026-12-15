@@ -115,14 +115,44 @@ class GDLocalizationsEn extends GDLocalizations {
   }
 
   @override
-  String homeBatteryChargingCaption(int temperature) {
-    return 'Charging · $temperature°C';
+  String homeBatteryCaption(String status, int temperature) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'charging': 'Charging',
+        'full': 'Full',
+        'notCharging': 'Not charging',
+        'other': 'On battery',
+      },
+    );
+    return '$_temp0 · $temperature°C';
   }
 
   @override
-  String homeBatteryDischargingCaption(int temperature) {
-    return 'On battery · $temperature°C';
+  String homeBatteryStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'charging': 'Charging',
+        'full': 'Full',
+        'notCharging': 'Not charging',
+        'other': 'On battery',
+      },
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get homeBatteryPercentPlaceholder => '--%';
+
+  @override
+  String get homeBatteryLoading => 'Reading the battery…';
+
+  @override
+  String get homeBatteryUnavailableError => 'Battery unavailable';
+
+  @override
+  String get homeBatteryMissing => 'No battery';
 
   @override
   String homeBatteryFullAt(String time) {

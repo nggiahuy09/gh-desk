@@ -115,14 +115,44 @@ class GDLocalizationsVi extends GDLocalizations {
   }
 
   @override
-  String homeBatteryChargingCaption(int temperature) {
-    return 'Đang sạc · $temperature°C';
+  String homeBatteryCaption(String status, int temperature) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'charging': 'Đang sạc',
+        'full': 'Đã đầy',
+        'notCharging': 'Không sạc',
+        'other': 'Đang dùng pin',
+      },
+    );
+    return '$_temp0 · $temperature°C';
   }
 
   @override
-  String homeBatteryDischargingCaption(int temperature) {
-    return 'Đang dùng pin · $temperature°C';
+  String homeBatteryStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'charging': 'Đang sạc',
+        'full': 'Đã đầy',
+        'notCharging': 'Không sạc',
+        'other': 'Đang dùng pin',
+      },
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get homeBatteryPercentPlaceholder => '--%';
+
+  @override
+  String get homeBatteryLoading => 'Đang đọc pin…';
+
+  @override
+  String get homeBatteryUnavailableError => 'Không đọc được pin';
+
+  @override
+  String get homeBatteryMissing => 'Máy không có pin';
 
   @override
   String homeBatteryFullAt(String time) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../battery/presentation/blocs/battery_bloc.dart';
 import '../../../clock/domain/entities/clock_precision_enum.dart';
 import '../../../clock/presentation/blocs/clock_bloc.dart';
 import '../../../weather/presentation/blocs/weather/weather_bloc.dart';
@@ -13,7 +14,7 @@ final class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-// Kept alive while another shell page shows, so the clock and weather keep going and coming back never shows them loading.
+// Kept alive while another shell page shows, so the clock, weather and battery keep going and coming back never shows them loading.
 final class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
@@ -25,6 +26,7 @@ final class _HomePageState extends State<HomePage> with AutomaticKeepAliveClient
       providers: [
         BlocProvider(create: (_) => ClockBloc(precision: ClockPrecision.minute)),
         BlocProvider(create: (_) => WeatherBloc()),
+        BlocProvider(create: (_) => BatteryBloc()),
       ],
       child: const HomeView(),
     );
