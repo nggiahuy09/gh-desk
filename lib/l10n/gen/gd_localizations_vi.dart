@@ -482,4 +482,63 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get notificationAlertsChannelDescription => 'Cảnh báo từ GH Deck, như pin quá nóng hoặc đã sạc đầy.';
+
+  @override
+  String get batteryAlertsModuleTitle => 'Cảnh báo pin';
+
+  @override
+  String get batteryHotAlertTitle => 'Pin đang nóng';
+
+  @override
+  String batteryHotAlertBody(int temperature) {
+    return '$temperature°C. Rút sạc hoặc để máy ở chỗ mát hơn.';
+  }
+
+  @override
+  String get batteryOverheatAlertBody => 'Android báo pin đang quá nhiệt. Rút sạc hoặc để máy ở chỗ mát hơn.';
+
+  @override
+  String batteryChargedAlertTitle(int percent) {
+    return 'Pin đã đạt $percent%';
+  }
+
+  @override
+  String get batteryChargedAlertBody => 'Có thể rút sạc.';
+
+  @override
+  String get settingsBatteryNavLabel => 'Pin';
+
+  @override
+  String get settingsBatteryTitle => 'Pin';
+
+  @override
+  String get settingsBatteryModuleOffHint => 'Bật Cảnh báo pin trong Tính năng để nhận các thông báo này.';
+
+  @override
+  String get settingsBatteryHotLabel => 'Pin nóng';
+
+  @override
+  String get settingsBatteryHotThresholdLabel => 'Báo từ';
+
+  @override
+  String get settingsBatteryChargedLabel => 'Sạc đủ';
+
+  @override
+  String get settingsBatteryChargeLimitLabel => 'Báo khi đạt';
+
+  @override
+  String settingsBatteryCelsiusOption(int celsius) {
+    return '$celsius°C';
+  }
+
+  @override
+  String settingsBatteryPercentOption(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get settingsBatteryLoadError => 'Không đọc được cài đặt pin.';
+
+  @override
+  String get settingsBatterySaveError => 'Không lưu được cài đặt pin. Vui lòng thử lại.';
 }

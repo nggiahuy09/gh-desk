@@ -685,5 +685,93 @@
   "notificationAlertsChannelDescription": "Warnings from GH Deck, such as a hot or fully charged battery.",
   "@notificationAlertsChannelDescription": {
     "description": "Description of the Alerts notification channel, shown under its name in the phone's notification settings."
+  },
+  "batteryAlertsModuleTitle": "Battery alerts",
+  "@batteryAlertsModuleTitle": {
+    "description": "Name of the Battery alerts module in Settings › Modules: notifications when the battery is hot or charged."
+  },
+  "batteryHotAlertTitle": "Battery is hot",
+  "@batteryHotAlertTitle": {
+    "description": "Notification title when the phone battery reaches the hot threshold the user picked."
+  },
+  "batteryHotAlertBody": "{temperature}°C. Unplug the charger or move the phone somewhere cooler.",
+  "@batteryHotAlertBody": {
+    "description": "Notification body for a hot battery, with its temperature.",
+    "placeholders": {
+      "temperature": {
+        "type": "int"
+      }
+    }
+  },
+  "batteryOverheatAlertBody": "Android reports the battery is overheating. Unplug the charger or move the phone somewhere cooler.",
+  "@batteryOverheatAlertBody": {
+    "description": "Notification body when Android reports the battery overheating but gives no temperature."
+  },
+  "batteryChargedAlertTitle": "Battery at {percent}%",
+  "@batteryChargedAlertTitle": {
+    "description": "Notification title when a plugged-in battery reaches the charge level the user picked.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "batteryChargedAlertBody": "You can unplug the charger.",
+  "@batteryChargedAlertBody": {
+    "description": "Notification body when the battery reached the charge level the user picked."
+  },
+  "settingsBatteryNavLabel": "Battery",
+  "@settingsBatteryNavLabel": {
+    "description": "Settings side menu item that opens the battery alert settings."
+  },
+  "settingsBatteryTitle": "Battery",
+  "@settingsBatteryTitle": {
+    "description": "Title of Settings › Battery."
+  },
+  "settingsBatteryModuleOffHint": "Turn on Battery alerts in Modules to get these notifications.",
+  "@settingsBatteryModuleOffHint": {
+    "description": "Settings › Battery: shown while the Battery alerts module is off or missing the notification permission."
+  },
+  "settingsBatteryHotLabel": "Hot battery",
+  "@settingsBatteryHotLabel": {
+    "description": "Settings › Battery: switch for the hot battery alert."
+  },
+  "settingsBatteryHotThresholdLabel": "Alert from",
+  "@settingsBatteryHotThresholdLabel": {
+    "description": "Settings › Battery: label above the temperature choices for the hot battery alert."
+  },
+  "settingsBatteryChargedLabel": "Charged",
+  "@settingsBatteryChargedLabel": {
+    "description": "Settings › Battery: switch for the alert when a plugged-in battery reaches a level."
+  },
+  "settingsBatteryChargeLimitLabel": "Alert at",
+  "@settingsBatteryChargeLimitLabel": {
+    "description": "Settings › Battery: label above the battery level choices for the charged alert."
+  },
+  "settingsBatteryCelsiusOption": "{celsius}°C",
+  "@settingsBatteryCelsiusOption": {
+    "description": "Settings › Battery: one temperature choice.",
+    "placeholders": {
+      "celsius": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBatteryPercentOption": "{percent}%",
+  "@settingsBatteryPercentOption": {
+    "description": "Settings › Battery: one battery level choice.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBatteryLoadError": "Couldn't read the battery settings.",
+  "@settingsBatteryLoadError": {
+    "description": "Settings › Battery when the stored choices cannot be read."
+  },
+  "settingsBatterySaveError": "Couldn't save the battery settings. Please try again.",
+  "@settingsBatterySaveError": {
+    "description": "Settings › Battery: brief message when a change cannot be saved."
   }
 }

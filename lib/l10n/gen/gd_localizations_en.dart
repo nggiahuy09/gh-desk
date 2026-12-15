@@ -483,4 +483,63 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get notificationAlertsChannelDescription => 'Warnings from GH Deck, such as a hot or fully charged battery.';
+
+  @override
+  String get batteryAlertsModuleTitle => 'Battery alerts';
+
+  @override
+  String get batteryHotAlertTitle => 'Battery is hot';
+
+  @override
+  String batteryHotAlertBody(int temperature) {
+    return '$temperature°C. Unplug the charger or move the phone somewhere cooler.';
+  }
+
+  @override
+  String get batteryOverheatAlertBody => 'Android reports the battery is overheating. Unplug the charger or move the phone somewhere cooler.';
+
+  @override
+  String batteryChargedAlertTitle(int percent) {
+    return 'Battery at $percent%';
+  }
+
+  @override
+  String get batteryChargedAlertBody => 'You can unplug the charger.';
+
+  @override
+  String get settingsBatteryNavLabel => 'Battery';
+
+  @override
+  String get settingsBatteryTitle => 'Battery';
+
+  @override
+  String get settingsBatteryModuleOffHint => 'Turn on Battery alerts in Modules to get these notifications.';
+
+  @override
+  String get settingsBatteryHotLabel => 'Hot battery';
+
+  @override
+  String get settingsBatteryHotThresholdLabel => 'Alert from';
+
+  @override
+  String get settingsBatteryChargedLabel => 'Charged';
+
+  @override
+  String get settingsBatteryChargeLimitLabel => 'Alert at';
+
+  @override
+  String settingsBatteryCelsiusOption(int celsius) {
+    return '$celsius°C';
+  }
+
+  @override
+  String settingsBatteryPercentOption(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get settingsBatteryLoadError => 'Couldn\'t read the battery settings.';
+
+  @override
+  String get settingsBatterySaveError => 'Couldn\'t save the battery settings. Please try again.';
 }

@@ -131,5 +131,22 @@
   "citySearchUnavailableError": "Tìm kiếm đang không phản hồi. Vui lòng thử lại sau.",
   "citySearchSaveError": "Không lưu được vị trí. Vui lòng thử lại.",
   "notificationAlertsChannelName": "Cảnh báo",
-  "notificationAlertsChannelDescription": "Cảnh báo từ GH Deck, như pin quá nóng hoặc đã sạc đầy."
+  "notificationAlertsChannelDescription": "Cảnh báo từ GH Deck, như pin quá nóng hoặc đã sạc đầy.",
+  "batteryAlertsModuleTitle": "Cảnh báo pin",
+  "batteryHotAlertTitle": "Pin đang nóng",
+  "batteryHotAlertBody": "{temperature}°C. Rút sạc hoặc để máy ở chỗ mát hơn.",
+  "batteryOverheatAlertBody": "Android báo pin đang quá nhiệt. Rút sạc hoặc để máy ở chỗ mát hơn.",
+  "batteryChargedAlertTitle": "Pin đã đạt {percent}%",
+  "batteryChargedAlertBody": "Có thể rút sạc.",
+  "settingsBatteryNavLabel": "Pin",
+  "settingsBatteryTitle": "Pin",
+  "settingsBatteryModuleOffHint": "Bật Cảnh báo pin trong Tính năng để nhận các thông báo này.",
+  "settingsBatteryHotLabel": "Pin nóng",
+  "settingsBatteryHotThresholdLabel": "Báo từ",
+  "settingsBatteryChargedLabel": "Sạc đủ",
+  "settingsBatteryChargeLimitLabel": "Báo khi đạt",
+  "settingsBatteryCelsiusOption": "{celsius}°C",
+  "settingsBatteryPercentOption": "{percent}%",
+  "settingsBatteryLoadError": "Không đọc được cài đặt pin.",
+  "settingsBatterySaveError": "Không lưu được cài đặt pin. Vui lòng thử lại."
 }
