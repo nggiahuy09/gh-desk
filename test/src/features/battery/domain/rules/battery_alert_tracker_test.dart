@@ -12,11 +12,12 @@ const _defaults = BatteryAlertPreferencesEntity();
 
 void main() {
   group('hot', () {
-    test('fires once when the battery reaches the threshold, not again while it stays hot', () {
+    // Judged on the whole degrees Home shows: 39.5 °C shows as 40°C.
+    test('fires once when the shown temperature reaches the threshold, not again while it stays hot', () {
       final tracker = BatteryAlertTracker();
 
-      expect(tracker.check(_battery(temperature: 39.9), _defaults), isEmpty);
-      expect(tracker.check(_battery(temperature: 40.0), _defaults), [BatteryAlert.hot]);
+      expect(tracker.check(_battery(temperature: 39.4), _defaults), isEmpty);
+      expect(tracker.check(_battery(temperature: 39.5), _defaults), [BatteryAlert.hot]);
       expect(tracker.check(_battery(temperature: 43.0), _defaults), isEmpty);
       expect(tracker.check(_battery(temperature: 40.5), _defaults), isEmpty);
     });
@@ -24,9 +25,9 @@ void main() {
     test('fires again only after cooling 2 °C below the threshold', () {
       final tracker = BatteryAlertTracker()..check(_battery(temperature: 41.0), _defaults);
 
-      expect(tracker.check(_battery(temperature: 38.1), _defaults), isEmpty);
-      expect(tracker.check(_battery(temperature: 40.0), _defaults), isEmpty, reason: 'not cooled enough to fire again');
-      expect(tracker.check(_battery(temperature: 37.9), _defaults), isEmpty);
+      expect(tracker.check(_battery(temperature: 37.5), _defaults), isEmpty);
+      expect(tracker.check(_battery(temperature: 40.0), _defaults), isEmpty, reason: '37.5 shows as 38°C: not cooled enough to fire again');
+      expect(tracker.check(_battery(temperature: 37.4), _defaults), isEmpty);
       expect(tracker.check(_battery(temperature: 40.2), _defaults), [BatteryAlert.hot]);
     });
 
@@ -34,8 +35,8 @@ void main() {
       const preferences = BatteryAlertPreferencesEntity(hotThreshold: BatteryHotThreshold.celsius45);
       final tracker = BatteryAlertTracker();
 
-      expect(tracker.check(_battery(temperature: 44.9), preferences), isEmpty);
-      expect(tracker.check(_battery(temperature: 45.0), preferences), [BatteryAlert.hot]);
+      expect(tracker.check(_battery(temperature: 44.4), preferences), isEmpty);
+      expect(tracker.check(_battery(temperature: 44.5), preferences), [BatteryAlert.hot]);
     });
 
     test("fires on Android's overheat whatever the temperature, even with none reported", () {
@@ -103,6 +104,16 @@ void main() {
 
       expect(BatteryAlertTracker().check(_battery(chargeState: BatteryChargeState.full, level: 100), off), isEmpty);
     });
+  });
+
+  test('starts from the alerts raised before, and says what is raised now', () {
+    final tracker = BatteryAlertTracker({BatteryAlert.hot, BatteryAlert.charged});
+
+    expect(tracker.check(_battery(chargeState: BatteryChargeState.full, level: 100, temperature: 41.0), _defaults), isEmpty);
+    expect(tracker.raised, {BatteryAlert.hot, BatteryAlert.charged});
+
+    tracker.check(_battery(level: 99, temperature: 30.0), _defaults);
+    expect(tracker.raised, isEmpty);
   });
 
   test('both fire from one reading, hot first', () {
