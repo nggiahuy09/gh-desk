@@ -7,7 +7,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/base/gateway/platform/pigeon/battery_api.g.dart';
 import 'package:gh_deck/di/di.dart';
-import 'package:gh_deck/src/features/battery/data/datasources/battery_platform_datasrc.dart';
+import 'package:gh_deck/src/features/battery/data/datasources/platform/battery_platform_datasrc.dart';
 import 'package:gh_deck/src/features/battery/data/repositories/battery_repo_impl.dart';
 import 'package:gh_deck/src/features/battery/domain/entities/battery_charge_state_enum.dart';
 import 'package:gh_deck/src/features/battery/domain/entities/battery_entity.dart';
@@ -190,6 +190,30 @@ void main() {
         api.answer(_charging);
         async.elapse(const Duration(seconds: 15));
         expect(_battery(results).chargeState, BatteryChargeState.charging);
+        expect(_battery(results).fullAt, isNull);
+      });
+    });
+
+    test('is empty at 100% even while Android still reports charging and gives an estimate', () {
+      final snapshot = batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, chargeTimeRemainingMillis: 0, level: 100);
+      _runRepository(snapshot, (_, _, results) {
+        expect(_battery(results).chargeState, BatteryChargeState.charging);
+        expect(_battery(results).fullAt, isNull);
+      });
+    });
+
+    test("Android's kept estimate is dropped at 100% and not shown again below it", () {
+      const remaining = Duration(minutes: 10);
+      final charging = batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, chargeTimeRemainingMillis: remaining.inMilliseconds, level: 99);
+      _runRepository(charging, (async, api, results) {
+        expect(_battery(results).fullAt, isNotNull);
+
+        api.answer(batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, level: 100));
+        async.elapse(const Duration(seconds: 5));
+        expect(_battery(results).fullAt, isNull);
+
+        api.answer(batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, level: 99));
+        async.elapse(const Duration(seconds: 5));
         expect(_battery(results).fullAt, isNull);
       });
     });

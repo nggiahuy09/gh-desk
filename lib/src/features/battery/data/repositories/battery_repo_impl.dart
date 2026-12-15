@@ -7,7 +7,7 @@ import '../../../../../base/gateway/platform/pigeon/battery_api.g.dart';
 import '../../../../../di/di.dart';
 import '../../domain/entities/battery_entity.dart';
 import '../../domain/repositories/battery_repo.dart';
-import '../datasources/battery_platform_datasrc.dart';
+import '../datasources/platform/battery_platform_datasrc.dart';
 import 'battery_charge_estimator.dart';
 import 'battery_repo_mapper.dart';
 
@@ -54,6 +54,11 @@ final class _FullAtTracker {
       return null;
     }
     final estimated = _estimator.estimateFullAt(now, snapshot.level);
+    // At 100% some phones still report charging while they top up: there is no full time left to show.
+    if ((snapshot.level ?? 0) >= 100) {
+      _lastAndroidFullAt = null;
+      return null;
+    }
     final remainingMillis = snapshot.chargeTimeRemainingMillis;
     if (remainingMillis != null) _lastAndroidFullAt = now.add(Duration(milliseconds: remainingMillis));
     return _lastAndroidFullAt ?? estimated;
