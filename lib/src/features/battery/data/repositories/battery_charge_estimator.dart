@@ -11,11 +11,11 @@ final class BatteryChargeEstimator {
   final _rises = <({DateTime at, int level})>[];
   int? _lastLevel;
 
-  // Call on every read; null while not charging, at 100% or before the level has gone up _minimumRise percents.
-  DateTime? estimateFullAt({required DateTime now, required int? level, required bool isCharging}) {
+  // Call on every read while charging; null at 100% or before the level has gone up _minimumRise percents.
+  DateTime? estimateFullAt(DateTime now, int? level) {
     final lastLevel = _lastLevel;
-    _lastLevel = isCharging ? level : null;
-    if (!isCharging || level == null || lastLevel == null || level < lastLevel) {
+    _lastLevel = level;
+    if (level == null || lastLevel == null || level < lastLevel) {
       _rises.clear();
       return null;
     }
@@ -30,5 +30,11 @@ final class BatteryChargeEstimator {
     final risen = last.level - first.level;
     if (risen < _minimumRise) return null;
     return last.at.add(last.at.difference(first.at) * ((100 - last.level) / risen));
+  }
+
+  // Call on every read while not charging: the next charge starts with no rises.
+  void reset() {
+    _rises.clear();
+    _lastLevel = null;
   }
 }

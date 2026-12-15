@@ -57,14 +57,19 @@ void main() {
   });
 
   test('starts again after charging stops, the level drops or is not reported', () {
-    for (final interruption in [(level: 52, isCharging: false), (level: 51, isCharging: true), (level: null, isCharging: true)]) {
+    final interruptions = <String, void Function(BatteryChargeEstimator estimator)>{
+      'charging stops': (estimator) => estimator.reset(),
+      'the level drops': (estimator) => expect(estimator.estimateFullAt(_start.add(const Duration(minutes: 4)), 51), isNull),
+      'no level': (estimator) => expect(estimator.estimateFullAt(_start.add(const Duration(minutes: 4)), null), isNull),
+    };
+    for (final MapEntry(key: name, value: interrupt) in interruptions.entries) {
       final estimator = BatteryChargeEstimator();
       for (final (minute, level) in [(0, 50), (1, 51), (2, 52), (3, 53)]) {
         _read(estimator, Duration(minutes: minute), level);
       }
-      expect(estimator.estimateFullAt(now: _start.add(const Duration(minutes: 4)), level: interruption.level, isCharging: interruption.isCharging), isNull);
-      expect(_read(estimator, const Duration(minutes: 5), 54), isNull, reason: '$interruption');
-      expect(_read(estimator, const Duration(minutes: 6), 55), isNull, reason: '$interruption');
+      interrupt.call(estimator);
+      expect(_read(estimator, const Duration(minutes: 5), 54), isNull, reason: name);
+      expect(_read(estimator, const Duration(minutes: 6), 55), isNull, reason: name);
     }
   });
 
@@ -77,4 +82,4 @@ void main() {
   });
 }
 
-DateTime? _read(BatteryChargeEstimator estimator, Duration sinceStart, int level) => estimator.estimateFullAt(now: _start.add(sinceStart), level: level, isCharging: true);
+DateTime? _read(BatteryChargeEstimator estimator, Duration sinceStart, int level) => estimator.estimateFullAt(_start.add(sinceStart), level);

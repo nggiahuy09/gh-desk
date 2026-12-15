@@ -16,14 +16,9 @@ final class BatteryRepositoryImpl extends BatteryRepository with GDRepository {
 
   static Duration _nextReadIn(PlatformBatterySnapshot? snapshot) => snapshot?.chargeState.isCharging ?? false ? _chargingReadInterval : _idleReadInterval;
 
-  // Android's estimate first; the rate seen across reads when it has none (no estimate yet, Android 8 or older, other platforms).
   // Rounded to the minute, as shown, so a value that moves by seconds on each read is not sent again.
-  static BatteryEntity _toDomain(PlatformBatterySnapshot snapshot, BatteryChargeEstimator estimator) {
-    final now = clock.now();
-    final isCharging = snapshot.chargeState.isCharging;
-    final estimated = estimator.estimateFullAt(now: now, level: snapshot.level, isCharging: isCharging);
-    final remainingMillis = snapshot.chargeTimeRemainingMillis;
-    final fullAt = !isCharging ? null : (remainingMillis == null ? estimated : now.add(Duration(milliseconds: remainingMillis)));
+  static BatteryEntity _toDomain(PlatformBatterySnapshot snapshot, _FullAtTracker tracker) {
+    final fullAt = tracker.fullAt(clock.now(), snapshot);
     return snapshot.toDomain(fullAt == null ? null : _toMinute(fullAt));
   }
 
@@ -38,8 +33,29 @@ final class BatteryRepositoryImpl extends BatteryRepository with GDRepository {
 
   @override
   Stream<Either<GDException, BatteryEntity>> watchBattery() {
-    final estimator = BatteryChargeEstimator();
+    final tracker = _FullAtTracker();
     // Distinct after guarding, so the same reading after a failure is sent again.
-    return guardStream(_platform.watch(_nextReadIn).map((snapshot) => _toDomain(snapshot, estimator))).distinct();
+    return guardStream(_platform.watch(_nextReadIn).map((snapshot) => _toDomain(snapshot, tracker))).distinct();
+  }
+}
+
+// One per watched stream. Android's estimate first, else the rate seen across reads (no estimate yet, Android 8 or older,
+// other platforms). Android's last estimate is kept through reads without one until charging stops, so the time does not
+// switch source on a ROM that answers only some reads.
+final class _FullAtTracker {
+  final _estimator = BatteryChargeEstimator();
+
+  DateTime? _lastAndroidFullAt;
+
+  DateTime? fullAt(DateTime now, PlatformBatterySnapshot snapshot) {
+    if (!snapshot.chargeState.isCharging) {
+      _estimator.reset();
+      _lastAndroidFullAt = null;
+      return null;
+    }
+    final estimated = _estimator.estimateFullAt(now, snapshot.level);
+    final remainingMillis = snapshot.chargeTimeRemainingMillis;
+    if (remainingMillis != null) _lastAndroidFullAt = now.add(Duration(milliseconds: remainingMillis));
+    return _lastAndroidFullAt ?? estimated;
   }
 }

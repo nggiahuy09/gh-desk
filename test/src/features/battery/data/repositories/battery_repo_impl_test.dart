@@ -177,6 +177,23 @@ void main() {
       });
     });
 
+    test("keeps Android's estimate through reads without one, until charging stops", () {
+      const remaining = Duration(hours: 1, minutes: 23, seconds: 40);
+      final snapshot = batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.charging, chargeTimeRemainingMillis: remaining.inMilliseconds);
+      _runRepository(snapshot, (async, api, results) {
+        api.answer(_charging);
+        async.elapse(const Duration(seconds: 5));
+        expect(_battery(results).fullAt, DateTime(2026, 12, 8, 11, 5));
+
+        api.answer(batterySnapshot());
+        async.elapse(const Duration(seconds: 5));
+        api.answer(_charging);
+        async.elapse(const Duration(seconds: 15));
+        expect(_battery(results).chargeState, BatteryChargeState.charging);
+        expect(_battery(results).fullAt, isNull);
+      });
+    });
+
     test('is empty while not charging, even if Android still gives an estimate', () {
       final snapshot = batterySnapshot(plug: PlatformBatteryPlug.ac, status: PlatformBatteryStatus.full, chargeTimeRemainingMillis: 0);
       _runRepository(snapshot, (_, _, results) => expect(_battery(results).fullAt, isNull));
