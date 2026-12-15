@@ -29,6 +29,21 @@ void main() {
     expect(await _datasourceOf(FakeNotificationPlugin()).request(), PermissionStatus.blocked);
   });
 
+  // The permission gate checks again right after every request; that check must not turn blocked back into denied.
+  test('after a refused request, off reads as blocked until notifications are on again', () async {
+    final plugin = FakeNotificationPlugin();
+    final datasource = _datasourceOf(plugin);
+
+    expect(await datasource.request(), PermissionStatus.blocked);
+    expect(await datasource.check(), PermissionStatus.blocked);
+
+    plugin.isEnabled = true;
+    expect(await datasource.check(), PermissionStatus.granted);
+
+    plugin.isEnabled = false;
+    expect(await datasource.check(), PermissionStatus.denied);
+  });
+
   test('opening settings opens the app notification settings', () async {
     final appSettings = _FakeAppSettingsApi();
 

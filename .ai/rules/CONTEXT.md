@@ -120,7 +120,7 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - Channels: `alerts` (high importance) for warnings such as the battery ones. Android keeps the user's settings by channel id, so an id never changes once released. Channel names follow the phone language, since they show in Android's own settings.
 - The status bar icon is `android/app/src/main/res/drawable/ic_notification.xml`; Android draws it white.
 - The plugin needs core library desugaring (`isCoreLibraryDesugaringEnabled` and `desugar_jdk_libs` in `android/app/build.gradle.kts`). Its own manifest adds `POST_NOTIFICATIONS` and `VIBRATE`.
-- `NotificationPermissionPlatformDatasource` is the permission gate's datasource for `PermissionKind.postNotifications`. Notifications that are off read as denied; a refused request reads as blocked, because Android shows its pop-up twice at most (never before Android 13), so the guide then offers Settings.
+- `NotificationPermissionPlatformDatasource` is the permission gate's datasource for `PermissionKind.postNotifications`. Notifications that are off read as denied; a refused request reads as blocked, and so does every check after it until notifications are on again (kept in memory, so it resets when the app restarts), because Android shows its pop-up twice at most (never before Android 13) and the gate checks again right after each request. The guide then offers Settings.
 - Tests fake the plugin with `FakeNotificationPlugin` (`test/helpers/fake_notification_plugin.dart`), which extends `AndroidFlutterLocalNotificationsPlugin`. On a device, Android drops a notification silently until `POST_NOTIFICATIONS` is granted; `integration_test/notification/` checks the channel either way.
 
 ## Location

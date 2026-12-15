@@ -18,6 +18,14 @@ final class FakeNotificationPlugin extends AndroidFlutterLocalNotificationsPlugi
 
   List<String> get calls => List.unmodifiable(_calls);
 
+  bool get isEnabled => _isEnabled;
+
+  // The user switches notifications on or off in Android Settings.
+  set isEnabled(bool value) {
+    _calls.add('settings:$value');
+    _isEnabled = value;
+  }
+
   List<AndroidNotificationChannel> get channels => List.unmodifiable(_channels);
 
   List<({AndroidNotificationDetails? details, String? body, String? title, int id})> get shown => List.unmodifiable(_shown);
