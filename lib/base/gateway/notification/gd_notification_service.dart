@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -9,12 +10,17 @@ import '../../../l10n/gd_strings.dart';
 // Posts local notifications on Android; on other platforms (no Android plugin) it posts nothing and reports them off.
 // The plugin is set up and the channels created on first use, not at startup.
 final class GDNotificationService {
-  GDNotificationService(this._plugin);
+  // locales defaults to the phone's, read through PlatformDispatcher so it also works in an engine with no widgets binding
+  // (a foreground service); tests pass their own.
+  GDNotificationService(this._plugin, [List<Locale> Function()? locales]) : _locales = locales ?? _phoneLocales;
 
   factory GDNotificationService.create() =>
       GDNotificationService(FlutterLocalNotificationsPlugin().resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>());
 
   final AndroidFlutterLocalNotificationsPlugin? _plugin;
+  final List<Locale> Function() _locales;
+
+  static List<Locale> _phoneLocales() => PlatformDispatcher.instance.locales;
 
   static final _log = Logger('Notifications');
   // A drawable in android/app/src/main/res/drawable; Android tints it white in the status bar.
@@ -32,21 +38,24 @@ final class GDNotificationService {
     return await plugin.areNotificationsEnabled() ?? false;
   }
 
-  // Shows the system pop-up when Android still allows it; returns whether notifications are on afterwards.
+  // Shows the system pop-up when Android still allows it; returns whether notifications are on afterwards. The plugin's own
+  // answer is only the runtime permission, which stays granted when the user switches the app's notifications off.
   Future<bool> requestPermission() async {
     final plugin = _plugin;
     if (plugin == null) return false;
     await _ensureSetUp(plugin);
-    return await plugin.requestNotificationsPermission() ?? false;
+    await plugin.requestNotificationsPermission();
+    return await plugin.areNotificationsEnabled() ?? false;
   }
 
-  // The same id replaces a notification still showing instead of adding a second one.
-  Future<void> show({required GDNotificationChannel channel, required String body, required String title, required int id}) async {
+  // A kind replaces its own notification still showing instead of adding a second one.
+  Future<void> show({required GDNotificationKind kind, required String body, required String title}) async {
     final plugin = _plugin;
     if (plugin == null) return;
     final strings = await _ensureSetUp(plugin);
+    final channel = kind.channel;
     await plugin.show(
-      id: id,
+      id: kind.id,
       title: title,
       body: body,
       notificationDetails: AndroidNotificationDetails(
@@ -72,7 +81,7 @@ final class GDNotificationService {
   // Channel names show in Android's own notification settings, so they follow the phone language.
   Future<GDLocalizations> _setUpPlugin(AndroidFlutterLocalNotificationsPlugin plugin) async {
     await plugin.initialize(settings: const AndroidInitializationSettings(_icon));
-    final strings = lookupGDLocalizations(basicLocaleListResolution(WidgetsBinding.instance.platformDispatcher.locales, GDLocalizations.supportedLocales));
+    final strings = lookupGDLocalizations(basicLocaleListResolution(_locales.call(), GDLocalizations.supportedLocales));
     for (final channel in GDNotificationChannel.values) {
       await plugin.createNotificationChannel(
         AndroidNotificationChannel(channel.id, channel.name.call(strings), description: channel.description.call(strings), importance: channel.importance),
@@ -85,14 +94,26 @@ final class GDNotificationService {
 
 // The channels the app posts to. Android keeps the user's settings per channel id, so an id never changes once released.
 enum GDNotificationChannel {
-  alerts('alerts', Importance.high, _alertsName, _alertsDescription);
+  alerts(id: 'alerts', importance: Importance.high, name: _alertsName, description: _alertsDescription);
 
-  const GDNotificationChannel(this.id, this.importance, this.name, this.description);
+  const GDNotificationChannel({required this.id, required this.importance, required this.name, required this.description});
 
   final String id;
   final Importance importance;
   final String Function(GDLocalizations strings) name;
   final String Function(GDLocalizations strings) description;
+}
+
+// Every notification the app posts, each with its own id, so one feature never replaces another's notification.
+// A new notification gets a new value here with the next free id.
+enum GDNotificationKind {
+  batteryHot(1, GDNotificationChannel.alerts),
+  batteryFull(2, GDNotificationChannel.alerts);
+
+  const GDNotificationKind(this.id, this.channel);
+
+  final int id;
+  final GDNotificationChannel channel;
 }
 
 String _alertsName(GDLocalizations strings) => strings.notificationAlertsChannelName;

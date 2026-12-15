@@ -3,8 +3,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // Android's notification plugin with no platform channel: records what was set up and shown, and answers with what the test set.
 final class FakeNotificationPlugin extends AndroidFlutterLocalNotificationsPlugin {
   // initializeFailure is thrown by the first initialize only, as a plugin failing once would.
-  FakeNotificationPlugin({Error? initializeFailure, bool isEnabled = false, bool isEnabledAfterRequest = false})
+  // isPermissionGranted is what a request answers, the runtime permission alone; it defaults to isEnabledAfterRequest.
+  FakeNotificationPlugin({Error? initializeFailure, bool? isPermissionGranted, bool isEnabled = false, bool isEnabledAfterRequest = false})
     : _initializeFailure = initializeFailure,
+      _isPermissionGranted = isPermissionGranted ?? isEnabledAfterRequest,
       _isEnabled = isEnabled,
       _isEnabledAfterRequest = isEnabledAfterRequest;
 
@@ -12,6 +14,7 @@ final class FakeNotificationPlugin extends AndroidFlutterLocalNotificationsPlugi
   final _channels = <AndroidNotificationChannel>[];
   final _shown = <({AndroidNotificationDetails? details, String? body, String? title, int id})>[];
   final bool _isEnabledAfterRequest;
+  final bool _isPermissionGranted;
 
   Error? _initializeFailure;
   bool _isEnabled;
@@ -58,7 +61,8 @@ final class FakeNotificationPlugin extends AndroidFlutterLocalNotificationsPlugi
   @override
   Future<bool?> requestNotificationsPermission() async {
     _calls.add('requestNotificationsPermission');
-    return _isEnabled = _isEnabledAfterRequest;
+    _isEnabled = _isEnabledAfterRequest;
+    return _isPermissionGranted;
   }
 
   @override

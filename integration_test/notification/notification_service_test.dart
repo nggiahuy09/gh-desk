@@ -15,7 +15,7 @@ void main() {
       final service = GDNotificationService.create();
       expect(service.isSupported, isTrue);
 
-      await service.show(channel: GDNotificationChannel.alerts, body: 'Test notification from the GH Deck device tests.', title: 'GH Deck', id: 1);
+      await service.show(kind: GDNotificationKind.batteryHot, body: 'Test notification from the GH Deck device tests.', title: 'GH Deck');
 
       final channels = await FlutterLocalNotificationsPlugin().resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.getNotificationChannels();
       final alerts = channels?.singleWhere((channel) => channel.id == GDNotificationChannel.alerts.id);
