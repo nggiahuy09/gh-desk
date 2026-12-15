@@ -13,7 +13,7 @@ void main() {
 
     expect(await service.areEnabled(), isTrue);
     expect(await service.areEnabled(), isTrue);
-    await service.show(kind: GDNotificationKind.batteryHot, body: 'Body', title: 'Title');
+    await service.show(kind: GDNotificationKind.batteryHot, body: (_) => 'Body', title: (_) => 'Title');
 
     expect(plugin.calls, [
       'initialize:ic_notification',
@@ -47,7 +47,7 @@ void main() {
   test("shows a notification with its kind's id, on its kind's channel", () async {
     final plugin = FakeNotificationPlugin();
 
-    await GDNotificationService(plugin).show(kind: GDNotificationKind.batteryFull, body: 'Battery at 100%', title: 'Battery full');
+    await GDNotificationService(plugin).show(kind: GDNotificationKind.batteryFull, body: (_) => 'Battery at 100%', title: (_) => 'Battery full');
 
     final shown = plugin.shown.single;
     expect((shown.id, shown.title, shown.body), (2, 'Battery full', 'Battery at 100%'));
@@ -91,6 +91,6 @@ void main() {
     expect(service.isSupported, isFalse);
     expect(await service.areEnabled(), isFalse);
     expect(await service.requestPermission(), isFalse);
-    await service.show(kind: GDNotificationKind.batteryHot, body: 'Body', title: 'Title');
+    await service.show(kind: GDNotificationKind.batteryHot, body: (_) => 'Body', title: (_) => 'Title');
   });
 }
