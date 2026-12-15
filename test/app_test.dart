@@ -8,6 +8,7 @@ import 'package:gh_deck/src/shared/locale/domain/entities/locale_preference_enum
 import 'package:gh_deck/src/shared/locale/presentation/blocs/app_locale_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'helpers/fake_battery_repo.dart';
 import 'helpers/fake_clock_repo.dart';
 import 'helpers/fake_feature_registry.dart';
 import 'helpers/fake_locale_repo.dart';
@@ -22,6 +23,7 @@ void main() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
     registerWeatherRepositories();
+    registerBatteryRepository();
   });
 
   testWidgets('GHDeckApp boots on the home route before the language is read', (tester) async {

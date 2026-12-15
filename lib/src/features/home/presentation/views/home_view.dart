@@ -20,7 +20,7 @@ final class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layout = context.gdLayout;
-    final preview = HomePreviewData.sample;
+    const preview = HomePreviewData.sample;
 
     return SafeArea(
       child: Padding(
@@ -31,10 +31,10 @@ final class HomeView extends StatelessWidget {
           children: [
             SizedBox(
               width: layout.scaled(_clockPanelWidth),
-              child: HomeClockPanelWidget(preview: preview),
+              child: const HomeClockPanelWidget(preview: preview),
             ),
             VerticalDivider(color: context.gdColors.line, thickness: 1.0, width: 1.0),
-            Expanded(child: HomeInfoPanelWidget(preview: preview)),
+            const Expanded(child: HomeInfoPanelWidget(preview: preview)),
           ],
         ),
       ),

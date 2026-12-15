@@ -170,23 +170,42 @@
       }
     }
   },
-  "homeBatteryChargingCaption": "Charging · {temperature}°C",
-  "@homeBatteryChargingCaption": {
-    "description": "Home battery row while the phone charges, with the battery temperature.",
+  "homeBatteryCaption": "{status, select, charging{Charging} full{Full} notCharging{Not charging} other{On battery}} · {temperature}°C",
+  "@homeBatteryCaption": {
+    "description": "Home battery row: whether the phone charges, with the battery temperature. status is charging, full, notCharging (plugged in but held, e.g. by an 80% limit) or anything else for on battery.",
     "placeholders": {
+      "status": {
+        "type": "String"
+      },
       "temperature": {
         "type": "int"
       }
     }
   },
-  "homeBatteryDischargingCaption": "On battery · {temperature}°C",
-  "@homeBatteryDischargingCaption": {
-    "description": "Home battery row while the phone runs on battery, with the battery temperature.",
+  "homeBatteryStatus": "{status, select, charging{Charging} full{Full} notCharging{Not charging} other{On battery}}",
+  "@homeBatteryStatus": {
+    "description": "Home battery row when the battery reports no temperature: the same status as homeBatteryCaption, without it.",
     "placeholders": {
-      "temperature": {
-        "type": "int"
+      "status": {
+        "type": "String"
       }
     }
+  },
+  "homeBatteryPercentPlaceholder": "--%",
+  "@homeBatteryPercentPlaceholder": {
+    "description": "Home battery row: shown in place of the battery level while there is none."
+  },
+  "homeBatteryLoading": "Reading the battery…",
+  "@homeBatteryLoading": {
+    "description": "Home battery row before the first battery reading arrives."
+  },
+  "homeBatteryUnavailableError": "Battery unavailable",
+  "@homeBatteryUnavailableError": {
+    "description": "Home battery row when the battery cannot be read."
+  },
+  "homeBatteryMissing": "No battery",
+  "@homeBatteryMissing": {
+    "description": "Home battery row on a device without a battery (a TV box, some tablets on power)."
   },
   "homeBatteryFullAt": "Full ~{time}",
   "@homeBatteryFullAt": {

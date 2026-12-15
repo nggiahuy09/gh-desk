@@ -13,6 +13,7 @@ import 'package:gh_deck/src/shared/permissions/domain/entities/permission_status
 import 'package:gh_deck/src/shared/permissions/presentation/views/permission_guide_page.dart';
 
 import '../../../../../helpers/app_fonts.dart';
+import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
@@ -38,6 +39,7 @@ void main() {
     // The location guide a tap on the permission error opens reads it.
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository(), FakePermissionRepository({PermissionKind.location: PermissionStatus.denied}));
     registerClockRepository();
+    registerBatteryRepository();
   });
 
   testWidgets('the design weather shows its temperature, condition, city and AQI', (tester) async {

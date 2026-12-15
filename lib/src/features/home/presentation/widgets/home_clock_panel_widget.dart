@@ -11,6 +11,8 @@ import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
 import '../../../../shared/location/domain/entities/location_entity.dart';
 import '../../../../shared/permissions/domain/entities/permission_kind_enum.dart';
+import '../../../battery/domain/entities/battery_entity.dart';
+import '../../../battery/presentation/blocs/battery_bloc.dart';
 import '../../../clock/presentation/blocs/clock_bloc.dart';
 import '../../../weather/domain/entities/air_quality_entity.dart';
 import '../../../weather/domain/entities/current_weather_entity.dart';
@@ -28,7 +30,6 @@ final class HomeClockPanelWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.gdColors;
     final textStyles = context.gdTextStyles;
-    final formats = context.gdFormats;
     final strings = context.gdStrings;
     final secondary = textStyles.label.copyWith(color: colors.textSecondary, fontWeight: FontWeight.w400);
 
@@ -59,20 +60,13 @@ final class HomeClockPanelWidget extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: colors.line)),
           ),
-          child: Padding(
-            padding: const EdgeInsets.only(top: GDSpacing.m),
+          child: const Padding(
+            padding: EdgeInsets.only(top: GDSpacing.m),
             child: Column(
               spacing: GDSpacing.s,
               children: [
-                const _WeatherRow(),
-                _InfoRow(
-                  icon: preview.isCharging ? RemixIcons.battery_charge_line : RemixIcons.battery_line,
-                  trailing: preview.isCharging
-                      ? Text(strings.homeBatteryFullAt(formats.time(preview.batteryFullAt)), maxLines: 1, overflow: TextOverflow.ellipsis, style: secondary)
-                      : null,
-                  caption: preview.isCharging ? strings.homeBatteryChargingCaption(preview.batteryTemperature) : strings.homeBatteryDischargingCaption(preview.batteryTemperature),
-                  value: strings.homeBatteryPercentValue(preview.batteryPercent),
-                ),
+                _WeatherRow(),
+                _BatteryRow(),
               ],
             ),
           ),
@@ -216,6 +210,71 @@ final class _AirQualityText extends StatelessWidget {
   }
 }
 
+// The battery from the BatteryBloc HomePage provides: loading, unavailable, no battery, or the reading.
+final class _BatteryRow extends StatelessWidget {
+  const _BatteryRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.gdStrings;
+
+    return BlocBuilder<BatteryBloc, BatteryState>(
+      builder: (_, state) => switch (state) {
+        BatteryLoadingState() => _InfoRow(icon: RemixIcons.battery_line, caption: strings.homeBatteryLoading, value: strings.homeBatteryPercentPlaceholder, isDimmed: true),
+        BatteryUnavailableState() => _InfoRow(
+          icon: RemixIcons.battery_line,
+          caption: strings.homeBatteryUnavailableError,
+          value: strings.homeBatteryPercentPlaceholder,
+          isDimmed: true,
+        ),
+        BatteryLoadedState(:final battery) when !battery.isPresent => _InfoRow(
+          icon: RemixIcons.battery_line,
+          caption: strings.homeBatteryMissing,
+          value: strings.homeBatteryPercentPlaceholder,
+          isDimmed: true,
+        ),
+        BatteryLoadedState(:final battery) => _LoadedBatteryRow(battery: battery),
+      },
+    );
+  }
+}
+
+// Colour only where the battery needs a look (HomeStatusLevel): the level when low or full, the caption when hot.
+final class _LoadedBatteryRow extends StatelessWidget {
+  const _LoadedBatteryRow({required this.battery});
+
+  final BatteryEntity battery;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.gdColors;
+    final formats = context.gdFormats;
+    final strings = context.gdStrings;
+    final chargeLevel = HomeStatusLevel.fromBatteryCharge(battery);
+    final fullAt = battery.fullAt;
+    final level = battery.level;
+    // Picks the branch of the status select in homeBatteryCaption and homeBatteryStatus.
+    final status = battery.chargeState.name;
+    final temperature = battery.temperatureCelsius?.round();
+
+    return _InfoRow(
+      captionColor: HomeStatusLevel.fromBatteryTemperature(temperature, battery.health)?.colorIn(colors),
+      icon: battery.chargeState.isCharging ? RemixIcons.battery_charge_line : (chargeLevel == HomeStatusLevel.error ? RemixIcons.battery_low_line : RemixIcons.battery_line),
+      trailing: fullAt == null
+          ? null
+          : Text(
+              strings.homeBatteryFullAt(formats.time(fullAt)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.gdTextStyles.label.copyWith(color: colors.textSecondary, fontWeight: FontWeight.w400),
+            ),
+      valueColor: chargeLevel?.colorIn(colors),
+      caption: temperature == null ? strings.homeBatteryStatus(status) : strings.homeBatteryCaption(status, temperature),
+      value: level == null ? strings.homeBatteryPercentPlaceholder : strings.homeBatteryPercentValue(level),
+    );
+  }
+}
+
 // A status dot and its label.
 final class _DotLabel extends StatelessWidget {
   const _DotLabel({required this.color, required this.label});
@@ -247,13 +306,24 @@ final class _DotLabel extends StatelessWidget {
   }
 }
 
-// Icon, a serif value, a caption, and optional text at the far end; dimmed when the value is missing or stale.
+// Icon, a serif value, a caption, and optional text at the far end; dimmed when the value is missing or stale,
+// which wins over a status colour on the value.
 final class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.caption, required this.value, this.captionColor, this.trailing, this.isDimmed = false, this.onTap});
+  const _InfoRow({
+    required this.icon,
+    required this.caption,
+    required this.value,
+    this.captionColor,
+    this.trailing,
+    this.valueColor,
+    this.isDimmed = false,
+    this.onTap,
+  });
 
   final Color? captionColor;
   final IconData icon;
   final Widget? trailing;
+  final Color? valueColor;
   final String caption;
   final String value;
   final bool isDimmed;
@@ -270,7 +340,7 @@ final class _InfoRow extends StatelessWidget {
     final layout = context.gdLayout;
     // Small phones drop the trailing text, a secondary detail, so the caption keeps its room.
     final trailing = layout.breakpoint == GDLayoutBreakpoint.compact ? null : this.trailing;
-    final valueColor = isDimmed ? colors.textTertiary : colors.text;
+    final iconColor = isDimmed ? colors.textTertiary : colors.text;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -278,11 +348,11 @@ final class _InfoRow extends StatelessWidget {
       child: Row(
         spacing: GDSpacing.m,
         children: [
-          Icon(icon, color: valueColor, size: layout.scaled(_iconSize)),
+          Icon(icon, color: iconColor, size: layout.scaled(_iconSize)),
           Text(
             value,
             maxLines: 1,
-            style: textStyles.value.copyWith(color: valueColor, fontSize: layout.scaled(_valueFontSize), height: 1.0),
+            style: textStyles.value.copyWith(color: isDimmed ? iconColor : valueColor ?? iconColor, fontSize: layout.scaled(_valueFontSize), height: 1.0),
           ),
           Expanded(
             child: Text(

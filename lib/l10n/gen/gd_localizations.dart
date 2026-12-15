@@ -254,17 +254,41 @@ abstract class GDLocalizations {
   /// **'{percent}%'**
   String homeBatteryPercentValue(int percent);
 
-  /// Home battery row while the phone charges, with the battery temperature.
+  /// Home battery row: whether the phone charges, with the battery temperature. status is charging, full, notCharging (plugged in but held, e.g. by an 80% limit) or anything else for on battery.
   ///
   /// In en, this message translates to:
-  /// **'Charging · {temperature}°C'**
-  String homeBatteryChargingCaption(int temperature);
+  /// **'{status, select, charging{Charging} full{Full} notCharging{Not charging} other{On battery}} · {temperature}°C'**
+  String homeBatteryCaption(String status, int temperature);
 
-  /// Home battery row while the phone runs on battery, with the battery temperature.
+  /// Home battery row when the battery reports no temperature: the same status as homeBatteryCaption, without it.
   ///
   /// In en, this message translates to:
-  /// **'On battery · {temperature}°C'**
-  String homeBatteryDischargingCaption(int temperature);
+  /// **'{status, select, charging{Charging} full{Full} notCharging{Not charging} other{On battery}}'**
+  String homeBatteryStatus(String status);
+
+  /// Home battery row: shown in place of the battery level while there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'--%'**
+  String get homeBatteryPercentPlaceholder;
+
+  /// Home battery row before the first battery reading arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the battery…'**
+  String get homeBatteryLoading;
+
+  /// Home battery row when the battery cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery unavailable'**
+  String get homeBatteryUnavailableError;
+
+  /// Home battery row on a device without a battery (a TV box, some tablets on power).
+  ///
+  /// In en, this message translates to:
+  /// **'No battery'**
+  String get homeBatteryMissing;
 
   /// Home battery row while charging: the estimated time the battery is full, already formatted (09:41).
   ///

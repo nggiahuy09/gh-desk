@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../base/define/theme/gd_colors.dart';
+import '../../battery/domain/entities/battery_charge_state_enum.dart';
+import '../../battery/domain/entities/battery_entity.dart';
+import '../../battery/domain/entities/battery_health_enum.dart';
 
-// Fixed values the Home panels show until each feature feeds them its real data; the clock and weather are real.
+// Fixed values the Home panels show until each feature feeds them its real data; the clock, weather and battery are real.
 @immutable
 final class HomePreviewData {
   const HomePreviewData({
-    required this.batteryFullAt,
     required this.claudeResetsIn,
     required this.computerSeenAgo,
     required this.computerUptime,
@@ -21,24 +23,20 @@ final class HomePreviewData {
     required this.networkTodayGb,
     required this.waterGoalLiters,
     required this.waterLiters,
-    required this.batteryPercent,
-    required this.batteryTemperature,
     required this.claudePercent,
     required this.computerCpuPercent,
     required this.unreadCount,
     required this.waterGlassGoal,
     required this.waterGlasses,
-    required this.isCharging,
     required this.isComputerLinked,
   });
 
   // The values drawn on the design canvas.
-  static final sample = HomePreviewData(
-    batteryFullAt: DateTime(2026, 12, 8, 11, 5),
-    claudeResetsIn: const Duration(hours: 1, minutes: 52),
-    computerSeenAgo: const Duration(seconds: 2),
-    computerUptime: const Duration(days: 3, hours: 4),
-    waterNextIn: const Duration(minutes: 24),
+  static const sample = HomePreviewData(
+    claudeResetsIn: Duration(hours: 1, minutes: 52),
+    computerSeenAgo: Duration(seconds: 2),
+    computerUptime: Duration(days: 3, hours: 4),
+    waterNextIn: Duration(minutes: 24),
     carrier: 'Viettel 5G',
     computerName: 'Mac mini',
     networkType: '5G',
@@ -49,18 +47,14 @@ final class HomePreviewData {
     networkTodayGb: 1.4,
     waterGoalLiters: 2.0,
     waterLiters: 1.25,
-    batteryPercent: 62,
-    batteryTemperature: 31,
     claudePercent: 68,
     computerCpuPercent: 23,
     unreadCount: 3,
     waterGlassGoal: 8,
     waterGlasses: 5,
-    isCharging: true,
     isComputerLinked: true,
   );
 
-  final DateTime batteryFullAt;
   final Duration claudeResetsIn;
   // Since the last data from the computer arrived.
   final Duration computerSeenAgo;
@@ -78,9 +72,6 @@ final class HomePreviewData {
   final double networkTodayGb;
   final double waterGoalLiters;
   final double waterLiters;
-  final int batteryPercent;
-  // Degrees Celsius.
-  final int batteryTemperature;
   // Share of the Claude 5-hour window used, 0–100.
   final int claudePercent;
   final int computerCpuPercent;
@@ -88,7 +79,6 @@ final class HomePreviewData {
   final int unreadCount;
   final int waterGlassGoal;
   final int waterGlasses;
-  final bool isCharging;
   final bool isComputerLinked;
 }
 
@@ -103,6 +93,23 @@ enum HomeStatusLevel {
     <= 50 => HomeStatusLevel.ok,
     <= 100 => HomeStatusLevel.warn,
     _ => HomeStatusLevel.error,
+  };
+
+  // The battery level is coloured only when it needs a look: running low on its own (warn at 30%, error at 15%),
+  // or full on the charger (ok). Null keeps the normal text colour.
+  static HomeStatusLevel? fromBatteryCharge(BatteryEntity battery) => switch ((battery.chargeState, battery.level)) {
+    (BatteryChargeState.full, _) => HomeStatusLevel.ok,
+    (BatteryChargeState.discharging, final level?) when level <= 15 => HomeStatusLevel.error,
+    (BatteryChargeState.discharging, final level?) when level <= 30 => HomeStatusLevel.warn,
+    _ => null,
+  };
+
+  // Warm from 40 °C, the blueprint's alert line; hot from 45 °C or when Android reports overheat. Null below.
+  static HomeStatusLevel? fromBatteryTemperature(int? celsius, BatteryHealth health) => switch ((celsius, health)) {
+    (_, BatteryHealth.overheat) => HomeStatusLevel.error,
+    (final celsius?, _) when celsius >= 45 => HomeStatusLevel.error,
+    (final celsius?, _) when celsius >= 40 => HomeStatusLevel.warn,
+    _ => null,
   };
 
   Color colorIn(GDColors colors) => switch (this) {

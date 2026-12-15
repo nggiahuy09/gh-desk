@@ -10,6 +10,7 @@ import 'package:gh_deck/src/features/weather/domain/entities/weather_city_entity
 import 'package:gh_deck/src/shared/location/domain/entities/location_entity.dart';
 
 import '../../../../../helpers/app_fonts.dart';
+import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
@@ -30,6 +31,7 @@ void main() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
     registerWeatherRepositories(location: location, weather: weather);
+    registerBatteryRepository();
   });
 
   testWidgets('before typing it offers only Use my location and asks for two letters', (tester) async {
