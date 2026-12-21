@@ -21,6 +21,9 @@ import '../src/features/clock/domain/repositories/clock_repo.dart';
 import '../src/features/onboarding/data/datasources/keep_alive_platform_datasrc.dart';
 import '../src/features/onboarding/data/repositories/keep_alive_repo_impl.dart';
 import '../src/features/onboarding/domain/repositories/keep_alive_repo.dart';
+import '../src/features/reminders/data/datasources/reminder_local_datasrc.dart';
+import '../src/features/reminders/data/repositories/reminder_repo_impl.dart';
+import '../src/features/reminders/domain/repositories/reminder_repo.dart';
 import '../src/features/weather/data/datasources/local/weather_local_datasrc.dart';
 import '../src/features/weather/data/datasources/local/weather_settings_local_datasrc.dart';
 import '../src/features/weather/data/datasources/remote/weather_remote_datasrc.dart';
@@ -86,6 +89,8 @@ abstract final class GDInjection {
       ..registerLazySingleton(() => BatteryAlertNotificationDatasource(getIt.get<GDNotificationService>()))
       ..registerLazySingleton<BatteryAlertRepository>(BatteryAlertRepositoryImpl.new)
       ..registerLazySingleton(KeepAlivePlatformDatasource.new)
-      ..registerLazySingleton<KeepAliveRepository>(KeepAliveRepositoryImpl.new);
+      ..registerLazySingleton<KeepAliveRepository>(KeepAliveRepositoryImpl.new)
+      ..registerLazySingleton(() => ReminderLocalDatasource(getIt.get<GDDatabase>()))
+      ..registerLazySingleton<ReminderRepository>(ReminderRepositoryImpl.new);
   }
 }
