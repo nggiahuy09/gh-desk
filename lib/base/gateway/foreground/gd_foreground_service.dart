@@ -82,10 +82,8 @@ final class _ForegroundStatusSubscription {
   }
 
   void _onTaskData(Object data) {
-    final status = GDForegroundStatus.fromTaskMessage(data);
-    if (status == null) return;
-    _revision++;
-    _controller.add(status);
+    if (GDForegroundStatus.fromTaskMessage(data) == null) return;
+    unawaited(_refresh());
   }
 
   void _dispose() {

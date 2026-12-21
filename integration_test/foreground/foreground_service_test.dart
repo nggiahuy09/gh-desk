@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/base/gateway/foreground/gd_foreground_service.dart';
 import 'package:gh_deck/base/gateway/foreground/gd_foreground_status.dart';
@@ -26,6 +28,16 @@ void main() {
 
     await service.start(channelName: 'Background service', notificationText: 'GH Deck is running', stopLabel: 'Stop');
     expect(await service.isRunning, isTrue);
+
+    final statuses = StreamIterator(service.watchStatus());
+    addTearDown(statuses.cancel);
+    expect(await statuses.moveNext(), isTrue);
+    expect(statuses.current, GDForegroundStatus.running);
+
+    FlutterForegroundTask.sendDataToMain(GDForegroundStatus.stopped.taskMessage);
+    expect(await statuses.moveNext(), isTrue);
+    expect(statuses.current, GDForegroundStatus.running);
+    await statuses.cancel();
 
     final stopped = expectLater(statusBloc.stream, emits(GDForegroundStatus.stopped));
     await service.stop();
