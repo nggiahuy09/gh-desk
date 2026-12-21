@@ -50,6 +50,9 @@ dependencies:
   # Bloc/Cubit state management and widgets
   flutter_bloc: ^9.1.2
 
+  # Android foreground service and its background Dart entry point.
+  flutter_foreground_task: ^9.2.2
+
   # Local notifications: channels, the POST_NOTIFICATIONS permission and alerts such as the battery ones (21+ needs Flutter 3.38)
   flutter_local_notifications: ^20.1.0
 

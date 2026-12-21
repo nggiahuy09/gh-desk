@@ -541,4 +541,13 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get settingsBatterySaveError => 'Không lưu được cài đặt pin. Vui lòng thử lại.';
+
+  @override
+  String get foregroundNotificationChannelName => 'Dịch vụ chạy nền';
+
+  @override
+  String get foregroundNotificationBody => 'GH Deck đang chạy nền';
+
+  @override
+  String get foregroundNotificationStopAction => 'Dừng';
 }

@@ -148,5 +148,8 @@
   "settingsBatteryCelsiusOption": "{celsius}°C",
   "settingsBatteryPercentOption": "{percent}%",
   "settingsBatteryLoadError": "Không đọc được cài đặt pin.",
-  "settingsBatterySaveError": "Không lưu được cài đặt pin. Vui lòng thử lại."
+  "settingsBatterySaveError": "Không lưu được cài đặt pin. Vui lòng thử lại.",
+  "foregroundNotificationChannelName": "Dịch vụ chạy nền",
+  "foregroundNotificationBody": "GH Deck đang chạy nền",
+  "foregroundNotificationStopAction": "Dừng"
 }

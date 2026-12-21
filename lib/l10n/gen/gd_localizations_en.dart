@@ -542,4 +542,13 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get settingsBatterySaveError => 'Couldn\'t save the battery settings. Please try again.';
+
+  @override
+  String get foregroundNotificationChannelName => 'Background service';
+
+  @override
+  String get foregroundNotificationBody => 'GH Deck is running in the background';
+
+  @override
+  String get foregroundNotificationStopAction => 'Stop';
 }

@@ -58,3 +58,9 @@ app.*.map.json
 /android/local.properties
 *.pem
 secrets/
+
+# Local export of the GH Deck planning doc (Blueprint + Implementation plan); the Claude Doc is the source of truth.
+/PLAN.md
+
+# Local copy of the flutter-commit skill (source: claude-skills repo / plugin).
+/.claude/skills/flutter-commit/
