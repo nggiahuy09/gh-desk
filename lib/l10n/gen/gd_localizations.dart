@@ -985,6 +985,24 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save the battery settings. Please try again.'**
   String get settingsBatterySaveError;
+
+  /// Android channel name for the foreground service.
+  ///
+  /// In en, this message translates to:
+  /// **'Background service'**
+  String get foregroundNotificationChannelName;
+
+  /// Text of the foreground service notification.
+  ///
+  /// In en, this message translates to:
+  /// **'GH Deck is running in the background'**
+  String get foregroundNotificationBody;
+
+  /// Action that stops the foreground service.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get foregroundNotificationStopAction;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

@@ -773,5 +773,17 @@
   "settingsBatterySaveError": "Couldn't save the battery settings. Please try again.",
   "@settingsBatterySaveError": {
     "description": "Settings › Battery: brief message when a change cannot be saved."
+  },
+  "foregroundNotificationChannelName": "Background service",
+  "@foregroundNotificationChannelName": {
+    "description": "Android channel name for the foreground service."
+  },
+  "foregroundNotificationBody": "GH Deck is running in the background",
+  "@foregroundNotificationBody": {
+    "description": "Text of the foreground service notification."
+  },
+  "foregroundNotificationStopAction": "Stop",
+  "@foregroundNotificationStopAction": {
+    "description": "Action that stops the foreground service."
   }
 }
