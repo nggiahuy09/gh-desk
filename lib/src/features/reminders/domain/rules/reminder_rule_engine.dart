@@ -18,14 +18,33 @@ abstract final class ReminderRuleEngine {
     final elapsed = after.difference(anchor);
     final intervals = elapsed.isNegative ? 1 : elapsed.inMicroseconds ~/ interval.inMicroseconds + 1;
     final tick = (after.isUtc ? anchor.toUtc() : anchor.toLocal()).add(interval * intervals);
-    if (hours == null || hours.containsMinute(_minuteOfDay(tick))) return tick;
+    if (hours == null) return tick;
 
-    // A tick in closed hours is deferred to the next opening.
-    var dayOffset = _minuteOfDay(tick) < hours.fromMinute ? 0 : 1;
-    while (true) {
-      final opening = _atMinute(tick, hours.fromMinute, dayOffset: dayOffset);
-      if (opening.isAfter(tick) && hours.containsMinute(_minuteOfDay(opening))) return opening;
-      dayOffset++;
+    // A closed-hours tick is still pending if its deferred opening has not passed.
+    if (intervals > 1 && !hours.containsMinute(_minuteOfDay(after))) {
+      final previousTick = tick.subtract(interval);
+      if (!hours.containsMinute(_minuteOfDay(previousTick))) {
+        final deferred = _nextOpening(previousTick, hours);
+        if (deferred.isAfter(after) && deferred.isBefore(tick)) return deferred;
+      }
+    }
+
+    return hours.containsMinute(_minuteOfDay(tick)) ? tick : _nextOpening(tick, hours);
+  }
+
+  static DateTime _nextOpening(DateTime closedAt, ReminderActiveHours hours) {
+    const minute = Duration(minutes: 1);
+    final lastMinuteBoundary = closedAt.subtract(
+      Duration(
+        seconds: closedAt.second,
+        milliseconds: closedAt.millisecond,
+        microseconds: closedAt.microsecond,
+      ),
+    );
+
+    // Follow elapsed minutes so a repeated local hour can open the window again.
+    for (var candidate = lastMinuteBoundary.add(minute); ; candidate = candidate.add(minute)) {
+      if (hours.containsMinute(_minuteOfDay(candidate))) return candidate;
     }
   }
 

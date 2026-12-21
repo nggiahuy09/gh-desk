@@ -29,6 +29,32 @@ void main() {
     );
   });
 
+  test('a deferred tick survives recalculation before the next opening', () {
+    final reminder = _reminder(IntervalReminderRule(90), hours: ReminderActiveHours(fromMinute: 480, toMinute: 1020));
+    final anchor = DateTime.utc(2026, 12, 20, 16);
+    expect(
+      ReminderRuleEngine.nextFire(reminder, after: DateTime.utc(2026, 12, 21, 7, 50), intervalAnchor: anchor),
+      DateTime.utc(2026, 12, 21, 8),
+    );
+    expect(
+      ReminderRuleEngine.nextFire(reminder, after: DateTime.utc(2026, 12, 21, 8), intervalAnchor: anchor),
+      DateTime.utc(2026, 12, 21, 8, 30),
+    );
+  });
+
+  final first145 = DateTime.utc(2026, 11, 1, 5, 45).toLocal();
+  final second100 = DateTime.utc(2026, 11, 1, 6).toLocal();
+  final hasRepeatedHour = first145.hour == 1 && second100.hour == 1 && first145.timeZoneOffset > second100.timeZoneOffset;
+
+  test(
+    'the repeated local hour can reopen a window on the same date',
+    () {
+      final reminder = _reminder(IntervalReminderRule(10), hours: ReminderActiveHours(fromMinute: 60, toMinute: 90));
+      expect(ReminderRuleEngine.nextFire(reminder, after: first145), second100);
+    },
+    skip: hasRepeatedHour ? false : 'Run with TZ=America/New_York to exercise the repeated local hour.',
+  );
+
   test('an interval due at the daytime closing boundary waits until the next opening', () {
     final reminder = _reminder(IntervalReminderRule(20), hours: ReminderActiveHours(fromMinute: 480, toMinute: 1020));
     expect(ReminderRuleEngine.nextFire(reminder, after: DateTime.utc(2026, 12, 31, 16, 40)), DateTime.utc(2027, 1, 1, 8));
