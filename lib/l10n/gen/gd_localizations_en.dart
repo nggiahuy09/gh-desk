@@ -551,4 +551,58 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get foregroundNotificationStopAction => 'Stop';
+
+  @override
+  String get keepAliveTitle => 'Keep GH Deck running';
+
+  @override
+  String get keepAliveBody => 'Set up background access so GH Deck can keep working when the screen is off. Tick the ColorOS steps after you change them.';
+
+  @override
+  String get keepAliveBatteryTitle => 'Battery optimization';
+
+  @override
+  String get keepAliveBatteryBody => 'Find GH Deck in battery optimization settings and choose Don’t optimize.';
+
+  @override
+  String get keepAliveBatteryEnabled => 'Battery optimization is off for GH Deck.';
+
+  @override
+  String get keepAliveAutoStartTitle => 'Auto launch';
+
+  @override
+  String get keepAliveAutoStartBody => 'Allow GH Deck to start automatically in ColorOS settings.';
+
+  @override
+  String get keepAliveAutoStartFallback => 'In ColorOS Settings, search for Auto launch and enable GH Deck. Menu names can vary by version.';
+
+  @override
+  String get keepAliveBackgroundTitle => 'Background activity';
+
+  @override
+  String get keepAliveBackgroundBody => 'Open GH Deck’s App info, then Battery usage, and allow background activity.';
+
+  @override
+  String get keepAliveRecentsTitle => 'Lock in Recents';
+
+  @override
+  String get keepAliveRecentsBody => 'Open Recents, then use the menu on the GH Deck card to lock it.';
+
+  @override
+  String get keepAliveOpenSettingsAction => 'Open battery settings';
+
+  @override
+  String get keepAliveOpenAutoStartAction => 'Open auto launch settings';
+
+  @override
+  String get keepAliveDoneAction => 'Done';
+
+  @override
+  String get keepAliveLaterAction => 'Do this later';
+
+  @override
+  String get keepAliveRetryAction => 'Retry';
+
+  @override
+  String get keepAliveError => 'Could not access device settings. Try again.';
 }

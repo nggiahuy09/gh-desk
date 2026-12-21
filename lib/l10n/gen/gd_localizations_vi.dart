@@ -550,4 +550,58 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get foregroundNotificationStopAction => 'Dừng';
+
+  @override
+  String get keepAliveTitle => 'Giữ GH Deck chạy nền';
+
+  @override
+  String get keepAliveBody => 'Thiết lập quyền chạy nền để GH Deck tiếp tục hoạt động khi màn hình tắt. Đánh dấu từng bước ColorOS sau khi thực hiện.';
+
+  @override
+  String get keepAliveBatteryTitle => 'Tối ưu pin';
+
+  @override
+  String get keepAliveBatteryBody => 'Tìm GH Deck trong phần tối ưu pin và chọn Không tối ưu hóa.';
+
+  @override
+  String get keepAliveBatteryEnabled => 'Đã tắt tối ưu pin cho GH Deck.';
+
+  @override
+  String get keepAliveAutoStartTitle => 'Tự khởi động';
+
+  @override
+  String get keepAliveAutoStartBody => 'Cho phép GH Deck tự khởi động trong cài đặt ColorOS.';
+
+  @override
+  String get keepAliveAutoStartFallback => 'Trong Cài đặt ColorOS, tìm Tự khởi động rồi bật GH Deck. Tên mục có thể khác tùy phiên bản.';
+
+  @override
+  String get keepAliveBackgroundTitle => 'Hoạt động nền';
+
+  @override
+  String get keepAliveBackgroundBody => 'Mở Thông tin ứng dụng của GH Deck, vào Mức sử dụng pin rồi cho phép hoạt động nền.';
+
+  @override
+  String get keepAliveRecentsTitle => 'Khóa trong đa nhiệm';
+
+  @override
+  String get keepAliveRecentsBody => 'Mở màn hình đa nhiệm rồi dùng menu trên thẻ GH Deck để khóa ứng dụng.';
+
+  @override
+  String get keepAliveOpenSettingsAction => 'Mở cài đặt pin';
+
+  @override
+  String get keepAliveOpenAutoStartAction => 'Mở cài đặt tự khởi động';
+
+  @override
+  String get keepAliveDoneAction => 'Xong';
+
+  @override
+  String get keepAliveLaterAction => 'Để sau';
+
+  @override
+  String get keepAliveRetryAction => 'Thử lại';
+
+  @override
+  String get keepAliveError => 'Không truy cập được cài đặt thiết bị. Hãy thử lại.';
 }

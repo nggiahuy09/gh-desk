@@ -195,6 +195,11 @@ final class _ModulesSection extends StatelessWidget {
                 strings.settingsModulesSummary(statuses.where((status) => status.isActive).length, statuses.length),
                 style: textStyles.label.copyWith(color: context.gdColors.textSecondary, fontWeight: FontWeight.w400),
               ),
+            if (GDRoutes.supportsKeepAlive)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(onPressed: () => context.push<void>(GDRoutes.keepAlive), child: Text(strings.keepAliveTitle)),
+              ),
             const SizedBox(height: GDSpacing.m),
             switch (state) {
               SettingsModulesLoadingState() => const SizedBox.shrink(),

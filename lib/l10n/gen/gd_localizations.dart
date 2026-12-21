@@ -1003,6 +1003,114 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Stop'**
   String get foregroundNotificationStopAction;
+
+  /// Keep-alive setup. Keep GH Deck running
+  ///
+  /// In en, this message translates to:
+  /// **'Keep GH Deck running'**
+  String get keepAliveTitle;
+
+  /// Keep-alive setup. Set up background access so GH Deck can keep working when the screen is off. Tick the ColorOS steps after you change them.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up background access so GH Deck can keep working when the screen is off. Tick the ColorOS steps after you change them.'**
+  String get keepAliveBody;
+
+  /// Keep-alive setup. Battery optimization
+  ///
+  /// In en, this message translates to:
+  /// **'Battery optimization'**
+  String get keepAliveBatteryTitle;
+
+  /// Keep-alive setup. Find GH Deck in battery optimization settings and choose Don’t optimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Find GH Deck in battery optimization settings and choose Don’t optimize.'**
+  String get keepAliveBatteryBody;
+
+  /// Keep-alive setup. Battery optimization is off for GH Deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery optimization is off for GH Deck.'**
+  String get keepAliveBatteryEnabled;
+
+  /// Keep-alive setup. Auto launch
+  ///
+  /// In en, this message translates to:
+  /// **'Auto launch'**
+  String get keepAliveAutoStartTitle;
+
+  /// Keep-alive setup. Allow GH Deck to start automatically in ColorOS settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow GH Deck to start automatically in ColorOS settings.'**
+  String get keepAliveAutoStartBody;
+
+  /// Keep-alive setup. In ColorOS Settings, search for Auto launch and enable GH Deck. Menu names can vary by version.
+  ///
+  /// In en, this message translates to:
+  /// **'In ColorOS Settings, search for Auto launch and enable GH Deck. Menu names can vary by version.'**
+  String get keepAliveAutoStartFallback;
+
+  /// Keep-alive setup. Background activity
+  ///
+  /// In en, this message translates to:
+  /// **'Background activity'**
+  String get keepAliveBackgroundTitle;
+
+  /// Keep-alive setup. Open GH Deck’s App info, then Battery usage, and allow background activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GH Deck’s App info, then Battery usage, and allow background activity.'**
+  String get keepAliveBackgroundBody;
+
+  /// Keep-alive setup. Lock in Recents
+  ///
+  /// In en, this message translates to:
+  /// **'Lock in Recents'**
+  String get keepAliveRecentsTitle;
+
+  /// Keep-alive setup. Open Recents, then use the menu on the GH Deck card to lock it.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Recents, then use the menu on the GH Deck card to lock it.'**
+  String get keepAliveRecentsBody;
+
+  /// Keep-alive setup. Open battery settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open battery settings'**
+  String get keepAliveOpenSettingsAction;
+
+  /// Keep-alive setup. Open auto launch settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open auto launch settings'**
+  String get keepAliveOpenAutoStartAction;
+
+  /// Keep-alive setup. Done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get keepAliveDoneAction;
+
+  /// Keep-alive setup. Do this later
+  ///
+  /// In en, this message translates to:
+  /// **'Do this later'**
+  String get keepAliveLaterAction;
+
+  /// Keep-alive setup. Retry
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get keepAliveRetryAction;
+
+  /// Keep-alive setup. Could not access device settings. Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access device settings. Try again.'**
+  String get keepAliveError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {
