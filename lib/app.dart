@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'base/define/theme/gd_theme.dart';
 import 'base/routes/router.dart';
 import 'l10n/gd_strings.dart';
+import 'src/features/onboarding/data/datasources/keep_alive_platform_datasrc.dart';
 import 'src/shared/foreground/presentation/blocs/foreground_status_bloc.dart';
 import 'src/shared/locale/presentation/blocs/app_locale_bloc.dart';
 
@@ -19,6 +21,27 @@ final class GHDeckApp extends StatefulWidget {
 
 final class _GHDeckAppState extends State<GHDeckApp> {
   late final GoRouter _router = createRouter(widget.initialLocation);
+
+  @override
+  void initState() {
+    super.initState();
+    if (KeepAlivePlatformDatasource.isSupported && widget.initialLocation == GDRoutes.home) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showKeepAliveIntro());
+    }
+  }
+
+  Future<void> _showKeepAliveIntro() async {
+    if (!mounted) return;
+    try {
+      final status = await KeepAlivePlatformDatasource().read();
+      if (!mounted || !status.isColorOs || status.isIntroDismissed) return;
+      if (_router.routerDelegate.currentConfiguration.lastOrNull?.route.path == GDRoutes.home) {
+        await _router.push<void>(GDRoutes.keepAlive);
+      }
+    } on PlatformException {
+      // Home remains usable if device settings cannot be read at startup.
+    }
+  }
 
   @override
   void dispose() {

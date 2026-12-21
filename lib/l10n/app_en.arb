@@ -785,5 +785,77 @@
   "foregroundNotificationStopAction": "Stop",
   "@foregroundNotificationStopAction": {
     "description": "Action that stops the foreground service."
+  },
+  "keepAliveTitle": "Keep GH Deck running",
+  "@keepAliveTitle": {
+    "description": "Keep-alive setup. Keep GH Deck running"
+  },
+  "keepAliveBody": "Set up background access so GH Deck can keep working when the screen is off. Tick the ColorOS steps after you change them.",
+  "@keepAliveBody": {
+    "description": "Keep-alive setup. Set up background access so GH Deck can keep working when the screen is off. Tick the ColorOS steps after you change them."
+  },
+  "keepAliveBatteryTitle": "Battery optimization",
+  "@keepAliveBatteryTitle": {
+    "description": "Keep-alive setup. Battery optimization"
+  },
+  "keepAliveBatteryBody": "Find GH Deck in battery optimization settings and choose Don’t optimize.",
+  "@keepAliveBatteryBody": {
+    "description": "Keep-alive setup. Find GH Deck in battery optimization settings and choose Don’t optimize."
+  },
+  "keepAliveBatteryEnabled": "Battery optimization is off for GH Deck.",
+  "@keepAliveBatteryEnabled": {
+    "description": "Keep-alive setup. Battery optimization is off for GH Deck."
+  },
+  "keepAliveAutoStartTitle": "Auto launch",
+  "@keepAliveAutoStartTitle": {
+    "description": "Keep-alive setup. Auto launch"
+  },
+  "keepAliveAutoStartBody": "Allow GH Deck to start automatically in ColorOS settings.",
+  "@keepAliveAutoStartBody": {
+    "description": "Keep-alive setup. Allow GH Deck to start automatically in ColorOS settings."
+  },
+  "keepAliveAutoStartFallback": "In ColorOS Settings, search for Auto launch and enable GH Deck. Menu names can vary by version.",
+  "@keepAliveAutoStartFallback": {
+    "description": "Keep-alive setup. In ColorOS Settings, search for Auto launch and enable GH Deck. Menu names can vary by version."
+  },
+  "keepAliveBackgroundTitle": "Background activity",
+  "@keepAliveBackgroundTitle": {
+    "description": "Keep-alive setup. Background activity"
+  },
+  "keepAliveBackgroundBody": "Open GH Deck’s App info, then Battery usage, and allow background activity.",
+  "@keepAliveBackgroundBody": {
+    "description": "Keep-alive setup. Open GH Deck’s App info, then Battery usage, and allow background activity."
+  },
+  "keepAliveRecentsTitle": "Lock in Recents",
+  "@keepAliveRecentsTitle": {
+    "description": "Keep-alive setup. Lock in Recents"
+  },
+  "keepAliveRecentsBody": "Open Recents, then use the menu on the GH Deck card to lock it.",
+  "@keepAliveRecentsBody": {
+    "description": "Keep-alive setup. Open Recents, then use the menu on the GH Deck card to lock it."
+  },
+  "keepAliveOpenSettingsAction": "Open battery settings",
+  "@keepAliveOpenSettingsAction": {
+    "description": "Keep-alive setup. Open battery settings"
+  },
+  "keepAliveOpenAutoStartAction": "Open auto launch settings",
+  "@keepAliveOpenAutoStartAction": {
+    "description": "Keep-alive setup. Open auto launch settings"
+  },
+  "keepAliveDoneAction": "Done",
+  "@keepAliveDoneAction": {
+    "description": "Keep-alive setup. Done"
+  },
+  "keepAliveLaterAction": "Do this later",
+  "@keepAliveLaterAction": {
+    "description": "Keep-alive setup. Do this later"
+  },
+  "keepAliveRetryAction": "Retry",
+  "@keepAliveRetryAction": {
+    "description": "Keep-alive setup. Retry"
+  },
+  "keepAliveError": "Could not access device settings. Try again.",
+  "@keepAliveError": {
+    "description": "Keep-alive setup. Could not access device settings. Try again."
   }
 }

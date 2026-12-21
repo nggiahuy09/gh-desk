@@ -9,6 +9,7 @@ import '../../../../../base/routes/router.dart';
 import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/feature_registry/domain/entities/feature_status_entity.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
+import '../../../onboarding/data/datasources/keep_alive_platform_datasrc.dart';
 import '../blocs/settings_modules_bloc.dart';
 import '../widgets/settings_battery_section_widget.dart';
 import '../widgets/settings_display_section_widget.dart';
@@ -194,6 +195,11 @@ final class _ModulesSection extends StatelessWidget {
               Text(
                 strings.settingsModulesSummary(statuses.where((status) => status.isActive).length, statuses.length),
                 style: textStyles.label.copyWith(color: context.gdColors.textSecondary, fontWeight: FontWeight.w400),
+              ),
+            if (KeepAlivePlatformDatasource.isSupported)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(onPressed: () => context.push<void>(GDRoutes.keepAlive), child: Text(strings.keepAliveTitle)),
               ),
             const SizedBox(height: GDSpacing.m),
             switch (state) {
