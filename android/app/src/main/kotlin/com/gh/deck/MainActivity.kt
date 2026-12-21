@@ -1,8 +1,10 @@
 package com.gh.deck
 
 import com.gh.deck.battery.BatteryApiImpl
+import com.gh.deck.keepalive.KeepAliveApiImpl
 import com.gh.deck.pigeon.AppSettingsApi
 import com.gh.deck.pigeon.BatteryApi
+import com.gh.deck.pigeon.KeepAliveApi
 import com.gh.deck.pigeon.PingApi
 import com.gh.deck.ping.PingApiImpl
 import com.gh.deck.settings.AppSettingsApiImpl
@@ -13,6 +15,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        KeepAliveApi.setUp(messenger, KeepAliveApiImpl(applicationContext))
         PingApi.setUp(messenger, PingApiImpl())
         BatteryApi.setUp(messenger, BatteryApiImpl(applicationContext))
         AppSettingsApi.setUp(messenger, AppSettingsApiImpl(applicationContext))
@@ -20,6 +23,7 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        KeepAliveApi.setUp(messenger, null)
         PingApi.setUp(messenger, null)
         BatteryApi.setUp(messenger, null)
         AppSettingsApi.setUp(messenger, null)
