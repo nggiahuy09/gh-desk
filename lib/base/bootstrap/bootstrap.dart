@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import '../../di/injection.dart';
 import '../define/theme/gd_fonts.dart';
 import '../gateway/display/gd_display_service.dart';
+import '../gateway/foreground/gd_foreground_service.dart';
 import '../logging/gd_bloc_observer.dart';
 import '../logging/gd_logging.dart';
 
@@ -26,6 +27,14 @@ void bootstrap(Widget Function() builder) {
       _log.info('Starting GH Deck');
       await GDDisplayService().start();
       runApp(builder.call());
+      if (const bool.fromEnvironment('GHD_FOREGROUND_SMOKE_TEST')) {
+        final isVietnamese = PlatformDispatcher.instance.locale.languageCode == 'vi';
+        await GDForegroundService().start(
+          channelName: isVietnamese ? 'Dịch vụ chạy nền' : 'Background service',
+          notificationText: isVietnamese ? 'GH Deck đang chạy nền' : 'GH Deck is running in the background',
+          stopLabel: isVietnamese ? 'Dừng' : 'Stop',
+        );
+      }
     }, reportZoneError),
   );
 }
