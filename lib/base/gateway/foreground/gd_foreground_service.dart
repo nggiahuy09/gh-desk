@@ -1,11 +1,24 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
+import 'gd_foreground_status.dart';
 import 'gd_foreground_task.dart';
 
 final class GDForegroundService {
   Future<bool> get isRunning async => Platform.isAndroid && await FlutterForegroundTask.isRunningService;
+
+  Stream<GDForegroundStatus> watchStatus() {
+    if (!Platform.isAndroid) return Stream.value(GDForegroundStatus.unsupported);
+
+    return Stream.multi((controller) => _ForegroundStatusSubscription(this, controller).start());
+  }
+
+  static void initializeStatusPort() {
+    if (Platform.isAndroid) FlutterForegroundTask.initCommunicationPort();
+  }
 
   Future<void> start({required String notificationText, required String channelName, required String stopLabel}) async {
     if (!Platform.isAndroid || await isRunning) return;
@@ -38,5 +51,44 @@ final class GDForegroundService {
 
     final result = await FlutterForegroundTask.stopService();
     if (result case ServiceRequestFailure(:final error)) throw StateError('Foreground service stop failed: $error');
+  }
+}
+
+final class _ForegroundStatusSubscription {
+  _ForegroundStatusSubscription(this._service, this._controller);
+
+  final GDForegroundService _service;
+  final MultiStreamController<GDForegroundStatus> _controller;
+  late final AppLifecycleListener _lifecycle;
+  int _revision = 0;
+
+  void start() {
+    FlutterForegroundTask.addTaskDataCallback(_onTaskData);
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _controller.onCancel = _dispose;
+    unawaited(_refresh());
+  }
+
+  Future<void> _refresh() async {
+    final request = ++_revision;
+    try {
+      final running = await _service.isRunning;
+      if (request == _revision && !_controller.isClosed) {
+        _controller.add(running ? GDForegroundStatus.running : GDForegroundStatus.stopped);
+      }
+    } on Object catch (error, stackTrace) {
+      if (request == _revision && !_controller.isClosed) _controller.addError(error, stackTrace);
+    }
+  }
+
+  void _onTaskData(Object data) {
+    if (GDForegroundStatus.fromTaskMessage(data) == null) return;
+    unawaited(_refresh());
+  }
+
+  void _dispose() {
+    _revision++;
+    _lifecycle.dispose();
+    FlutterForegroundTask.removeTaskDataCallback(_onTaskData);
   }
 }

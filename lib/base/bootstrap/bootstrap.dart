@@ -29,6 +29,7 @@ void bootstrap(Widget Function() builder) {
       installGlobalErrorHandlers();
       Bloc.observer = const GDBlocObserver();
       GDInjection.inject();
+      GDForegroundService.initializeStatusPort();
       _log.info('Starting GH Deck');
       await GDDisplayService().start();
       runApp(builder.call());

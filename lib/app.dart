@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'base/define/theme/gd_theme.dart';
 import 'base/routes/router.dart';
 import 'l10n/gd_strings.dart';
+import 'src/shared/foreground/presentation/blocs/foreground_status_bloc.dart';
 import 'src/shared/locale/presentation/blocs/app_locale_bloc.dart';
 
 final class GHDeckApp extends StatefulWidget {
@@ -26,8 +27,11 @@ final class _GHDeckAppState extends State<GHDeckApp> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => AppLocaleBloc(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => AppLocaleBloc()),
+      BlocProvider(create: (_) => ForegroundStatusBloc()),
+    ],
     // Shown at once in the phone language, so a slow or failing database never keeps the screen empty.
     child: BlocSelector<AppLocaleBloc, AppLocaleState, String?>(
       selector: (state) => state.preference.languageCode,
