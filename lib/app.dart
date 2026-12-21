@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart' show unit;
 import 'package:go_router/go_router.dart';
 
 import 'base/define/theme/gd_theme.dart';
 import 'base/routes/router.dart';
+import 'di/di.dart';
 import 'l10n/gd_strings.dart';
-import 'src/features/onboarding/data/datasources/keep_alive_platform_datasrc.dart';
+import 'src/features/onboarding/domain/repositories/keep_alive_repo.dart';
+import 'src/features/onboarding/domain/usecases/read_keep_alive_uc.dart';
 import 'src/shared/foreground/presentation/blocs/foreground_status_bloc.dart';
 import 'src/shared/locale/presentation/blocs/app_locale_bloc.dart';
 
@@ -25,21 +27,18 @@ final class _GHDeckAppState extends State<GHDeckApp> {
   @override
   void initState() {
     super.initState();
-    if (KeepAlivePlatformDatasource.isSupported && widget.initialLocation == GDRoutes.home) {
+    if (GDRoutes.supportsKeepAlive && widget.initialLocation == GDRoutes.home) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _showKeepAliveIntro());
     }
   }
 
   Future<void> _showKeepAliveIntro() async {
     if (!mounted) return;
-    try {
-      final status = await KeepAlivePlatformDatasource().read();
-      if (!mounted || !status.isColorOs || status.isIntroDismissed) return;
-      if (_router.routerDelegate.currentConfiguration.lastOrNull?.route.path == GDRoutes.home) {
-        await _router.push<void>(GDRoutes.keepAlive);
-      }
-    } on PlatformException {
-      // Home remains usable if device settings cannot be read at startup.
+    final result = await ReadKeepAliveUseCase(getIt.get<KeepAliveRepository>()).execute(unit);
+    final status = result.toNullable();
+    if (!mounted || status == null || !status.isColorOs || status.isIntroDismissed) return;
+    if (_router.routerDelegate.currentConfiguration.lastOrNull?.route.path == GDRoutes.home) {
+      await _router.push<void>(GDRoutes.keepAlive);
     }
   }
 

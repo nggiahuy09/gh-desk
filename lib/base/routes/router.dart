@@ -1,6 +1,7 @@
+import 'dart:io';
+
 import 'package:go_router/go_router.dart';
 
-import '../../src/features/onboarding/data/datasources/keep_alive_platform_datasrc.dart';
 import '../../src/features/onboarding/presentation/views/keep_alive_page.dart';
 import '../../src/features/settings/presentation/views/settings_page.dart';
 import '../../src/features/shell/presentation/views/shell_page.dart';
@@ -15,6 +16,8 @@ abstract final class GDRoutes {
   static const citySearch = '/settings/city';
   static const permissionGuide = '/permission/:kind';
 
+  static bool get supportsKeepAlive => Platform.isAndroid;
+
   static String permissionGuideOf(PermissionKind kind) => '/permission/${kind.name}';
 
   // A route with a kind the app does not know has no guide to show.
@@ -28,7 +31,7 @@ GoRouter createRouter([String initialLocation = GDRoutes.home]) => GoRouter(
     GoRoute(path: GDRoutes.settings, builder: (_, _) => const SettingsPage()),
     GoRoute(
       path: GDRoutes.keepAlive,
-      redirect: (_, _) => KeepAlivePlatformDatasource.isSupported ? null : GDRoutes.settings,
+      redirect: (_, _) => GDRoutes.supportsKeepAlive ? null : GDRoutes.settings,
       builder: (_, _) => const KeepAlivePage(),
     ),
     GoRoute(path: GDRoutes.citySearch, builder: (_, _) => const CitySearchPage()),
