@@ -14,6 +14,13 @@ final class RemindersDao extends DatabaseAccessor<GDDatabase> with _$RemindersDa
 
   Future<ReminderRow?> findById(int id) => (select(remindersTable)..where((row) => row.id.equals(id))).getSingleOrNull();
 
+  Future<bool> hasType(ReminderType type) async =>
+      await (select(remindersTable)
+            ..where((row) => row.type.equalsValue(type))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
   Future<int> insertReminder(RemindersTableCompanion reminder) => into(remindersTable).insert(reminder);
 
   Future<bool> updateReminder(ReminderRow reminder) => update(remindersTable).replace(reminder);
