@@ -84,13 +84,14 @@ jobs:
           target: google_apis
           arch: x86_64
           # The second run fakes the battery (USB, not charging, 42%, 41.5°C, overheat) and checks BatteryApi maps each value.
+          # Each line runs in its own shell, so a failed run lists its failed tests on the same line.
           script: |
-            flutter test integration_test -d emulator-5554
+            flutter test integration_test -d emulator-5554 --file-reporter "json:$RUNNER_TEMP/device.json" || { dart run tool/test_summary.dart "$RUNNER_TEMP/device.json"; exit 1; }
             adb emu power health overheat
             adb shell dumpsys battery unplug
             adb shell dumpsys battery set usb 1
             adb shell dumpsys battery set level 42
             adb shell dumpsys battery set temp 415
             adb shell dumpsys battery set status 4
-            flutter test integration_test/pigeon/battery_api_test.dart -d emulator-5554 --dart-define=GD_BATTERY_FIXTURE=true
+            flutter test integration_test/pigeon/battery_api_test.dart -d emulator-5554 --dart-define=GD_BATTERY_FIXTURE=true --file-reporter "json:$RUNNER_TEMP/battery.json" || { dart run tool/test_summary.dart "$RUNNER_TEMP/battery.json"; exit 1; }
             adb shell dumpsys battery reset
