@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
+import '../../bootstrap/foreground_bootstrap.dart';
 import 'gd_foreground_status.dart';
-import 'gd_foreground_task.dart';
 
 final class GDForegroundService {
   Future<bool> get isRunning async => Platform.isAndroid && await FlutterForegroundTask.isRunningService;
@@ -29,10 +29,8 @@ final class GDForegroundService {
         channelName: channelName,
       ),
       iosNotificationOptions: const IOSNotificationOptions(showNotification: false),
-      foregroundTaskOptions: ForegroundTaskOptions(
-        eventAction: ForegroundTaskEventAction.nothing(),
-        allowWakeLock: false,
-      ),
+      // The CPU stays awake (allowWakeLock, on by default): with the screen off, Dart timers stop while the phone sleeps.
+      foregroundTaskOptions: ForegroundTaskOptions(eventAction: ForegroundTaskEventAction.nothing()),
     );
 
     final result = await FlutterForegroundTask.startService(
