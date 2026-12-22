@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -34,44 +33,31 @@ void main() {
     expect(await _pragma(database, 'foreign_keys'), 1);
   });
 
-  test('a writeTransaction that reads first makes the other connection wait instead of failing', () async {
+  test('a writeTransaction keeps other connections from writing between its read and its write', () async {
     // Two connections to one file are the point here.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     addTearDown(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = false);
     final folder = await Directory.systemTemp.createTemp('gd_database_test');
     addTearDown(() => folder.delete(recursive: true));
     final file = File('${folder.path}/shared.sqlite');
-    final first = _openShared(file);
+    final first = _openWithoutWaiting(file);
     addTearDown(first.close);
     await first.settingsDao.write('count', 1);
-    final second = _openShared(file);
+    final second = _openWithoutWaiting(file);
     addTearDown(second.close);
-    await second.settingsDao.read('count', (json) => json as int);
 
-    final hasRead = Completer<void>();
-    final increment = first.writeTransaction(() async {
+    await first.writeTransaction(() async {
       final count = await first.settingsDao.read('count', (json) => json as int);
-      hasRead.complete();
-      // Long enough for the other connection's write to reach SQLite while this one is still open.
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await expectLater(second.settingsDao.write('count', 10), throwsA(isA<SqliteException>().having((error) => error.resultCode, 'resultCode', 5)));
       await first.settingsDao.write('count', count! + 1);
     });
-    await hasRead.future;
-    await second.settingsDao.write('other', true);
-    await increment;
 
     expect(await second.settingsDao.read('count', (json) => json as int), 2);
   });
 }
 
-// The settings GDDatabase.open gives each engine's connection, each in its own isolate as in the app.
-GDDatabase _openShared(File file) => GDDatabase(
-  NativeDatabase.createInBackground(
-    file,
-    setup: (database) => database
-      ..execute('PRAGMA busy_timeout = 5000')
-      ..execute('PRAGMA journal_mode = WAL'),
-  ),
-);
+// With no busy timeout a locked write fails at once, so no test depends on how long SQLite waits: in debug builds on Linux and
+// Android the Dart profiler's signals cut that wait short.
+GDDatabase _openWithoutWaiting(File file) => GDDatabase(NativeDatabase(file, setup: (database) => database.execute('PRAGMA journal_mode = WAL')));
 
 Future<Object?> _pragma(GDDatabase database, String name) async => (await database.customSelect('PRAGMA $name').getSingle()).data.values.single;
