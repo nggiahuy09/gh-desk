@@ -39,7 +39,12 @@ final class _FakeReminderRepository extends Fake implements ReminderRepository {
   Future<Either<GDException, ReminderSchedule>> readSchedule() async => Right(schedule);
 
   @override
-  Future<Either<GDException, List<ReminderFiringEntity>>> recordFirings(List<int> reminderIds, {required DateTime firedAt, required ReminderSchedule next}) async {
+  Future<Either<GDException, List<ReminderFiringEntity>>> recordFirings(
+    List<int> reminderIds, {
+    required ReminderSchedule current,
+    required ReminderSchedule next,
+    required DateTime firedAt,
+  }) async {
     writes++;
     schedule = next;
     return Right([for (final id in reminderIds) ReminderFiringEntity(firedAt: firedAt, logId: ++_lastLogId, reminderId: id)]);

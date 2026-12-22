@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 import '../../../../../base/gateway/database/gd_database.dart';
@@ -65,19 +66,25 @@ final class ReminderLocalDatasource {
 
   Future<Map<int, ReminderScheduleTimes>> readSchedule() async => await _database.settingsDao.read(_scheduleKey, _scheduleOf) ?? const {};
 
-  // Returns the new log id of each reminder that still exists.
-  Future<Map<int, int>> recordFirings(List<int> reminderIds, {required DateTime firedAt, required Map<int, ReminderScheduleTimes> schedule}) =>
-      _database.writeTransaction(() async {
-        await _database.settingsDao.write(_scheduleKey, {
-          for (final MapEntry(key: id, value: (:anchor, :dueAt)) in schedule.entries) '$id': {'anchor': anchor.microsecondsSinceEpoch, 'dueAt': dueAt.microsecondsSinceEpoch},
-        });
+  // Returns the new log id of each reminder that still exists, or nothing when the stored schedule is no longer current.
+  Future<Map<int, int>> recordFirings(
+    List<int> reminderIds, {
+    required Map<int, ReminderScheduleTimes> current,
+    required Map<int, ReminderScheduleTimes> next,
+    required DateTime firedAt,
+  }) => _database.writeTransaction(() async {
+    if (!mapEquals(await readSchedule(), current)) return const {};
 
-        final reminders = _database.remindersDao;
-        return {
-          for (final id in reminderIds)
-            if (await reminders.findById(id) != null) id: await reminders.logFired(id, firedAt),
-        };
-      });
+    await _database.settingsDao.write(_scheduleKey, {
+      for (final MapEntry(key: id, value: (:anchor, :dueAt)) in next.entries) '$id': {'anchor': anchor.microsecondsSinceEpoch, 'dueAt': dueAt.microsecondsSinceEpoch},
+    });
+
+    final reminders = _database.remindersDao;
+    return {
+      for (final id in reminderIds)
+        if (await reminders.findById(id) != null) id: await reminders.logFired(id, firedAt),
+    };
+  });
 
   Future<bool> _isSeeded() async => await _database.settingsDao.read(_seedKey, (json) => json as bool) ?? false;
 }

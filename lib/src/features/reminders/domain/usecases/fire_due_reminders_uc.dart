@@ -19,7 +19,7 @@ final class FireDueRemindersUseCase with GDUseCase<FireDueRemindersInput, FireDu
           final (:dueIds, :next) = schedule.advance(reminders, lastCheckAt: input.lastCheckAt, now: input.now);
           if (dueIds.isEmpty && next == schedule) return TaskEither.right(FireDueRemindersOutput(firings: const [], nextDueAt: next.nextDueAt));
 
-          return TaskEither(() => _repository.recordFirings(dueIds, firedAt: input.now, next: next)).map(
+          return TaskEither(() => _repository.recordFirings(dueIds, current: schedule, next: next, firedAt: input.now)).map(
             (firings) => FireDueRemindersOutput(firings: firings, nextDueAt: next.nextDueAt),
           );
         }),

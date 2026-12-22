@@ -3,6 +3,8 @@ import '../../../../../base/gateway/database/tables/reminders_table.dart' as sto
 import '../../domain/entities/reminder_active_hours.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/reminder_rule.dart';
+import '../../domain/rules/reminder_schedule.dart';
+import '../datasources/reminder_local_datasrc.dart';
 
 extension ReminderRowMapper on ReminderRow {
   ReminderEntity toDomain() {
@@ -44,4 +46,12 @@ extension ReminderEntityMapper on ReminderEntity {
       quietDuringFocus: isQuietDuringFocus,
     );
   }
+}
+
+extension ReminderScheduleTimesMapper on Map<int, ReminderScheduleTimes> {
+  ReminderSchedule toDomain() => ReminderSchedule(map((id, times) => MapEntry(id, ReminderScheduleEntry(anchor: times.anchor, dueAt: times.dueAt))));
+}
+
+extension ReminderScheduleMapper on ReminderSchedule {
+  Map<int, ReminderScheduleTimes> toTimes() => entries.map((id, entry) => MapEntry(id, (anchor: entry.anchor, dueAt: entry.dueAt)));
 }
