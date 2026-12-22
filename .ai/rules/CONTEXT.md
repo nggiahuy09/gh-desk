@@ -129,12 +129,15 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 
 - `GDForegroundService` (`lib/base/gateway/foreground/`) starts and stops the Android service and reports its status. It holds a CPU wake lock while it runs, because Dart timers stop while the phone sleeps with the screen off. For now only `--dart-define=GHD_FOREGROUND_SMOKE_TEST=true` starts it.
 - The service runs `startGDForegroundTask` (`lib/base/bootstrap/foreground_bootstrap.dart`) in its own Flutter engine, with its own `getIt`, logging and database connection. Android restarts it after the process is killed, with no UI engine beside it.
+- After a reboot it starts again by itself once the phone is unlocked (`autoRunOnBoot`; the plugin's manifest adds `RECEIVE_BOOT_COMPLETED` and the receiver), unless it was stopped through `stop()` or its notification. Android skips this for an app the user force-stopped, and ColorOS needs Auto Launch allowed (keep-alive guide). After an app update it starts when the app is opened: `autoRunOnMyPackageReplaced` stays off, because the service and the UI could then migrate the database at the same time.
+- The receiver and the UI can start it at the same moment, so two engines may run side by side for a short while. Whatever a job saves must be safe against that.
+- The app does not ask for exact alarms. The scheduler runs on timers under the wake lock; the plugin sets an alarm only to bring back a service that was cut off, and Android makes that one exact while the app is exempt from battery optimization (keep-alive guide).
 - Work inside it is a `GDForegroundJob`, listed in `startGDForegroundTask`. A job stores what it did before sending a message: messages reach the UI only while it is alive.
 
 ## Reminder Scheduler
 
 - `ReminderSchedulerJob` (`lib/src/features/reminders/background/`) checks at the next due time and at every whole minute; the minute check picks up reminders saved by the UI and a changed clock or time zone.
-- Each check runs `FireDueRemindersUseCase`: `ReminderSchedule.advance` (`domain/rules/`) decides what is due and when each reminder fires next, then the firings (`reminder_logs`) and the schedule (`reminders.schedule`) are saved in one transaction. A restarted service reads the schedule back, so intervals keep their cadence.
+- Each check runs `FireDueRemindersUseCase`: `ReminderSchedule.advance` (`domain/rules/`) decides what is due and when each reminder fires next, then the firings (`reminder_logs`) and the schedule (`reminders.schedule`) are saved in one transaction. A restarted service reads the schedule back, so intervals keep their cadence. The save goes through only if the stored schedule is still the one the check read, so two engines never fire the same reminder twice.
 - A firing seen up to 5 minutes late still fires, unless the active hours have closed since; later than that it is skipped. Each check also looks back to the last one that succeeded, so a reminder saved just before its first time still fires after a failed check.
 - Each firing is sent to the UI as a map with `event` = `ReminderSchedulerJob.firedEvent`, `logId`, `reminderId` and `firedAtMillis`. A UI that was not alive finds it in `reminder_logs` with no outcome.
 
