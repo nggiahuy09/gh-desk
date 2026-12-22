@@ -18,12 +18,13 @@ final class ReminderSchedule with Equatable {
   }
 
   // The due time to fire for now, or null when there is none.
-  static DateTime? _dueTimeOf(ReminderEntity reminder, ReminderScheduleEntry? entry, DateTime now) {
+  static DateTime? _dueTimeOf(ReminderEntity reminder, ReminderScheduleEntry? entry, {required DateTime lastCheckAt, required DateTime now}) {
+    // A firing seen late must not sound once the active hours have closed.
+    if (reminder.activeHours?.containsMinute(now.hour * 60 + now.minute) == false) return null;
     if (entry != null && _isStillDue(reminder, entry, now)) return entry.dueAt;
 
     // Saved since the last check with a time that has come in between, such as a daily time set to the next minute.
-    final lastCheck = now.subtract(checkInterval);
-    final after = entry == null || entry.anchor.isBefore(lastCheck) ? lastCheck : entry.anchor;
+    final after = entry == null || entry.anchor.isBefore(lastCheckAt) ? lastCheckAt : entry.anchor;
     final dueAt = ReminderRuleEngine.nextFire(reminder, after: after, intervalAnchor: entry?.anchor ?? now);
     return dueAt == null || dueAt.isAfter(now) ? null : dueAt;
   }
@@ -36,10 +37,7 @@ final class ReminderSchedule with Equatable {
     return expected != null && expected.isAtSameMomentAs(entry.dueAt);
   }
 
-  // advance must be called at least this often, or a reminder saved in between can miss its first time.
-  static const checkInterval = Duration(minutes: 1);
-
-  // A stored due time seen later than this is skipped: it no longer matches the moment it was for.
+  // A due time seen later than this is skipped: it no longer matches the moment it was for.
   static const maxLateness = Duration(minutes: 5);
 
   Map<int, ReminderScheduleEntry> get entries => Map.unmodifiable(_entries);
@@ -49,7 +47,10 @@ final class ReminderSchedule with Equatable {
   @override
   List<Object?> get props => [_entries];
 
-  ({List<int> dueIds, ReminderSchedule next}) advance(List<ReminderEntity> reminders, DateTime now) {
+  // lastCheckAt is the last time this ran and its result was saved, so a failed check in between loses nothing.
+  ({List<int> dueIds, ReminderSchedule next}) advance(List<ReminderEntity> reminders, {required DateTime lastCheckAt, required DateTime now}) {
+    final earliest = now.subtract(maxLateness);
+    final checkedFrom = lastCheckAt.isBefore(earliest) ? earliest : lastCheckAt;
     final dueIds = <int>[];
     final next = <int, ReminderScheduleEntry>{};
 
@@ -57,7 +58,7 @@ final class ReminderSchedule with Equatable {
       final stored = _entries[reminder.id];
       // An anchor far ahead means the clock was set back: start again rather than wait for that time to return.
       final entry = stored == null || stored.anchor.difference(now) > maxLateness ? null : stored;
-      final dueAt = _dueTimeOf(reminder, entry, now);
+      final dueAt = _dueTimeOf(reminder, entry, lastCheckAt: checkedFrom, now: now);
       if (dueAt != null) dueIds.add(reminder.id);
 
       final following = _entryOf(reminder, anchor: dueAt ?? entry?.anchor ?? now, now: now);

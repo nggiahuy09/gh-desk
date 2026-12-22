@@ -126,6 +126,23 @@ void main() {
     }, initialTime: _start);
   });
 
+  test('a reminder saved for a minute whose check failed fires at the next one', () {
+    fakeAsync((async) {
+      ReminderSchedulerJob().start(onMessage);
+      async.elapse(const Duration(seconds: 10));
+      repository
+        ..reminders = [ReminderEntity(rule: DailyReminderRule(9 * 60 + 1), type: ReminderType.custom, id: 7, title: 'Stretch')]
+        ..failure = GDUnknownException(StateError('locked'), StackTrace.empty);
+      async.elapse(const Duration(seconds: 31));
+      expect(repository.reads, 2);
+      expect(messages, isEmpty);
+
+      repository.failure = null;
+      async.elapse(const Duration(minutes: 1));
+      expect(messages, [(7, 1)]);
+    }, initialTime: _start);
+  });
+
   test('stop waits for the check under way and nothing runs after it', () {
     fakeAsync((async) {
       final pending = repository.pendingRead = Completer<void>();

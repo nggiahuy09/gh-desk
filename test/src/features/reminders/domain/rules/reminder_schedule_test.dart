@@ -11,7 +11,13 @@ ReminderEntity _interval(int minutes, {ReminderActiveHours? activeHours, bool is
 
 ReminderEntity _daily(int minuteOfDay) => ReminderEntity(rule: DailyReminderRule(minuteOfDay), type: ReminderType.bedtime, id: 2);
 
-ReminderSchedule _schedule(ReminderEntity reminder, DateTime now) => ReminderSchedule.empty.advance([reminder], now).next;
+ReminderSchedule _schedule(ReminderEntity reminder, DateTime now) => ReminderSchedule.empty.check([reminder], now).next;
+
+// A check one minute after the last one, unless the test says otherwise.
+extension on ReminderSchedule {
+  ({List<int> dueIds, ReminderSchedule next}) check(List<ReminderEntity> reminders, DateTime now, {DateTime? lastCheckAt}) =>
+      advance(reminders, lastCheckAt: lastCheckAt ?? now.subtract(const Duration(minutes: 1)), now: now);
+}
 
 void main() {
   test('a new interval counts from when it is first seen and keeps its cadence when it fires a little late', () {
@@ -19,11 +25,11 @@ void main() {
     final first = _schedule(water, _at(9, 10));
     expect(first.nextDueAt, _at(10, 10));
 
-    final early = first.advance([water], _at(10, 9, 59));
+    final early = first.check([water], _at(10, 9, 59));
     expect(early.dueIds, isEmpty);
     expect(early.next, first);
 
-    final late = first.advance([water], _at(10, 12));
+    final late = first.check([water], _at(10, 12));
     expect(late.dueIds, [1]);
     expect(late.next.entries[1], ReminderScheduleEntry(anchor: _at(10, 10), dueAt: _at(11, 10)));
   });
@@ -32,11 +38,11 @@ void main() {
     final water = _interval(60);
     final schedule = _schedule(water, _at(9, 10));
 
-    expect(schedule.advance([water], _at(10, 15)).dueIds, [1]);
-    final missed = schedule.advance([water], _at(10, 15, 1));
+    expect(schedule.check([water], _at(10, 15)).dueIds, [1]);
+    final missed = schedule.check([water], _at(10, 15, 1));
     expect(missed.dueIds, isEmpty);
     expect(missed.next.nextDueAt, _at(11, 10));
-    expect(schedule.advance([water], _at(13, 30)).next.nextDueAt, _at(14, 10));
+    expect(schedule.check([water], _at(13, 30)).next.nextDueAt, _at(14, 10));
   });
 
   test('a firing deferred to the opening of the active hours stays due there on every check', () {
@@ -46,31 +52,55 @@ void main() {
     );
     final night = ReminderSchedule({1: ReminderScheduleEntry(anchor: _at(5, 30), dueAt: _at(8))});
 
-    expect(night.advance([water], _at(7, 59)).next, night);
-    final opened = night.advance([water], _at(8));
+    expect(night.check([water], _at(7, 59)).next, night);
+    final opened = night.check([water], _at(8));
     expect(opened.dueIds, [1]);
     expect(opened.next.nextDueAt, _at(9));
+  });
+
+  test('a late firing stays silent once the active hours have closed', () {
+    final water = _interval(
+      60,
+      activeHours: ReminderActiveHours(fromMinute: 8 * 60, toMinute: 22 * 60),
+    );
+    final evening = ReminderSchedule({1: ReminderScheduleEntry(anchor: _at(20, 58), dueAt: _at(21, 58))});
+
+    expect(evening.check([water], _at(21, 59)).dueIds, [1]);
+    final closed = evening.check([water], _at(22, 2));
+    expect(closed.dueIds, isEmpty);
+    expect(closed.next.nextDueAt, DateTime(2026, 12, 23, 8));
+  });
+
+  test('a check looks back to the last one that succeeded, up to the lateness limit', () {
+    final daily = _daily(10 * 60 + 1);
+    final after = ReminderSchedule.empty.check([daily], _at(10, 2), lastCheckAt: _at(10));
+    expect(after.dueIds, [2]);
+    expect(after.next.nextDueAt, DateTime(2026, 12, 23, 10, 1));
+
+    expect(ReminderSchedule.empty.check([daily], _at(10, 5, 59), lastCheckAt: _at(9)).dueIds, [2]);
+    expect(ReminderSchedule.empty.check([daily], _at(10, 6), lastCheckAt: _at(9)).dueIds, isEmpty);
+    expect(ReminderSchedule.empty.check([daily], _at(10, 1, 40), lastCheckAt: _at(10, 1, 1)).dueIds, isEmpty);
   });
 
   test('an edited reminder does not fire at its old time', () {
     final schedule = _schedule(_daily(22 * 60), _at(21));
 
-    final edited = schedule.advance([_daily(23 * 60)], _at(22));
+    final edited = schedule.check([_daily(23 * 60)], _at(22));
     expect(edited.dueIds, isEmpty);
     expect(edited.next.nextDueAt, _at(23));
   });
 
   test('a daily time that came since the last check fires for a new or edited reminder, and one already past does not', () {
     final tomorrow = DateTime(2026, 12, 23, 9, 1);
-    final created = ReminderSchedule.empty.advance([_daily(9 * 60 + 1)], _at(9, 1));
+    final created = ReminderSchedule.empty.check([_daily(9 * 60 + 1)], _at(9, 1));
     expect(created.dueIds, [2]);
     expect(created.next.nextDueAt, tomorrow);
-    expect(created.next.advance([_daily(9 * 60 + 1)], _at(9, 1, 30)).dueIds, isEmpty);
+    expect(created.next.check([_daily(9 * 60 + 1)], _at(9, 1, 30)).dueIds, isEmpty);
 
-    final edited = _schedule(_daily(22 * 60), _at(8)).advance([_daily(9 * 60 + 1)], _at(9, 1));
+    final edited = _schedule(_daily(22 * 60), _at(8)).check([_daily(9 * 60 + 1)], _at(9, 1));
     expect(edited.dueIds, [2]);
 
-    final past = ReminderSchedule.empty.advance([_daily(9 * 60 + 1)], _at(9, 2));
+    final past = ReminderSchedule.empty.check([_daily(9 * 60 + 1)], _at(9, 2));
     expect(past.dueIds, isEmpty);
     expect(past.next.nextDueAt, tomorrow);
   });
@@ -78,31 +108,31 @@ void main() {
   test('switching off or deleting drops the entry, and switching on again starts a full interval', () {
     final schedule = _schedule(_interval(60), _at(9));
 
-    final off = schedule.advance([_interval(60, isEnabled: false)], _at(9, 30)).next;
+    final off = schedule.check([_interval(60, isEnabled: false)], _at(9, 30)).next;
     expect(off, ReminderSchedule.empty);
     expect(off.nextDueAt, isNull);
-    final deleted = schedule.advance(const [], _at(10));
+    final deleted = schedule.check(const [], _at(10));
     expect(deleted.dueIds, isEmpty);
     expect(deleted.next, ReminderSchedule.empty);
-    expect(off.advance([_interval(60)], _at(9, 40)).next.nextDueAt, _at(10, 40));
+    expect(off.check([_interval(60)], _at(9, 40)).next.nextDueAt, _at(10, 40));
   });
 
   test('a clock set back a little does not fire twice, and set back far starts again', () {
     final bedtime = _daily(22 * 60);
-    final fired = _schedule(bedtime, _at(21)).advance([bedtime], _at(22));
+    final fired = _schedule(bedtime, _at(21)).check([bedtime], _at(22));
     expect(fired.dueIds, [2]);
 
-    final corrected = fired.next.advance([bedtime], _at(21, 59, 58));
+    final corrected = fired.next.check([bedtime], _at(21, 59, 58));
     expect(corrected.dueIds, isEmpty);
     expect(corrected.next.nextDueAt, DateTime(2026, 12, 23, 22));
 
     final water = _interval(60);
     final future = ReminderSchedule({1: ReminderScheduleEntry(anchor: DateTime(2030), dueAt: DateTime(2030, 1, 1, 1))});
-    expect(future.advance([water], _at(9)).next.nextDueAt, _at(10));
+    expect(future.check([water], _at(9)).next.nextDueAt, _at(10));
   });
 
   test('nextDueAt is the earliest entry', () {
-    final next = ReminderSchedule.empty.advance([_interval(60), _daily(9 * 60 + 30)], _at(9)).next;
+    final next = ReminderSchedule.empty.check([_interval(60), _daily(9 * 60 + 30)], _at(9)).next;
     expect(next.entries.keys, [1, 2]);
     expect(next.nextDueAt, _at(9, 30));
   });
