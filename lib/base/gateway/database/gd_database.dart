@@ -26,7 +26,18 @@ part 'gd_database.g.dart';
 final class GDDatabase extends _$GDDatabase {
   GDDatabase(super.e);
 
-  GDDatabase.open() : super(driftDatabase(name: 'gh_deck'));
+  // The foreground service's engine opens the same file: WAL lets one connection read while the other writes, and a busy writer is waited for.
+  GDDatabase.open()
+    : super(
+        driftDatabase(
+          name: 'gh_deck',
+          native: DriftNativeOptions(
+            setup: (database) => database
+              ..execute('PRAGMA busy_timeout = 5000')
+              ..execute('PRAGMA journal_mode = WAL'),
+          ),
+        ),
+      );
 
   static Future<void> _from1To2(Migrator migrator, Schema2 schema) async {
     await migrator.createTable(schema.reminders);
