@@ -15,8 +15,14 @@ final class GDCacheStore {
   static final _log = Logger('Cache');
 
   // Null when the key was never written or its entry cannot be read back; an expired entry still comes back, marked stale.
-  // One transaction, so a write that lands while an unreadable entry is being dropped is not deleted with it.
-  Future<GDCacheEntry<T>?> read<T>(String key, T Function(Object json) decode) => _dao.transaction(() => _read(key, decode));
+  Future<GDCacheEntry<T>?> read<T>(String key, T Function(Object json) decode) async {
+    try {
+      return await _find(key, decode);
+    } on _UnreadableEntryException {
+      // Read again under the write lock, so a fresh entry written meanwhile is returned instead of dropped.
+      return _dao.attachedDatabase.writeTransaction(() => _findOrDrop(key, decode));
+    }
+  }
 
   // The TTL keeps whole seconds and must be at least one second.
   Future<void> write(String key, Object json, Duration ttl) async {
@@ -26,12 +32,12 @@ final class GDCacheStore {
 
   Future<bool> remove(String key) => _dao.remove(key);
 
-  Future<GDCacheEntry<T>?> _read<T>(String key, T Function(Object json) decode) async {
+  Future<GDCacheEntry<T>?> _find<T>(String key, T Function(Object json) decode) async {
     final CacheItemRow? row;
     try {
       row = await _dao.find(key);
     } on FormatException catch (error) {
-      return _drop(key, error);
+      throw _UnreadableEntryException(error.runtimeType);
     }
     if (row == null) return null;
 
@@ -39,7 +45,7 @@ final class GDCacheStore {
     try {
       value = decode.call(row.json);
     } on Object catch (error) {
-      return _drop(key, error);
+      throw _UnreadableEntryException(error.runtimeType);
     }
 
     // A fetch time ahead of now means the clock went back, so the age is unknown.
@@ -48,11 +54,14 @@ final class GDCacheStore {
     return GDCacheEntry(value, row.fetchedAt, isStale: isStale);
   }
 
-  // Logs the error type only: a FormatException message quotes the stored JSON.
-  Future<GDCacheEntry<T>?> _drop<T>(String key, Object error) async {
-    _log.warning('Dropped unreadable cache entry $key (${error.runtimeType})');
-    await _dao.remove(key);
-    return null;
+  Future<GDCacheEntry<T>?> _findOrDrop<T>(String key, T Function(Object json) decode) async {
+    try {
+      return await _find(key, decode);
+    } on _UnreadableEntryException catch (exception) {
+      _log.warning('Dropped unreadable cache entry $key (${exception.errorType})');
+      await _dao.remove(key);
+      return null;
+    }
   }
 }
 
@@ -66,4 +75,11 @@ final class GDCacheEntry<T> with Equatable {
 
   @override
   List<Object?> get props => [value, fetchedAt, isStale];
+}
+
+// Holds the error type only: a FormatException message quotes the stored JSON.
+final class _UnreadableEntryException implements Exception {
+  const _UnreadableEntryException(this.errorType);
+
+  final Type errorType;
 }

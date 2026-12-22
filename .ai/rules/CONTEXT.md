@@ -32,7 +32,7 @@ Clean Architecture with feature-driven modules and BLoC.
 | Location           | geolocator ^14.0.2 (coarse permission only) | in use (14.0.3+ needs Dart 3.10)  |
 | Notifications      | flutter_local_notifications ^20.1.0         | in use (21+ needs Flutter 3.38)   |
 | BLE                | flutter_blue_plus (phone is central)        | planned, ask first                |
-| Background         | flutter_foreground_task                     | planned, ask first                |
+| Background         | flutter_foreground_task ^9.2.2              | in use                            |
 
 Every package not marked "in use" or "approved" needs the user's OK before it is added.
 
@@ -67,7 +67,7 @@ lib/
 │   ├── define/            # Constants, theme tokens, configs
 │   ├── domain/            # GDException, GDUseCase/GDStreamUseCase, GDRepository (guard)
 │   ├── extensions/        # Dart/bloc extensions (maybeAdd)
-│   ├── gateway/           # Clients for external systems: database, cache, platform (Pigeon), ble, api, display, notification, background
+│   ├── gateway/           # Clients for external systems: database, cache, platform (Pigeon), ble, api, display, notification, foreground
 │   ├── logging/           # GDLogging, GDBlocObserver
 │   └── routes/            # GDRoutes, createRouter
 ├── di/                    # getIt (di.dart), GDInjection.inject() (injection.dart)
@@ -87,8 +87,9 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - `GDDatabase` (`lib/base/gateway/database/gd_database.dart`) lists every table and DAO; tables live in `tables/`, DAOs in `daos/`. Generated files are committed: `*.g.dart`, and from schema v2 `gd_database.steps.dart` and `test/drift/**/generated/`.
 - After changing a table or DAO: `fvm dart run build_runner build`. CI fails when generated code or the schema dump is stale.
 - Changing the schema: bump `schemaVersion`, run `fvm dart run build_runner build`, then `fvm dart run drift_dev make-migrations` (writes `drift_schemas/`, the step-by-step migration helper and migration tests from v2 on), then write the step in `onUpgrade`.
+- The UI's engine and the foreground service's engine each open their own connection to the same file (`GDDatabase.open`: WAL, 5 s busy timeout). In debug and profile builds on Android and Linux that wait ends after about 0.1 s, because SQLite counts its sleeps and the Dart profiler's signals cut each one short; keep write transactions short, and never test against the real wait. Drift streams do not see the other engine's writes, so code that must react to them reads again. A transaction that reads before it writes uses `GDDatabase.writeTransaction`, which takes the write lock first; a plain `transaction` fails at once with `database is locked` when the other engine writes after its read.
 - Tests open `GDDatabase(NativeDatabase.memory())`; on Linux this needs the system `libsqlite3-dev`.
-- `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`, `location.city`, `weather.preferences` with `unit` and `refreshMinutes`, `battery.alerts` with `isHotAlertOn`, `hotThresholdCelsius`, `isChargedAlertOn` and `chargeLimitPercent`, `battery.alerts.raised` with the names of the battery alerts raised and not yet ended); read, watch, watchManyJson (undecoded text per key), write and remove go through `SettingsDao`. Each `read`/`watch` passes a decoder that builds the typed value (`List<String>.from(json as List<Object?>)`), because JSON lists and maps decode as `dynamic`.
+- `settings` stores one JSON value per key (`feature.<id>.enabled`, `app.locale`, `location.city`, `weather.preferences` with `unit` and `refreshMinutes`, `battery.alerts` with `isHotAlertOn`, `hotThresholdCelsius`, `isChargedAlertOn` and `chargeLimitPercent`, `battery.alerts.raised` with the names of the battery alerts raised and not yet ended, `reminders.defaultsSeeded`, `reminders.schedule` with each reminder's `anchor` and `dueAt` in microseconds, by reminder id); read, watch, watchManyJson (undecoded text per key), write and remove go through `SettingsDao`. Each `read`/`watch` passes a decoder that builds the typed value (`List<String>.from(json as List<Object?>)`), because JSON lists and maps decode as `dynamic`.
 - `reminders` (`RemindersDao`): built-in types have a null title (the UI shows the localized name); the rule is `interval` (`interval_minutes`) or `daily` (`daily_at_minute`); times of day are minutes after midnight, and active hours with from > to run past midnight. CHECK constraints reject any other combination.
 - `reminder_logs` (`RemindersDao`): one row per firing; `outcome` (done, snoozed, skipped, missed) and `resolved_at` stay null until it is answered, and `resolveLog` changes only an unresolved log. Deleting a reminder deletes its logs.
 - `water_logs` (`WaterLogsDao`): one row per glass (ml > 0). Daily goal and glass size are `settings` keys.
@@ -124,6 +125,19 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - `NotificationPermissionPlatformDatasource` is the permission gate's datasource for `PermissionKind.postNotifications`. Notifications that are off read as denied, and a request answers whether they are on afterwards (Android's own answer is only the runtime permission, still granted when the user switched the app's notifications off); a refused request reads as blocked, and so does every check after it until notifications are on again (kept in memory, so it resets when the app restarts), because Android shows its pop-up twice at most (never before Android 13) and the gate checks again right after each request. The guide then offers Settings.
 - Tests fake the plugin with `FakeNotificationPlugin` (`test/helpers/fake_notification_plugin.dart`), which extends `AndroidFlutterLocalNotificationsPlugin`. On a device, Android drops a notification silently until `POST_NOTIFICATIONS` is granted; `integration_test/notification/` checks the channel either way.
 
+## Foreground Service
+
+- `GDForegroundService` (`lib/base/gateway/foreground/`) starts and stops the Android service and reports its status. It holds a CPU wake lock while it runs, because Dart timers stop while the phone sleeps with the screen off. For now only `--dart-define=GHD_FOREGROUND_SMOKE_TEST=true` starts it.
+- The service runs `startGDForegroundTask` (`lib/base/bootstrap/foreground_bootstrap.dart`) in its own Flutter engine, with its own `getIt`, logging and database connection. Android restarts it after the process is killed, with no UI engine beside it.
+- Work inside it is a `GDForegroundJob`, listed in `startGDForegroundTask`. A job stores what it did before sending a message: messages reach the UI only while it is alive.
+
+## Reminder Scheduler
+
+- `ReminderSchedulerJob` (`lib/src/features/reminders/background/`) checks at the next due time and at every whole minute; the minute check picks up reminders saved by the UI and a changed clock or time zone.
+- Each check runs `FireDueRemindersUseCase`: `ReminderSchedule.advance` (`domain/rules/`) decides what is due and when each reminder fires next, then the firings (`reminder_logs`) and the schedule (`reminders.schedule`) are saved in one transaction. A restarted service reads the schedule back, so intervals keep their cadence.
+- A firing seen up to 5 minutes late still fires, unless the active hours have closed since; later than that it is skipped. Each check also looks back to the last one that succeeded, so a reminder saved just before its first time still fires after a failed check.
+- Each firing is sent to the UI as a map with `event` = `ReminderSchedulerJob.firedEvent`, `logId`, `reminderId` and `firedAtMillis`. A UI that was not alive finds it in `reminder_logs` with no outcome.
+
 ## Location
 
 - `LocationRepository` (`lib/src/shared/location/`) gives the weather place: the city picked in Settings (`location.city` in `settings`, JSON name, latitude, longitude), or with none the phone's position. Removing the key goes back to the phone. `watchCity` sends each change, so Home and Settings › Weather update at once.
@@ -149,24 +163,25 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 
 The task plan was written before this layout. Read its paths as:
 
-| Plan path                                       | Path here                                                         |
-| ----------------------------------------------- | ----------------------------------------------------------------- |
-| `data/api/{name}/*`                             | `lib/base/gateway/api/` + feature `data/datasources/remote/`      |
-| `core/theme/*`                                  | `lib/base/define/theme/`                                          |
-| `core/display/*`                                | `lib/base/gateway/display/`                                       |
-| `core/layout/*`                                 | `lib/src/shared/helpers/layout/`                                  |
-| `core/result`, repository base                  | `lib/base/domain/` (`GDException`, `GDUseCase`, `GDRepository`)   |
-| `data/cache`, `CacheRepository`                 | `lib/base/gateway/cache/` (`GDCacheStore`, `GDCacheEntry`)        |
-| `core/features/*`                               | `lib/src/shared/feature_registry/`                                |
-| `core/permissions/*`                            | `lib/src/shared/permissions/`                                     |
-| `core/location/*`                               | `lib/src/shared/location/`                                        |
-| `data/db/*`, tables, DAOs                       | `lib/base/gateway/database/`; feature local datasources wrap DAOs |
-| Pigeon APIs, Kotlin bridges                     | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)     |
-| `services/*` (foreground, scheduler, ble, sync) | `lib/base/gateway/{background,ble}/`                              |
-| `protocol/*`                                    | `lib/base/gateway/ble/protocol/`                                  |
-| `app/shell/*`                                   | `lib/src/features/shell/`                                         |
-| `features/{name}/*`                             | `lib/src/features/{name}/`                                        |
-| provider, `ProviderScope`                       | Bloc/Cubit, `BlocProvider`                                        |
+| Plan path                            | Path here                                                         |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `data/api/{name}/*`                  | `lib/base/gateway/api/` + feature `data/datasources/remote/`      |
+| `core/theme/*`                       | `lib/base/define/theme/`                                          |
+| `core/display/*`                     | `lib/base/gateway/display/`                                       |
+| `core/layout/*`                      | `lib/src/shared/helpers/layout/`                                  |
+| `core/result`, repository base       | `lib/base/domain/` (`GDException`, `GDUseCase`, `GDRepository`)   |
+| `data/cache`, `CacheRepository`      | `lib/base/gateway/cache/` (`GDCacheStore`, `GDCacheEntry`)        |
+| `core/features/*`                    | `lib/src/shared/feature_registry/`                                |
+| `core/permissions/*`                 | `lib/src/shared/permissions/`                                     |
+| `core/location/*`                    | `lib/src/shared/location/`                                        |
+| `data/db/*`, tables, DAOs            | `lib/base/gateway/database/`; feature local datasources wrap DAOs |
+| Pigeon APIs, Kotlin bridges          | `pigeons/` (schema), `lib/base/gateway/platform/` (Dart side)     |
+| `services/*` (foreground, ble, sync) | `lib/base/gateway/{foreground,ble}/`                              |
+| `services/scheduler/*`               | `lib/src/features/reminders/background/`                          |
+| `protocol/*`                         | `lib/base/gateway/ble/protocol/`                                  |
+| `app/shell/*`                        | `lib/src/features/shell/`                                         |
+| `features/{name}/*`                  | `lib/src/features/{name}/`                                        |
+| provider, `ProviderScope`            | Bloc/Cubit, `BlocProvider`                                        |
 
 ## When to Reference This File
 

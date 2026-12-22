@@ -81,8 +81,13 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.update_goldens
         run: flutter test --update-goldens
 
+      # Failed tests are listed again at the end of this step's log, on the run's summary page and in the PR.
       - name: Test
-        run: flutter test
+        run: |
+          flutter test --file-reporter "json:$RUNNER_TEMP/test-results.json" || {
+            dart run tool/test_summary.dart "$RUNNER_TEMP/test-results.json"
+            exit 1
+          }
 
       - name: Upload goldens
         if: github.event_name == 'workflow_dispatch' && inputs.update_goldens

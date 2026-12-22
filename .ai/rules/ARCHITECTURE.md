@@ -64,9 +64,13 @@ Streams (battery level, notifications, BLE telemetry, settings) follow the same 
 - **Views** (`presentation/views/*_view.dart`): layout, `BlocBuilder`/`BlocListener`, navigation.
 - **Widgets** (`presentation/widgets/`): feature widgets.
 
+### Background Jobs
+
+- Work a feature runs in the foreground service is a `GDForegroundJob` in `{feature}/background/{name}_job.dart`, listed in `startGDForegroundTask` (`CONTEXT.md` › Foreground Service). Like a bloc, it calls use cases only and is the terminal handler that logs a `Left`; it never imports `data/` or `presentation/`.
+
 ### Base and Shared
 
-- `lib/base/` holds contracts and infrastructure every feature may use: domain base types, extensions, logging, routes, and `gateway/` clients (database, platform, ble, api, display, background). It never imports a feature, except `routes/router.dart` which imports pages.
+- `lib/base/` holds contracts and infrastructure every feature may use: domain base types, extensions, logging, routes, and `gateway/` clients (database, platform, ble, api, display, foreground). It never imports a feature, except `routes/router.dart` which imports pages and `bootstrap/`, which starts the app and the foreground service's jobs.
 - `lib/src/shared/` holds cross-feature presentation code and services that are not a feature: shared widgets, helpers, the feature registry, permission gate.
 - A gateway client is not a datasource: features wrap it in their own datasource.
 
@@ -95,6 +99,7 @@ lib/src/features/{feature}/
 │   ├── repositories/{feature}_repo.dart
 │   ├── rules/{name}.dart            # pure Dart rule engines (alert thresholds), when a feature has one
 │   └── usecases/{name}_uc.dart
+├── background/{name}_job.dart       # foreground service work, when a feature has some
 └── presentation/
     ├── blocs/{feature}_bloc.dart, _event.dart, _state.dart
     ├── views/{feature}_page.dart, {feature}_view.dart

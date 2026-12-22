@@ -7,7 +7,9 @@ import '../../../../../base/gateway/database/gd_database.dart';
 import '../../../../../base/gateway/database/tables/reminders_table.dart' as storage;
 import '../../../../../di/di.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/entities/reminder_firing_entity.dart';
 import '../../domain/repositories/reminder_repo.dart';
+import '../../domain/rules/reminder_schedule.dart';
 import '../datasources/reminder_local_datasrc.dart';
 import 'reminder_repo_mapper.dart';
 
@@ -50,6 +52,22 @@ final class ReminderRepositoryImpl extends ReminderRepository with GDRepository 
   Future<Either<GDException, bool>> delete(int id) => guard(() async {
     await _local.seedDefaults(_defaults);
     return _local.delete(id);
+  });
+
+  @override
+  Future<Either<GDException, ReminderSchedule>> readSchedule() => guard(() async {
+    final entries = await _local.readSchedule();
+    return ReminderSchedule({for (final MapEntry(key: id, value: (:anchor, :dueAt)) in entries.entries) id: ReminderScheduleEntry(anchor: anchor, dueAt: dueAt)});
+  });
+
+  @override
+  Future<Either<GDException, List<ReminderFiringEntity>>> recordFirings(List<int> reminderIds, {required DateTime firedAt, required ReminderSchedule next}) => guard(() async {
+    final logIds = await _local.recordFirings(
+      reminderIds,
+      firedAt: firedAt,
+      schedule: next.entries.map((id, entry) => MapEntry(id, (anchor: entry.anchor, dueAt: entry.dueAt))),
+    );
+    return [for (final MapEntry(key: reminderId, value: logId) in logIds.entries) ReminderFiringEntity(firedAt: firedAt, logId: logId, reminderId: reminderId)];
   });
 
   Stream<List<ReminderEntity>> _watchAll() async* {

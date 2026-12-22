@@ -26,7 +26,18 @@ part 'gd_database.g.dart';
 final class GDDatabase extends _$GDDatabase {
   GDDatabase(super.e);
 
-  GDDatabase.open() : super(driftDatabase(name: 'gh_deck'));
+  // The foreground service's engine opens the same file: WAL lets one connection read while the other writes, and a busy writer is waited for.
+  GDDatabase.open()
+    : super(
+        driftDatabase(
+          name: 'gh_deck',
+          native: DriftNativeOptions(
+            setup: (database) => database
+              ..execute('PRAGMA busy_timeout = 5000')
+              ..execute('PRAGMA journal_mode = WAL'),
+          ),
+        ),
+      );
 
   static Future<void> _from1To2(Migrator migrator, Schema2 schema) async {
     await migrator.createTable(schema.reminders);
@@ -54,4 +65,11 @@ final class GDDatabase extends _$GDDatabase {
 
   @override
   int get schemaVersion => 3;
+
+  // For a transaction that reads before it writes. The no-op write takes the write lock first, waiting for the other engine;
+  // without it, SQLite fails the later write at once with "database is locked" if the other engine wrote after the read.
+  Future<T> writeTransaction<T>(Future<T> Function() body) => transaction(() async {
+    await customStatement('UPDATE settings SET key = key WHERE 0');
+    return body.call();
+  });
 }
