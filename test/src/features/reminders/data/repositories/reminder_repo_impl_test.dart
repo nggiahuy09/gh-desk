@@ -10,6 +10,9 @@ import 'package:gh_deck/src/features/reminders/domain/entities/reminder_active_h
 import 'package:gh_deck/src/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/reminder_rule.dart';
 import 'package:gh_deck/src/features/reminders/domain/repositories/reminder_repo.dart';
+import 'package:gh_deck/src/features/reminders/domain/rules/reminder_schedule.dart';
+
+import '../../../../../helpers/log_capture.dart';
 
 void main() {
   late GDDatabase database;
@@ -83,5 +86,34 @@ void main() {
     expect((await repository.delete(id)).getRight().toNullable(), isTrue);
     expect((await repository.findById(id)).isRight(), isTrue);
     expect((await repository.findById(id)).getRight().toNullable(), isNull);
+  });
+
+  test('recording firings logs each existing reminder and stores the schedule for a new repository', () async {
+    final id = (await repository.watchAll().first).getRight().toNullable()!.first.id;
+    final firedAt = DateTime(2026, 12, 22, 10, 0, 0, 0, 7);
+    final next = ReminderSchedule({id: ReminderScheduleEntry(anchor: firedAt, dueAt: firedAt.add(const Duration(hours: 1)))});
+    expect((await repository.readSchedule()).getRight().toNullable(), ReminderSchedule.empty);
+
+    final firings = (await repository.recordFirings([id, 999], firedAt: firedAt, next: next)).getRight().toNullable()!;
+    expect(firings.map((firing) => (firing.reminderId, firing.firedAt)), [(id, firedAt)]);
+    final log = await database.select(database.reminderLogsTable).getSingle();
+    expect((log.id, log.reminderId, log.outcome), (firings.single.logId, id, null));
+    expect(log.firedAt.isAtSameMomentAs(firedAt), isTrue);
+    expect((await ReminderRepositoryImpl().readSchedule()).getRight().toNullable(), next);
+  });
+
+  test('an unreadable schedule entry is left out and the others are kept', () async {
+    final records = captureLogs();
+    final time = DateTime(2026, 12, 22);
+    await database.settingsDao.write('reminders.schedule', {
+      '1': {'anchor': time.microsecondsSinceEpoch, 'dueAt': time.microsecondsSinceEpoch},
+      '2': {'anchor': 'soon'},
+      'x': 3,
+    });
+    expect((await repository.readSchedule()).getRight().toNullable()!.entries.keys, [1]);
+    expect(records.where((record) => record.message.startsWith('Ignored unreadable entry')), hasLength(2));
+
+    await database.settingsDao.write('reminders.schedule', [1]);
+    expect((await repository.readSchedule()).getRight().toNullable(), ReminderSchedule.empty);
   });
 }
