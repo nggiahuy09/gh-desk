@@ -65,4 +65,11 @@ final class GDDatabase extends _$GDDatabase {
 
   @override
   int get schemaVersion => 3;
+
+  // For a transaction that reads before it writes. The no-op write takes the write lock first, waiting for the other engine;
+  // without it, SQLite fails the later write at once with "database is locked" if the other engine wrote after the read.
+  Future<T> writeTransaction<T>(Future<T> Function() body) => transaction(() async {
+    await customStatement('UPDATE settings SET key = key WHERE 0');
+    return body.call();
+  });
 }

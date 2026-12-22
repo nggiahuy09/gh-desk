@@ -34,18 +34,22 @@ final class ReminderLocalDatasource {
 
   static final _log = Logger('Reminders');
 
-  Future<void> seedDefaults(List<RemindersTableCompanion> defaults) => _database.transaction(() async {
-    final settings = _database.settingsDao;
-    if (await settings.read(_seedKey, (json) => json as bool) ?? false) return;
+  // Every call comes through here, so the write lock is taken only while the defaults may still be missing.
+  Future<void> seedDefaults(List<RemindersTableCompanion> defaults) async {
+    if (await _isSeeded()) return;
 
-    final reminders = _database.remindersDao;
-    for (final reminder in defaults) {
-      if (!await reminders.hasType(reminder.type.value)) {
-        await reminders.insertReminder(reminder);
+    await _database.writeTransaction(() async {
+      if (await _isSeeded()) return;
+
+      final reminders = _database.remindersDao;
+      for (final reminder in defaults) {
+        if (!await reminders.hasType(reminder.type.value)) {
+          await reminders.insertReminder(reminder);
+        }
       }
-    }
-    await settings.write(_seedKey, true);
-  });
+      await _database.settingsDao.write(_seedKey, true);
+    });
+  }
 
   Stream<List<ReminderRow>> watchAll() => _database.remindersDao.watchAll();
 
@@ -61,17 +65,19 @@ final class ReminderLocalDatasource {
 
   Future<Map<int, ReminderScheduleTimes>> readSchedule() async => await _database.settingsDao.read(_scheduleKey, _scheduleOf) ?? const {};
 
-  // Returns the new log id of each reminder that still exists. The write comes first: a transaction that starts with a read fails at once,
-  // without waiting, when the other engine writes in between.
-  Future<Map<int, int>> recordFirings(List<int> reminderIds, {required DateTime firedAt, required Map<int, ReminderScheduleTimes> schedule}) => _database.transaction(() async {
-    await _database.settingsDao.write(_scheduleKey, {
-      for (final MapEntry(key: id, value: (:anchor, :dueAt)) in schedule.entries) '$id': {'anchor': anchor.microsecondsSinceEpoch, 'dueAt': dueAt.microsecondsSinceEpoch},
-    });
+  // Returns the new log id of each reminder that still exists.
+  Future<Map<int, int>> recordFirings(List<int> reminderIds, {required DateTime firedAt, required Map<int, ReminderScheduleTimes> schedule}) =>
+      _database.writeTransaction(() async {
+        await _database.settingsDao.write(_scheduleKey, {
+          for (final MapEntry(key: id, value: (:anchor, :dueAt)) in schedule.entries) '$id': {'anchor': anchor.microsecondsSinceEpoch, 'dueAt': dueAt.microsecondsSinceEpoch},
+        });
 
-    final reminders = _database.remindersDao;
-    return {
-      for (final id in reminderIds)
-        if (await reminders.findById(id) != null) id: await reminders.logFired(id, firedAt),
-    };
-  });
+        final reminders = _database.remindersDao;
+        return {
+          for (final id in reminderIds)
+            if (await reminders.findById(id) != null) id: await reminders.logFired(id, firedAt),
+        };
+      });
+
+  Future<bool> _isSeeded() async => await _database.settingsDao.read(_seedKey, (json) => json as bool) ?? false;
 }
