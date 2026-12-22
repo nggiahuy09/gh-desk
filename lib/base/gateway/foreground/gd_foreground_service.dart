@@ -30,7 +30,8 @@ final class GDForegroundService {
       ),
       iosNotificationOptions: const IOSNotificationOptions(showNotification: false),
       // The CPU stays awake (allowWakeLock, on by default): with the screen off, Dart timers stop while the phone sleeps.
-      foregroundTaskOptions: ForegroundTaskOptions(eventAction: ForegroundTaskEventAction.nothing()),
+      // autoRunOnBoot starts the service again after a reboot unless it was stopped through stop() or its notification.
+      foregroundTaskOptions: ForegroundTaskOptions(eventAction: ForegroundTaskEventAction.nothing(), autoRunOnBoot: true),
     );
 
     final result = await FlutterForegroundTask.startService(
@@ -41,7 +42,8 @@ final class GDForegroundService {
       notificationInitialRoute: '/',
       callback: startGDForegroundTask,
     );
-    if (result case ServiceRequestFailure(:final error)) throw StateError('Foreground service start failed: $error');
+    // Android may have started it in the meantime, after a reboot for example.
+    if (result case ServiceRequestFailure(:final error) when !await isRunning) throw StateError('Foreground service start failed: $error');
   }
 
   Future<void> stop() async {
