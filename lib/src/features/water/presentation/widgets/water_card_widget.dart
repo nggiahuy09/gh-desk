@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,6 +6,7 @@ import '../../../../../base/define/theme/gd_theme.dart';
 import '../../../../../l10n/gd_formatters.dart';
 import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
+import '../../../../shared/widgets/gd_pill_button_widget.dart';
 import '../../domain/entities/water_intake_entity.dart';
 import '../../domain/entities/water_preferences_entity.dart';
 import '../blocs/water_bloc.dart';
@@ -93,7 +92,7 @@ final class _WaterCardWidgetState extends State<WaterCardWidget> {
                     children: [
                       for (final size in WaterGlassSize.values)
                         Expanded(
-                          child: _PillButton(
+                          child: GDPillButtonWidget(
                             label: strings.waterCardAddAction(size.ml),
                             isPrimary: size == glassSize,
                             onPressed: () => _send(WaterGlassAddEvent(size.ml)),
@@ -106,13 +105,13 @@ final class _WaterCardWidgetState extends State<WaterCardWidget> {
                     spacing: GDSpacing.s,
                     children: [
                       Expanded(
-                        child: _PillButton(
+                        child: GDPillButtonWidget(
                           label: latestLog == null ? strings.waterCardUndoEmptyAction : strings.waterCardUndoAction(latestLog.ml),
                           onPressed: latestLog == null ? null : () => _send(WaterGlassUndoEvent(latestLog.id)),
                         ),
                       ),
                       Expanded(
-                        child: _PillButton(label: strings.waterCardCloseAction, onPressed: () => Navigator.of(context).pop()),
+                        child: GDPillButtonWidget(label: strings.waterCardCloseAction, onPressed: () => Navigator.of(context).pop()),
                       ),
                     ],
                   ),
@@ -203,37 +202,6 @@ final class _Summary extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-final class _PillButton extends StatelessWidget {
-  const _PillButton({required this.label, this.isPrimary = false, this.onPressed});
-
-  final String label;
-  final bool isPrimary;
-  final void Function()? onPressed;
-
-  // Never below the design system's 44 dp hit area on small screens.
-  static const double _height = 44.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.gdColors;
-
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: isPrimary ? colors.text : null,
-        disabledForegroundColor: colors.textTertiary,
-        foregroundColor: isPrimary ? colors.background : colors.text,
-        minimumSize: Size.fromHeight(math.max(context.gdLayout.scaled(_height), _height)),
-        padding: const EdgeInsets.symmetric(horizontal: GDSpacing.s),
-        shape: const StadiumBorder(),
-        side: BorderSide(color: isPrimary ? colors.text : colors.lineStrong),
-        textStyle: context.gdTextStyles.label,
-      ),
-      child: Text(label, maxLines: 1, softWrap: false),
     );
   }
 }
