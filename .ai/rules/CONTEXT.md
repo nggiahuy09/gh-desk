@@ -168,6 +168,7 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - A day is `[midnight, next calendar midnight)`, never 24 hours, so a day with a clock change is counted whole.
 - `WaterRepository.add` returns the log id, which `remove` takes to undo that glass. The defaults are a 2000 ml goal and a 250 ml glass (150/250/500); a stored value the app cannot use reads as the default.
 - `WaterBloc` logs a glass (`WaterGlassAddEvent`) and takes one back (`WaterGlassUndoEvent`). Undo removes `WaterIntakeEntity.latestLog`, today's most recent glass in the database, so it still works after a restart and never touches another day. A failed save shows as `WaterSaveErrorState`, for a listener only; the state before it follows at once.
+- The Home water tile shows today's total and the litres left. A tap opens `WaterCardWidget` (`WaterCardWidget.show`), a dialog on Home's own `WaterBloc` with the progress ring, one button per `WaterGlassSize` (the chosen one filled) and undo; a failed save shows in the card.
 - `WaterIntakeEntity.glasses` is the total in whole glasses of the chosen size, not the number of logs; `glassGoal` is rounded up.
 
 ## Plan Path Mapping
