@@ -55,18 +55,17 @@ final class ReminderRepositoryImpl extends ReminderRepository with GDRepository 
   });
 
   @override
-  Future<Either<GDException, ReminderSchedule>> readSchedule() => guard(() async {
-    final entries = await _local.readSchedule();
-    return ReminderSchedule({for (final MapEntry(key: id, value: (:anchor, :dueAt)) in entries.entries) id: ReminderScheduleEntry(anchor: anchor, dueAt: dueAt)});
-  });
+  Future<Either<GDException, ReminderSchedule>> readSchedule() => guard(() async => (await _local.readSchedule()).toDomain());
 
   @override
-  Future<Either<GDException, List<ReminderFiringEntity>>> recordFirings(List<int> reminderIds, {required DateTime firedAt, required ReminderSchedule next}) => guard(() async {
-    final logIds = await _local.recordFirings(
-      reminderIds,
-      firedAt: firedAt,
-      schedule: next.entries.map((id, entry) => MapEntry(id, (anchor: entry.anchor, dueAt: entry.dueAt))),
-    );
+  Future<Either<GDException, List<ReminderFiringEntity>?>> recordFirings(
+    List<int> reminderIds, {
+    required ReminderSchedule current,
+    required ReminderSchedule next,
+    required DateTime firedAt,
+  }) => guard(() async {
+    final logIds = await _local.recordFirings(reminderIds, current: current.toTimes(), next: next.toTimes(), firedAt: firedAt);
+    if (logIds == null) return null;
     return [for (final MapEntry(key: reminderId, value: logId) in logIds.entries) ReminderFiringEntity(firedAt: firedAt, logId: logId, reminderId: reminderId)];
   });
 
