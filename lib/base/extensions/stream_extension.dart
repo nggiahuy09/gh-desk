@@ -4,6 +4,10 @@ extension GDStreamExtension<A> on Stream<A> {
   // Emits once both streams have emitted, then on every event of either, with the latest of each.
   // Errors pass through; it ends when both streams have ended.
   Stream<R> combineLatestWith<B, R>(Stream<B> other, R Function(A first, B second) combine) => _CombineLatest<A, B, R>(this, other, combine).stream;
+
+  // Follows only the stream made from the latest event; a new event cancels the one before.
+  // Errors pass through; it ends when this stream and the latest inner one have ended.
+  Stream<R> switchMap<R>(Stream<R> Function(A event) convert) => _SwitchMap<A, R>(this, convert).stream;
 }
 
 final class _CombineLatest<A, B, R> {
@@ -64,5 +68,56 @@ final class _CombineLatest<A, B, R> {
 
   Future<void> _onCancel() async {
     await Future.wait([?_firstSubscription?.cancel(), ?_secondSubscription?.cancel()]);
+  }
+}
+
+final class _SwitchMap<A, R> {
+  _SwitchMap(this._source, this._convert) {
+    _controller = StreamController<R>(onListen: _onListen, onPause: _onPause, onResume: _onResume, onCancel: _onCancel);
+  }
+
+  final Stream<A> _source;
+  final Stream<R> Function(A event) _convert;
+
+  late final StreamController<R> _controller;
+  StreamSubscription<A>? _sourceSubscription;
+  StreamSubscription<R>? _innerSubscription;
+  bool _isSourceDone = false;
+
+  Stream<R> get stream => _controller.stream;
+
+  void _onListen() => _sourceSubscription = _source.listen(_onEvent, onError: _controller.addError, onDone: _onSourceDone);
+
+  void _onEvent(A event) {
+    unawaited(_innerSubscription?.cancel());
+    _innerSubscription = _convert.call(event).listen(_controller.add, onError: _controller.addError, onDone: _onInnerDone);
+  }
+
+  void _onSourceDone() {
+    _isSourceDone = true;
+    _closeIfDone();
+  }
+
+  void _onInnerDone() {
+    _innerSubscription = null;
+    _closeIfDone();
+  }
+
+  void _closeIfDone() {
+    if (_isSourceDone && _innerSubscription == null) unawaited(_controller.close());
+  }
+
+  void _onPause() {
+    _sourceSubscription?.pause();
+    _innerSubscription?.pause();
+  }
+
+  void _onResume() {
+    _sourceSubscription?.resume();
+    _innerSubscription?.resume();
+  }
+
+  Future<void> _onCancel() async {
+    await Future.wait([?_sourceSubscription?.cancel(), ?_innerSubscription?.cancel()]);
   }
 }
