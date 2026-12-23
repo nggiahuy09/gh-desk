@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 import '../../../../../base/gateway/database/gd_database.dart';
+import '../../../../../base/gateway/database/tables/reminder_logs_table.dart';
 
-typedef ReminderScheduleTimes = ({DateTime anchor, DateTime dueAt});
+typedef ReminderScheduleTimes = ({DateTime anchor, DateTime dueAt, DateTime? snoozedUntil});
 
 final class ReminderLocalDatasource {
   ReminderLocalDatasource(this._database);
@@ -21,7 +22,12 @@ final class ReminderLocalDatasource {
       final id = int.tryParse(key);
       if (id != null && value is Map<String, Object?>) {
         if (value case {'anchor': final int anchor, 'dueAt': final int dueAt}) {
-          entries[id] = (anchor: DateTime.fromMicrosecondsSinceEpoch(anchor), dueAt: DateTime.fromMicrosecondsSinceEpoch(dueAt));
+          final snoozedUntil = value['snoozedUntil'];
+          entries[id] = (
+            anchor: DateTime.fromMicrosecondsSinceEpoch(anchor),
+            dueAt: DateTime.fromMicrosecondsSinceEpoch(dueAt),
+            snoozedUntil: snoozedUntil is int ? DateTime.fromMicrosecondsSinceEpoch(snoozedUntil) : null,
+          );
           continue;
         }
       }
@@ -75,15 +81,42 @@ final class ReminderLocalDatasource {
   }) => _database.writeTransaction(() async {
     if (!mapEquals(await readSchedule(), current)) return null;
 
-    await _database.settingsDao.write(_scheduleKey, {
-      for (final MapEntry(key: id, value: (:anchor, :dueAt)) in next.entries) '$id': {'anchor': anchor.microsecondsSinceEpoch, 'dueAt': dueAt.microsecondsSinceEpoch},
-    });
+    await _writeSchedule(next);
 
     final reminders = _database.remindersDao;
     return {
       for (final id in reminderIds)
         if (await reminders.findById(id) != null) id: await reminders.logFired(id, firedAt),
     };
+  });
+
+  Future<List<(ReminderLogRow, ReminderRow)>> findUnresolvedLogs() => _database.remindersDao.findUnresolvedLogs();
+
+  Future<void> missLogsOutside({required DateTime openAfter, required DateTime openUntil, required DateTime resolvedAt}) =>
+      _database.remindersDao.missLogsOutside(openAfter: openAfter, openUntil: openUntil, resolvedAt: resolvedAt);
+
+  Future<bool> resolveLog(int logId, ReminderOutcome outcome, DateTime resolvedAt) => _database.remindersDao.resolveLog(logId, outcome, resolvedAt);
+
+  // The log and the schedule change together, so a snoozed reminder always comes back.
+  Future<bool> snooze(int logId, {required DateTime resolvedAt, required DateTime until}) => _database.writeTransaction(() async {
+    final log = await _database.remindersDao.findLog(logId);
+    if (log == null || !await resolveLog(logId, ReminderOutcome.snoozed, resolvedAt)) return false;
+
+    final schedule = await readSchedule();
+    // A reminder switched off since it fired has no entry, and stays quiet.
+    if (schedule[log.reminderId] case (:final anchor, :final dueAt, snoozedUntil: _)) {
+      await _writeSchedule({...schedule, log.reminderId: (anchor: anchor, dueAt: dueAt, snoozedUntil: until)});
+    }
+    return true;
+  });
+
+  Future<void> _writeSchedule(Map<int, ReminderScheduleTimes> schedule) => _database.settingsDao.write(_scheduleKey, {
+    for (final MapEntry(key: id, value: (:anchor, :dueAt, :snoozedUntil)) in schedule.entries)
+      '$id': {
+        'anchor': anchor.microsecondsSinceEpoch,
+        'dueAt': dueAt.microsecondsSinceEpoch,
+        if (snoozedUntil != null) 'snoozedUntil': snoozedUntil.microsecondsSinceEpoch,
+      },
   });
 
   Future<bool> _isSeeded() async => await _database.settingsDao.read(_seedKey, (json) => json as bool) ?? false;
