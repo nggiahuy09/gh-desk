@@ -12,6 +12,7 @@ import 'package:gh_deck/src/features/water/domain/repositories/water_repo.dart';
 import 'package:gh_deck/src/features/water/domain/usecases/watch_today_water_uc.dart';
 
 import '../../../../../helpers/fake_clock_repo.dart';
+import '../../../../../helpers/log_capture.dart';
 
 void main() {
   late GDDatabase database;
@@ -120,6 +121,48 @@ void main() {
     final results = await watch(FakeClockRepository());
 
     expect(results.single.isLeft(), isTrue);
+  });
+
+  test('a failed read of the logs is tried again at the next tick, then ticks are skipped again', () async {
+    final clock = FakeClockRepository();
+    await water.add(250, designNow);
+    await database.customStatement('ALTER TABLE water_logs RENAME TO water_logs_away');
+    final results = await watch(clock);
+    expect(_totals(results), [null]);
+
+    await database.customStatement('ALTER TABLE water_logs_away RENAME TO water_logs');
+    clock.tick(designNow.add(const Duration(minutes: 1)));
+    await pumpEventQueue();
+    expect(_totals(results), [null, 250]);
+
+    clock.tick(designNow.add(const Duration(minutes: 2)));
+    await pumpEventQueue();
+    expect(_totals(results), [null, 250]);
+  });
+
+  test('preferences that are not valid JSON give the defaults with a warning, and the total still shows', () async {
+    final logs = captureLogs();
+    await water.add(250, designNow);
+    for (final json in ['{"goalMl":', 'null']) {
+      await database.customStatement("INSERT OR REPLACE INTO settings (key, value) VALUES ('water.preferences', '$json')");
+
+      expect((await watch(FakeClockRepository())).last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(WaterPreferencesEntity(), 250)), reason: json);
+      expect(logs.last.message, 'Water preferences failed to load');
+    }
+  });
+
+  test('preferences that failed to load are read again at the next tick', () async {
+    const preferences = WaterPreferencesEntity(goalMl: 3000);
+    final clock = FakeClockRepository();
+    await water.savePreferences(preferences);
+    await database.customStatement('ALTER TABLE settings RENAME TO settings_away');
+    final results = await watch(clock);
+    expect(results, const [Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(WaterPreferencesEntity(), 0))]);
+
+    await database.customStatement('ALTER TABLE settings_away RENAME TO settings');
+    clock.tick(designNow.add(const Duration(minutes: 1)));
+    await pumpEventQueue();
+    expect(results.last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(preferences, 0)));
   });
 }
 
