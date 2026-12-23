@@ -15,7 +15,7 @@ import 'package:gh_deck/src/features/reminders/domain/usecases/check_fired_remin
 import 'package:gh_deck/src/features/reminders/domain/usecases/fire_due_reminders_uc.dart';
 import 'package:gh_deck/src/features/reminders/domain/usecases/snooze_reminder_uc.dart';
 
-// The seeded water (60 min) and eye break (20 min) reminders are first seen here, so both fire an hour later.
+// Of the seeded reminders, water (60 min) and eye break (20 min) are first seen here, so both fire an hour later.
 final _start = DateTime(2026, 12, 22, 9);
 final _bothFireAt = DateTime(2026, 12, 22, 10);
 

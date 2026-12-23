@@ -49,8 +49,16 @@ void main() {
     final snapshots = await Future.wait([repository.watchAll().first, repository.watchAll().first]);
     final reminders = snapshots.first.getRight().toNullable()!;
     expect(snapshots.last.getRight().toNullable(), reminders);
-    expect(reminders.map((reminder) => reminder.type), [ReminderType.water, ReminderType.eyeBreak]);
-    expect(reminders.map((reminder) => reminder.rule), [IntervalReminderRule(60), IntervalReminderRule(20)]);
+    final daytime = ReminderActiveHours(fromMinute: 8 * 60, toMinute: 22 * 60);
+    expect(
+      reminders.map((reminder) => (reminder.type, reminder.rule, reminder.activeHours, reminder.isEnabled)),
+      [
+        (ReminderType.water, IntervalReminderRule(60), daytime, true),
+        (ReminderType.eyeBreak, IntervalReminderRule(20), daytime, true),
+        (ReminderType.standUp, IntervalReminderRule(60), daytime, false),
+        (ReminderType.bedtime, DailyReminderRule(23 * 60 + 30), null, true),
+      ],
+    );
 
     for (final reminder in reminders) {
       expect((await repository.delete(reminder.id)).getRight().toNullable(), isTrue);
@@ -58,7 +66,16 @@ void main() {
     expect((await ReminderRepositoryImpl().watchAll().first).getRight().toNullable(), isEmpty);
   });
 
-  test('seeding keeps an existing preset and creates the missing one', () async {
+  test('an install seeded by an earlier version gets only the presets added since', () async {
+    await database.settingsDao.write('reminders.defaultsSeeded', true);
+
+    final added = (await repository.watchAll().first).getRight().toNullable()!;
+    expect(added.map((reminder) => reminder.type), [ReminderType.standUp, ReminderType.bedtime]);
+    await repository.delete(added.first.id);
+    expect((await ReminderRepositoryImpl().watchAll().first).getRight().toNullable()?.map((reminder) => reminder.type), [ReminderType.bedtime]);
+  });
+
+  test('seeding keeps an existing preset and creates the missing ones', () async {
     final id = await database.remindersDao.insertReminder(
       RemindersTableCompanion.insert(
         type: storage.ReminderType.water,
@@ -69,7 +86,7 @@ void main() {
     );
 
     final reminders = (await repository.watchAll().first).getRight().toNullable()!;
-    expect(reminders.map((reminder) => reminder.type), [ReminderType.water, ReminderType.eyeBreak]);
+    expect(reminders.map((reminder) => reminder.type), [ReminderType.water, ReminderType.eyeBreak, ReminderType.standUp, ReminderType.bedtime]);
     expect(reminders.first.id, id);
     expect(reminders.first.rule, IntervalReminderRule(45));
     expect(reminders.first.isEnabled, isFalse);
