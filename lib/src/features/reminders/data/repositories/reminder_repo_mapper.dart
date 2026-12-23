@@ -1,5 +1,7 @@
 import '../../../../../base/gateway/database/gd_database.dart';
+import '../../../../../base/gateway/database/tables/reminder_logs_table.dart';
 import '../../../../../base/gateway/database/tables/reminders_table.dart' as storage;
+import '../../domain/entities/fired_reminder_entity.dart';
 import '../../domain/entities/reminder_active_hours.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/reminder_rule.dart';
@@ -48,10 +50,22 @@ extension ReminderEntityMapper on ReminderEntity {
   }
 }
 
+extension ReminderLogMapper on (ReminderLogRow, ReminderRow) {
+  FiredReminderEntity toDomain() => FiredReminderEntity(reminder: $2.toDomain(), firedAt: $1.firedAt, logId: $1.id);
+}
+
+extension ReminderAnswerMapper on ReminderAnswer {
+  ReminderOutcome toOutcome() => switch (this) {
+    ReminderAnswer.done => ReminderOutcome.done,
+    ReminderAnswer.skipped => ReminderOutcome.skipped,
+  };
+}
+
 extension ReminderScheduleTimesMapper on Map<int, ReminderScheduleTimes> {
-  ReminderSchedule toDomain() => ReminderSchedule(map((id, times) => MapEntry(id, ReminderScheduleEntry(anchor: times.anchor, dueAt: times.dueAt))));
+  ReminderSchedule toDomain() =>
+      ReminderSchedule(map((id, times) => MapEntry(id, ReminderScheduleEntry(anchor: times.anchor, dueAt: times.dueAt, snoozedUntil: times.snoozedUntil))));
 }
 
 extension ReminderScheduleMapper on ReminderSchedule {
-  Map<int, ReminderScheduleTimes> toTimes() => entries.map((id, entry) => MapEntry(id, (anchor: entry.anchor, dueAt: entry.dueAt)));
+  Map<int, ReminderScheduleTimes> toTimes() => entries.map((id, entry) => MapEntry(id, (anchor: entry.anchor, dueAt: entry.dueAt, snoozedUntil: entry.snoozedUntil)));
 }

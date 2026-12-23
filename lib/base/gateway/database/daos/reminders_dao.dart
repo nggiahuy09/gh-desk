@@ -40,6 +40,22 @@ final class RemindersDao extends DatabaseAccessor<GDDatabase> with _$RemindersDa
       ) >
       0;
 
+  Future<ReminderLogRow?> findLog(int logId) => (select(reminderLogsTable)..where((row) => row.id.equals(logId))).getSingleOrNull();
+
+  // Unresolved logs with their reminder, oldest first.
+  Future<List<(ReminderLogRow, ReminderRow)>> findUnresolvedLogs() =>
+      (select(reminderLogsTable).join([innerJoin(remindersTable, remindersTable.id.equalsExp(reminderLogsTable.reminderId))])
+            ..where(reminderLogsTable.outcome.isNull())
+            ..orderBy([OrderingTerm.asc(reminderLogsTable.firedAt.julianday), OrderingTerm.asc(reminderLogsTable.id)]))
+          .map((row) => (row.readTable(reminderLogsTable), row.readTable(remindersTable)))
+          .get();
+
+  // Resolves as missed every unresolved log fired at or before openAfter, or after openUntil.
+  Future<void> missLogsOutside({required DateTime openAfter, required DateTime openUntil, required DateTime resolvedAt}) =>
+      (update(reminderLogsTable)..where((row) => row.outcome.isNull() & (row.firedAt.isSmallerOrEqualValue(openAfter) | row.firedAt.isBiggerThanValue(openUntil)))).write(
+        ReminderLogsTableCompanion(outcome: const Value(ReminderOutcome.missed), resolvedAt: Value(resolvedAt)),
+      );
+
   // Drift compares DateTime columns by instant, but ORDER BY sees the stored text, which carries each value's own UTC offset.
   Stream<List<ReminderLogRow>> watchLogs({required DateTime from, required DateTime to}) =>
       (select(reminderLogsTable)

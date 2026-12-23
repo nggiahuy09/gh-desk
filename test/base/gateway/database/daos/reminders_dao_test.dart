@@ -164,6 +164,32 @@ void main() {
       expect(await dao.resolveLog(42, ReminderOutcome.skipped, _firedAt), isFalse);
     });
 
+    test('unresolved logs come oldest first with their reminder, and resolved ones are left out', () async {
+      final bedtimeId = await dao.insertReminder(_daily(type: ReminderType.bedtime));
+      final late = await dao.logFired(bedtimeId, _firedAt.add(const Duration(minutes: 1)));
+      final early = await _insertLog(database, reminderId, '2026-12-09T12:00:00.000 +09:00');
+      await dao.resolveLog(await dao.logFired(reminderId, _firedAt), ReminderOutcome.done, _firedAt);
+
+      final logs = await dao.findUnresolvedLogs();
+
+      expect([for (final (log, reminder) in logs) (log.id, reminder.type)], [(early, ReminderType.water), (late, ReminderType.bedtime)]);
+    });
+
+    test('missLogsOutside closes only unresolved logs outside the open time', () async {
+      final openUntil = _firedAt.add(const Duration(minutes: 2));
+      final atStart = await dao.logFired(reminderId, _firedAt);
+      final inside = await dao.logFired(reminderId, _firedAt.add(const Duration(milliseconds: 1)));
+      final atEnd = await dao.logFired(reminderId, openUntil);
+      final ahead = await dao.logFired(reminderId, openUntil.add(const Duration(milliseconds: 1)));
+      final done = await dao.logFired(reminderId, _firedAt.subtract(const Duration(hours: 1)));
+      await dao.resolveLog(done, ReminderOutcome.done, _firedAt);
+
+      await dao.missLogsOutside(openAfter: _firedAt, openUntil: openUntil, resolvedAt: openUntil);
+
+      final outcomes = {for (final log in await database.select(database.reminderLogsTable).get()) log.id: log.outcome};
+      expect(outcomes, {atStart: ReminderOutcome.missed, inside: null, atEnd: null, ahead: ReminderOutcome.missed, done: ReminderOutcome.done});
+    });
+
     test('a log for a missing reminder is rejected', () async {
       await expectLater(dao.logFired(reminderId + 1, _firedAt), throwsA(_sqliteError('FOREIGN KEY constraint failed')));
     });

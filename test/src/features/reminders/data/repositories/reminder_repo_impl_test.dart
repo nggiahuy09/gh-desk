@@ -2,10 +2,12 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/base/gateway/database/gd_database.dart';
+import 'package:gh_deck/base/gateway/database/tables/reminder_logs_table.dart';
 import 'package:gh_deck/base/gateway/database/tables/reminders_table.dart' as storage;
 import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/src/features/reminders/data/datasources/reminder_local_datasrc.dart';
 import 'package:gh_deck/src/features/reminders/data/repositories/reminder_repo_impl.dart';
+import 'package:gh_deck/src/features/reminders/domain/entities/fired_reminder_entity.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/reminder_active_hours.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/reminder_rule.dart';
@@ -13,6 +15,8 @@ import 'package:gh_deck/src/features/reminders/domain/repositories/reminder_repo
 import 'package:gh_deck/src/features/reminders/domain/rules/reminder_schedule.dart';
 
 import '../../../../../helpers/log_capture.dart';
+
+final _firedAt = DateTime(2026, 12, 22, 10);
 
 void main() {
   late GDDatabase database;
@@ -119,6 +123,41 @@ void main() {
     expect((await repository.readSchedule()).getRight().toNullable(), next);
   });
 
+  test('a snooze is logged with the time it fires again, and cannot be answered twice', () async {
+    final (:logId, :reminderId, :schedule) = await _fire(repository);
+    final at = _firedAt.add(const Duration(minutes: 1));
+    final until = at.add(const Duration(minutes: 10));
+
+    expect((await repository.snooze(logId, at: at, until: until)).getRight().toNullable(), isTrue);
+    final log = await database.select(database.reminderLogsTable).getSingle();
+    expect(log.outcome, ReminderOutcome.snoozed);
+    expect(log.resolvedAt?.isAtSameMomentAs(at), isTrue);
+    final entry = schedule.entries[reminderId]!;
+    final snoozed = ReminderSchedule({reminderId: ReminderScheduleEntry(anchor: entry.anchor, dueAt: entry.dueAt, snoozedUntil: until)});
+    expect((await repository.readSchedule()).getRight().toNullable(), snoozed);
+
+    expect((await repository.snooze(logId, at: at, until: until.add(const Duration(minutes: 1)))).getRight().toNullable(), isFalse);
+    expect((await repository.answer(logId, ReminderAnswer.done, at)).getRight().toNullable(), isFalse);
+    expect((await repository.readSchedule()).getRight().toNullable(), snoozed);
+  });
+
+  test('snoozing a reminder no longer scheduled only logs it, and an unknown log changes nothing', () async {
+    final (:logId, reminderId: _, :schedule) = await _fire(repository);
+    await repository.recordFirings(const [], current: schedule, next: ReminderSchedule.empty, firedAt: _firedAt);
+
+    expect((await repository.snooze(logId, at: _firedAt, until: _firedAt)).getRight().toNullable(), isTrue);
+    expect((await repository.snooze(999, at: _firedAt, until: _firedAt)).getRight().toNullable(), isFalse);
+    expect((await repository.readSchedule()).getRight().toNullable(), ReminderSchedule.empty);
+  });
+
+  test('a snooze that cannot be stored leaves the firing unanswered', () async {
+    final (:logId, reminderId: _, schedule: _) = await _fire(repository);
+    await database.customStatement('ALTER TABLE settings RENAME TO settings_away');
+
+    expect((await repository.snooze(logId, at: _firedAt, until: _firedAt)).isLeft(), isTrue);
+    expect((await repository.findUnanswered()).getRight().toNullable()?.map((fired) => fired.logId), [logId]);
+  });
+
   test('an unreadable schedule entry is left out and the others are kept', () async {
     final records = captureLogs();
     final time = DateTime(2026, 12, 22);
@@ -133,4 +172,12 @@ void main() {
     await database.settingsDao.write('reminders.schedule', [1]);
     expect((await repository.readSchedule()).getRight().toNullable(), ReminderSchedule.empty);
   });
+}
+
+// The seeded water reminder, just fired.
+Future<({int logId, int reminderId, ReminderSchedule schedule})> _fire(ReminderRepository repository) async {
+  final reminderId = (await repository.watchAll().first).getRight().toNullable()!.first.id;
+  final schedule = ReminderSchedule({reminderId: ReminderScheduleEntry(anchor: _firedAt, dueAt: _firedAt.add(const Duration(hours: 1)))});
+  final firings = await repository.recordFirings([reminderId], current: ReminderSchedule.empty, next: schedule, firedAt: _firedAt);
+  return (logId: firings.getRight().toNullable()!.single.logId, reminderId: reminderId, schedule: schedule);
 }

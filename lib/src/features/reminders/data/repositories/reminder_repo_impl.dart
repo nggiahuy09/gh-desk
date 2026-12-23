@@ -6,6 +6,7 @@ import '../../../../../base/domain/repository/gd_repository.dart';
 import '../../../../../base/gateway/database/gd_database.dart';
 import '../../../../../base/gateway/database/tables/reminders_table.dart' as storage;
 import '../../../../../di/di.dart';
+import '../../domain/entities/fired_reminder_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/reminder_firing_entity.dart';
 import '../../domain/repositories/reminder_repo.dart';
@@ -68,6 +69,19 @@ final class ReminderRepositoryImpl extends ReminderRepository with GDRepository 
     if (logIds == null) return null;
     return [for (final MapEntry(key: reminderId, value: logId) in logIds.entries) ReminderFiringEntity(firedAt: firedAt, logId: logId, reminderId: reminderId)];
   });
+
+  @override
+  Future<Either<GDException, List<FiredReminderEntity>>> findUnanswered() => guard(() async => List.unmodifiable((await _local.findUnresolvedLogs()).map((log) => log.toDomain())));
+
+  @override
+  Future<Either<GDException, void>> closeUnansweredOutside({required DateTime openAfter, required DateTime openUntil, required DateTime at}) =>
+      guard(() => _local.missLogsOutside(openAfter: openAfter, openUntil: openUntil, resolvedAt: at));
+
+  @override
+  Future<Either<GDException, bool>> answer(int logId, ReminderAnswer answer, DateTime at) => guard(() => _local.resolveLog(logId, answer.toOutcome(), at));
+
+  @override
+  Future<Either<GDException, bool>> snooze(int logId, {required DateTime at, required DateTime until}) => guard(() => _local.snooze(logId, resolvedAt: at, until: until));
 
   Stream<List<ReminderEntity>> _watchAll() async* {
     await _local.seedDefaults(_defaults);

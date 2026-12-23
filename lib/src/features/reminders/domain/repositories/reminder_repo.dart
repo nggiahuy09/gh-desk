@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../../base/domain/exceptions/gd_exception.dart';
+import '../entities/fired_reminder_entity.dart';
 import '../entities/reminder_entity.dart';
 import '../entities/reminder_firing_entity.dart';
 import '../rules/reminder_schedule.dart';
@@ -28,4 +29,16 @@ abstract class ReminderRepository {
     required ReminderSchedule next,
     required DateTime firedAt,
   });
+
+  // Oldest first.
+  Future<Either<GDException, List<FiredReminderEntity>>> findUnanswered();
+
+  // Logs as missed every unanswered firing at or before openAfter, or after openUntil.
+  Future<Either<GDException, void>> closeUnansweredOutside({required DateTime openAfter, required DateTime openUntil, required DateTime at});
+
+  // False when it was already answered or missed; the first outcome stays.
+  Future<Either<GDException, bool>> answer(int logId, ReminderAnswer answer, DateTime at);
+
+  // Like answer, and the reminder fires again at until.
+  Future<Either<GDException, bool>> snooze(int logId, {required DateTime at, required DateTime until});
 }

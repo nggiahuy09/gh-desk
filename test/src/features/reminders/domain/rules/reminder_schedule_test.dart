@@ -131,6 +131,52 @@ void main() {
     expect(future.check([water], _at(9)).next.nextDueAt, _at(10));
   });
 
+  group('a snoozed reminder', () {
+    final water = _interval(60);
+    final snoozed = ReminderSchedule({1: ReminderScheduleEntry(anchor: _at(10), dueAt: _at(11), snoozedUntil: _at(10, 11))});
+
+    test('fires again once when the snooze ends, and the regular cadence stays', () {
+      expect(snoozed.nextDueAt, _at(10, 11));
+      final early = snoozed.check([water], _at(10, 10, 59));
+      expect(early.dueIds, isEmpty);
+      expect(early.next, snoozed);
+
+      final again = snoozed.check([water], _at(10, 11));
+      expect(again.dueIds, [1]);
+      expect(again.next.entries[1], ReminderScheduleEntry(anchor: _at(10), dueAt: _at(11)));
+      expect(again.next.check([water], _at(10, 12)).dueIds, isEmpty);
+    });
+
+    test('is dropped when the snooze is seen too late, or the reminder is switched off', () {
+      final late = snoozed.check([water], _at(10, 16, 1));
+      expect(late.dueIds, isEmpty);
+      expect(late.next.nextDueAt, _at(11));
+
+      final off = snoozed.check([_interval(60, isEnabled: false)], _at(10, 11));
+      expect(off.dueIds, isEmpty);
+      expect(off.next, ReminderSchedule.empty);
+    });
+
+    test('fires once when its next regular time comes first', () {
+      final often = _interval(5);
+      final schedule = ReminderSchedule({1: ReminderScheduleEntry(anchor: _at(10), dueAt: _at(10, 5), snoozedUntil: _at(10, 11))});
+
+      final regular = schedule.check([often], _at(10, 5));
+      expect(regular.dueIds, [1]);
+      expect(regular.next.entries[1]?.snoozedUntil, isNull);
+      expect(regular.next.nextDueAt, _at(10, 10));
+    });
+
+    test('still fires after its active hours have closed', () {
+      final daytime = _interval(
+        60,
+        activeHours: ReminderActiveHours(fromMinute: 8 * 60, toMinute: 10 * 60 + 5),
+      );
+
+      expect(snoozed.check([daytime], _at(10, 11)).dueIds, [1]);
+    });
+  });
+
   test('nextDueAt is the earliest entry', () {
     final next = ReminderSchedule.empty.check([_interval(60), _daily(9 * 60 + 30)], _at(9)).next;
     expect(next.entries.keys, [1, 2]);
