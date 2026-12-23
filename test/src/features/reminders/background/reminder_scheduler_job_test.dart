@@ -23,6 +23,7 @@ final class _FakeReminderRepository extends Fake implements ReminderRepository {
   ReminderSchedule schedule = ReminderSchedule.empty;
   GDException? failure;
   Completer<void>? pendingRead;
+  ReminderSchedule? savedByOtherEngine;
   int reads = 0;
   int writes = 0;
   int _lastLogId = 0;
@@ -39,12 +40,17 @@ final class _FakeReminderRepository extends Fake implements ReminderRepository {
   Future<Either<GDException, ReminderSchedule>> readSchedule() async => Right(schedule);
 
   @override
-  Future<Either<GDException, List<ReminderFiringEntity>>> recordFirings(
+  Future<Either<GDException, List<ReminderFiringEntity>?>> recordFirings(
     List<int> reminderIds, {
     required ReminderSchedule current,
     required ReminderSchedule next,
     required DateTime firedAt,
   }) async {
+    if (savedByOtherEngine case final saved?) {
+      schedule = saved;
+      savedByOtherEngine = null;
+      return const Right(null);
+    }
     writes++;
     schedule = next;
     return Right([for (final id in reminderIds) ReminderFiringEntity(firedAt: firedAt, logId: ++_lastLogId, reminderId: id)]);
@@ -112,6 +118,26 @@ void main() {
       ReminderSchedulerJob().start(onMessage);
       async.elapse(const Duration(minutes: 3));
       expect(messages, [(1, 20)]);
+    }, initialTime: _start);
+  });
+
+  test('a check beaten by another engine runs again at once and still fires what that one missed', () {
+    fakeAsync((async) {
+      final dueAt = _start;
+      final anchor = dueAt.subtract(const Duration(minutes: 20));
+      repository
+        ..reminders = [_interval(1, 20), _interval(2, 30)]
+        ..schedule = ReminderSchedule({1: ReminderScheduleEntry(anchor: anchor, dueAt: dueAt)})
+        ..savedByOtherEngine = ReminderSchedule({
+          1: ReminderScheduleEntry(anchor: anchor, dueAt: dueAt),
+          2: ReminderScheduleEntry(anchor: dueAt, dueAt: dueAt.add(const Duration(minutes: 30))),
+        });
+
+      ReminderSchedulerJob().start(onMessage);
+      async.flushMicrotasks();
+
+      expect(messages, [(1, 0)]);
+      expect(repository.schedule.entries[1]?.dueAt, dueAt.add(const Duration(minutes: 20)));
     }, initialTime: _start);
   });
 

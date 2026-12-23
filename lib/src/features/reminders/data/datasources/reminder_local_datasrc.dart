@@ -66,14 +66,14 @@ final class ReminderLocalDatasource {
 
   Future<Map<int, ReminderScheduleTimes>> readSchedule() async => await _database.settingsDao.read(_scheduleKey, _scheduleOf) ?? const {};
 
-  // Returns the new log id of each reminder that still exists, or nothing when the stored schedule is no longer current.
-  Future<Map<int, int>> recordFirings(
+  // Returns the new log id of each reminder that still exists, or null when the stored schedule is no longer current.
+  Future<Map<int, int>?> recordFirings(
     List<int> reminderIds, {
     required Map<int, ReminderScheduleTimes> current,
     required Map<int, ReminderScheduleTimes> next,
     required DateTime firedAt,
   }) => _database.writeTransaction(() async {
-    if (!mapEquals(await readSchedule(), current)) return const {};
+    if (!mapEquals(await readSchedule(), current)) return null;
 
     await _database.settingsDao.write(_scheduleKey, {
       for (final MapEntry(key: id, value: (:anchor, :dueAt)) in next.entries) '$id': {'anchor': anchor.microsecondsSinceEpoch, 'dueAt': dueAt.microsecondsSinceEpoch},

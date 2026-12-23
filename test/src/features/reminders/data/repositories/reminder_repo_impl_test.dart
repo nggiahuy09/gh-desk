@@ -114,7 +114,7 @@ void main() {
       ReminderRepositoryImpl().recordFirings([id], current: current, next: next, firedAt: firedAt),
     ]);
 
-    expect(results.map((result) => result.getRight().toNullable()!.length), [1, 0]);
+    expect(results.map((result) => result.getOrElse((_) => fail('Not saved'))?.length), [1, null]);
     expect(await database.select(database.reminderLogsTable).get(), hasLength(1));
     expect((await repository.readSchedule()).getRight().toNullable(), next);
   });

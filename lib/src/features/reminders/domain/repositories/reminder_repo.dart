@@ -21,8 +21,8 @@ abstract class ReminderRepository {
   Future<Either<GDException, ReminderSchedule>> readSchedule();
 
   // Stores next and logs the firings together, so a crash in between never fires twice. A reminder deleted meanwhile is left out.
-  // Nothing is saved or fired when the stored schedule is no longer current: another engine has just handled the same firings.
-  Future<Either<GDException, List<ReminderFiringEntity>>> recordFirings(
+  // Null, with nothing saved, when the stored schedule is no longer current: another engine has just saved its own check.
+  Future<Either<GDException, List<ReminderFiringEntity>?>> recordFirings(
     List<int> reminderIds, {
     required ReminderSchedule current,
     required ReminderSchedule next,
