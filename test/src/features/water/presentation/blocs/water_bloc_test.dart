@@ -96,6 +96,36 @@ void main() {
     expect(records.where((record) => record.level == Level.SEVERE).map((record) => record.message), ['Logging a glass failed', 'Logging a glass failed']);
   });
 
+  test('quick taps on the goal add up, stop at the limits, and keep the glass size', () async {
+    final bloc = await _loadedBloc();
+
+    bloc
+      ..add(const WaterGlassSizeChangeEvent(WaterGlassSize.ml500))
+      ..add(const WaterGoalChangeEvent(100))
+      ..add(const WaterGoalChangeEvent(100))
+      ..add(const WaterGoalChangeEvent(100));
+    await pumpEventQueue();
+    expect(bloc.state.intake?.preferences, const WaterPreferencesEntity(glassSize: WaterGlassSize.ml500, goalMl: 2300));
+
+    bloc
+      ..add(const WaterGoalChangeEvent(-9000))
+      ..add(const WaterGoalChangeEvent(-100));
+    await pumpEventQueue();
+    expect(bloc.state.intake?.preferences.goalMl, WaterPreferencesEntity.minGoalMl);
+  });
+
+  test('preferences that cannot be saved are reported, and what was shown stays', () async {
+    final records = captureLogs();
+    final bloc = await _loadedBloc();
+    await database.customStatement('CREATE TRIGGER no_insert BEFORE INSERT ON settings BEGIN SELECT RAISE(ABORT, "full"); END');
+    final states = expectLater(bloc.stream, emitsInOrder(const [WaterSaveErrorState(intake: _empty), WaterLoadedState(intake: _empty)]));
+
+    bloc.add(const WaterGoalChangeEvent(100));
+
+    await states;
+    expect(records.where((record) => record.message == 'Saving the water preferences failed'), hasLength(1));
+  });
+
   test('a failed read is logged once and shown until a later tick can read again', () async {
     final records = captureLogs();
     await database.customStatement('ALTER TABLE water_logs RENAME TO water_logs_away');

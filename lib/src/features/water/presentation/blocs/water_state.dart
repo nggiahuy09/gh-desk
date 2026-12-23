@@ -23,7 +23,7 @@ final class WaterLoadErrorState extends WaterState {
   const WaterLoadErrorState();
 }
 
-// A glass was not logged or taken back. Only for a listener to show an error: the state before it follows at once.
+// A glass was not logged or taken back, or the preferences were not saved. Only for a listener to show an error: the state before it follows at once.
 final class WaterSaveErrorState extends WaterState {
   const WaterSaveErrorState({super.intake});
 }
