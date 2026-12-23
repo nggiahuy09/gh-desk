@@ -11,10 +11,10 @@ final class ReminderSchedule with Equatable {
 
   final Map<int, ReminderScheduleEntry> _entries;
 
-  static ReminderScheduleEntry? _entryOf(ReminderEntity reminder, {required DateTime anchor, required DateTime now}) {
+  static ReminderScheduleEntry? _entryOf(ReminderEntity reminder, {required DateTime anchor, required DateTime now, DateTime? snoozedUntil}) {
     // Counting from an anchor just ahead of now keeps a clock stepped back a little from firing the same time twice.
     final dueAt = ReminderRuleEngine.nextFire(reminder, after: anchor.isAfter(now) ? anchor : now, intervalAnchor: anchor);
-    return dueAt == null ? null : ReminderScheduleEntry(anchor: anchor, dueAt: dueAt);
+    return dueAt == null ? null : ReminderScheduleEntry(anchor: anchor, dueAt: dueAt, snoozedUntil: snoozedUntil);
   }
 
   // The due time to fire for now, or null when there is none.
@@ -37,12 +37,21 @@ final class ReminderSchedule with Equatable {
     return expected != null && expected.isAtSameMomentAs(entry.dueAt);
   }
 
+  // Asked for by the user, so it fires even once the active hours have closed.
+  static bool _isSnoozeDue(ReminderEntity reminder, DateTime snoozedUntil, DateTime now) {
+    final lateness = now.difference(snoozedUntil);
+    return reminder.isEnabled && !lateness.isNegative && lateness <= maxLateness;
+  }
+
   // A due time seen later than this is skipped: it no longer matches the moment it was for.
   static const maxLateness = Duration(minutes: 5);
 
+  static const snoozeDuration = Duration(minutes: 10);
+
   Map<int, ReminderScheduleEntry> get entries => Map.unmodifiable(_entries);
 
-  DateTime? get nextDueAt => _entries.values.map((entry) => entry.dueAt).fold(null, (first, dueAt) => first == null || dueAt.isBefore(first) ? dueAt : first);
+  DateTime? get nextDueAt =>
+      _entries.values.expand((entry) => [entry.dueAt, ?entry.snoozedUntil]).fold(null, (first, dueAt) => first == null || dueAt.isBefore(first) ? dueAt : first);
 
   @override
   List<Object?> get props => [_entries];
@@ -59,9 +68,12 @@ final class ReminderSchedule with Equatable {
       // An anchor far ahead means the clock was set back: start again rather than wait for that time to return.
       final entry = stored == null || stored.anchor.difference(now) > maxLateness ? null : stored;
       final dueAt = _dueTimeOf(reminder, entry, lastCheckAt: checkedFrom, now: now);
-      if (dueAt != null) dueIds.add(reminder.id);
+      final snoozedUntil = entry?.snoozedUntil;
+      if (dueAt != null || (snoozedUntil != null && _isSnoozeDue(reminder, snoozedUntil, now))) dueIds.add(reminder.id);
 
-      final following = _entryOf(reminder, anchor: dueAt ?? entry?.anchor ?? now, now: now);
+      // A regular firing replaces a snooze still waiting; a snoozed one leaves the cadence as it was.
+      final isSnoozeOver = dueAt != null || snoozedUntil == null || !snoozedUntil.isAfter(now);
+      final following = _entryOf(reminder, anchor: dueAt ?? entry?.anchor ?? now, now: now, snoozedUntil: isSnoozeOver ? null : snoozedUntil);
       if (following != null) next[reminder.id] = following;
     }
     return (dueIds: dueIds, next: ReminderSchedule(next));
@@ -69,12 +81,14 @@ final class ReminderSchedule with Equatable {
 }
 
 final class ReminderScheduleEntry with Equatable {
-  const ReminderScheduleEntry({required this.anchor, required this.dueAt});
+  const ReminderScheduleEntry({required this.anchor, required this.dueAt, this.snoozedUntil});
 
   // Intervals count from here: the last time it fired, or when it was first scheduled.
   final DateTime anchor;
   final DateTime dueAt;
+  // When a snoozed firing comes back, between two regular ones.
+  final DateTime? snoozedUntil;
 
   @override
-  List<Object?> get props => [anchor, dueAt];
+  List<Object?> get props => [anchor, dueAt, snoozedUntil];
 }
