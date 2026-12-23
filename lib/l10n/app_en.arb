@@ -938,5 +938,99 @@
   "waterCardSaveError": "Couldn't save the change. Please try again.",
   "@waterCardSaveError": {
     "description": "Water card: logging or undoing a glass failed."
+  },
+  "reminderCardWaterTitle": "Time for water",
+  "@reminderCardWaterTitle": {
+    "description": "Heading of the card shown when the water reminder fires."
+  },
+  "reminderCardWaterSummary": "{amount} of {goal} L today",
+  "@reminderCardWaterSummary": {
+    "description": "Water reminder card: litres drunk of the daily goal, both already formatted, while no glass is logged today.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderCardWaterLastGlassSummary": "{amount} of {goal} L today · last glass {duration} ago",
+  "@reminderCardWaterLastGlassSummary": {
+    "description": "Water reminder card: litres drunk of the daily goal, then how long ago the last glass was; all already formatted.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderCardWaterAddAction": "+{ml} ml",
+  "@reminderCardWaterAddAction": {
+    "description": "Water reminder card button that logs a glass of this size and closes the card.",
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderCardEyeBreakTitle": "Rest your eyes",
+  "@reminderCardEyeBreakTitle": {
+    "description": "Heading of the card shown when the eye break reminder fires."
+  },
+  "reminderCardEyeBreakBody": "Look at something 6 m away for 20 seconds.",
+  "@reminderCardEyeBreakBody": {
+    "description": "Eye break reminder card: what to do (the 20-20-20 rule)."
+  },
+  "reminderCardStandUpTitle": "Time to stand up",
+  "@reminderCardStandUpTitle": {
+    "description": "Heading of the card shown when the stand-up reminder fires."
+  },
+  "reminderCardStandUpBody": "Stretch or walk around for a few minutes.",
+  "@reminderCardStandUpBody": {
+    "description": "Stand-up reminder card: what to do."
+  },
+  "reminderCardBedtimeTitle": "Time for bed",
+  "@reminderCardBedtimeTitle": {
+    "description": "Heading of the card shown when the bedtime reminder fires."
+  },
+  "reminderCardBedtimeBody": "Put the screens away and get some rest.",
+  "@reminderCardBedtimeBody": {
+    "description": "Bedtime reminder card: what to do."
+  },
+  "reminderCardDoneAction": "Done",
+  "@reminderCardDoneAction": {
+    "description": "Reminder card button that logs the reminder as done."
+  },
+  "reminderCardSnoozeAction": "Snooze {minutes} min",
+  "@reminderCardSnoozeAction": {
+    "description": "Reminder card button that shows the reminder again after this many minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderCardSkipAction": "Skip",
+  "@reminderCardSkipAction": {
+    "description": "Reminder card button that closes the reminder without doing it."
+  },
+  "reminderCardAutoDismissHint": "Auto-dismisses after {minutes} min · logged as missed",
+  "@reminderCardAutoDismissHint": {
+    "description": "Reminder card, under the buttons: it closes itself after this many minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderCardSaveError": "Couldn't save your answer. Please try again.",
+  "@reminderCardSaveError": {
+    "description": "Reminder card: saving the answer, snooze or glass failed."
   }
 }

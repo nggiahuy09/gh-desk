@@ -1189,6 +1189,96 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save the change. Please try again.'**
   String get waterCardSaveError;
+
+  /// Heading of the card shown when the water reminder fires.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for water'**
+  String get reminderCardWaterTitle;
+
+  /// Water reminder card: litres drunk of the daily goal, both already formatted, while no glass is logged today.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of {goal} L today'**
+  String reminderCardWaterSummary(String amount, String goal);
+
+  /// Water reminder card: litres drunk of the daily goal, then how long ago the last glass was; all already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of {goal} L today · last glass {duration} ago'**
+  String reminderCardWaterLastGlassSummary(String amount, String goal, String duration);
+
+  /// Water reminder card button that logs a glass of this size and closes the card.
+  ///
+  /// In en, this message translates to:
+  /// **'+{ml} ml'**
+  String reminderCardWaterAddAction(int ml);
+
+  /// Heading of the card shown when the eye break reminder fires.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest your eyes'**
+  String get reminderCardEyeBreakTitle;
+
+  /// Eye break reminder card: what to do (the 20-20-20 rule).
+  ///
+  /// In en, this message translates to:
+  /// **'Look at something 6 m away for 20 seconds.'**
+  String get reminderCardEyeBreakBody;
+
+  /// Heading of the card shown when the stand-up reminder fires.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to stand up'**
+  String get reminderCardStandUpTitle;
+
+  /// Stand-up reminder card: what to do.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch or walk around for a few minutes.'**
+  String get reminderCardStandUpBody;
+
+  /// Heading of the card shown when the bedtime reminder fires.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for bed'**
+  String get reminderCardBedtimeTitle;
+
+  /// Bedtime reminder card: what to do.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the screens away and get some rest.'**
+  String get reminderCardBedtimeBody;
+
+  /// Reminder card button that logs the reminder as done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get reminderCardDoneAction;
+
+  /// Reminder card button that shows the reminder again after this many minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {minutes} min'**
+  String reminderCardSnoozeAction(int minutes);
+
+  /// Reminder card button that closes the reminder without doing it.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get reminderCardSkipAction;
+
+  /// Reminder card, under the buttons: it closes itself after this many minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-dismisses after {minutes} min · logged as missed'**
+  String reminderCardAutoDismissHint(int minutes);
+
+  /// Reminder card: saving the answer, snooze or glass failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your answer. Please try again.'**
+  String get reminderCardSaveError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

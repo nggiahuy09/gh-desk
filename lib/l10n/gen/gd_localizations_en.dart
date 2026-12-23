@@ -652,4 +652,59 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get waterCardSaveError => 'Couldn\'t save the change. Please try again.';
+
+  @override
+  String get reminderCardWaterTitle => 'Time for water';
+
+  @override
+  String reminderCardWaterSummary(String amount, String goal) {
+    return '$amount of $goal L today';
+  }
+
+  @override
+  String reminderCardWaterLastGlassSummary(String amount, String goal, String duration) {
+    return '$amount of $goal L today · last glass $duration ago';
+  }
+
+  @override
+  String reminderCardWaterAddAction(int ml) {
+    return '+$ml ml';
+  }
+
+  @override
+  String get reminderCardEyeBreakTitle => 'Rest your eyes';
+
+  @override
+  String get reminderCardEyeBreakBody => 'Look at something 6 m away for 20 seconds.';
+
+  @override
+  String get reminderCardStandUpTitle => 'Time to stand up';
+
+  @override
+  String get reminderCardStandUpBody => 'Stretch or walk around for a few minutes.';
+
+  @override
+  String get reminderCardBedtimeTitle => 'Time for bed';
+
+  @override
+  String get reminderCardBedtimeBody => 'Put the screens away and get some rest.';
+
+  @override
+  String get reminderCardDoneAction => 'Done';
+
+  @override
+  String reminderCardSnoozeAction(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get reminderCardSkipAction => 'Skip';
+
+  @override
+  String reminderCardAutoDismissHint(int minutes) {
+    return 'Auto-dismisses after $minutes min · logged as missed';
+  }
+
+  @override
+  String get reminderCardSaveError => 'Couldn\'t save your answer. Please try again.';
 }
