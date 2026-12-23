@@ -1,0 +1,126 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
+import 'package:gh_deck/base/gateway/database/gd_database.dart';
+import 'package:gh_deck/di/di.dart';
+import 'package:gh_deck/src/features/water/data/datasources/local/water_local_datasrc.dart';
+import 'package:gh_deck/src/features/water/data/repositories/water_repo_impl.dart';
+import 'package:gh_deck/src/features/water/domain/entities/water_intake_entity.dart';
+import 'package:gh_deck/src/features/water/domain/entities/water_preferences_entity.dart';
+import 'package:gh_deck/src/features/water/domain/repositories/water_repo.dart';
+import 'package:gh_deck/src/features/water/domain/usecases/watch_today_water_uc.dart';
+
+import '../../../../../helpers/fake_clock_repo.dart';
+
+void main() {
+  late GDDatabase database;
+  late WaterRepository water;
+
+  setUp(() {
+    database = GDDatabase(NativeDatabase.memory());
+    getIt.registerSingleton(WaterLocalDatasource(database));
+    water = WaterRepositoryImpl();
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+    await database.close();
+  });
+
+  Future<List<Either<GDException, WaterIntakeEntity>>> watch(FakeClockRepository clock) async {
+    final results = <Either<GDException, WaterIntakeEntity>>[];
+    final subscription = WatchTodayWaterUseCase(clock, water).execute(null).listen(results.add);
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+    return results;
+  }
+
+  test('the total starts again at midnight and yesterday no longer changes it', () async {
+    final clock = FakeClockRepository(DateTime(2026, 12, 8, 23, 59));
+    final yesterday = (await water.add(250, DateTime(2026, 12, 8, 23, 59, 59))).getRight().toNullable()!;
+    final results = await watch(clock);
+    expect(_totals(results), [250]);
+
+    clock.tick(DateTime(2026, 12, 9));
+    await pumpEventQueue();
+    expect(_totals(results), [250, 0]);
+
+    await water.add(150, DateTime(2026, 12, 9));
+    await pumpEventQueue();
+    expect(_totals(results).last, 150);
+
+    await water.remove(yesterday);
+    await pumpEventQueue();
+    expect(_totals(results).last, 150);
+  });
+
+  test('a tick within the day sends nothing new', () async {
+    final clock = FakeClockRepository(DateTime(2026, 12, 8, 9, 41));
+    final results = await watch(clock);
+
+    clock.tick(DateTime(2026, 12, 8, 9, 42));
+    await pumpEventQueue();
+
+    expect(_totals(results), [0]);
+  });
+
+  test('a clock set back a day shows that day again', () async {
+    final clock = FakeClockRepository(DateTime(2026, 12, 9, 8));
+    await water.add(250, DateTime(2026, 12, 8, 10));
+    final results = await watch(clock);
+
+    clock.tick(DateTime(2026, 12, 8, 20));
+    await pumpEventQueue();
+
+    expect(_totals(results), [0, 250]);
+  });
+
+  // 23 and 25 hours long in New York; run with TZ=America/New_York to check it.
+  test('a day with a clock change counts from midnight to midnight', () async {
+    for (final day in [DateTime(2026, 3, 8), DateTime(2026, 11)]) {
+      await water.add(100, DateTime(day.year, day.month, day.day - 1, 23, 30));
+      await water.add(250, DateTime(day.year, day.month, day.day, 0, 30));
+      await water.add(500, DateTime(day.year, day.month, day.day, 23, 30));
+      await water.add(150, DateTime(day.year, day.month, day.day + 1, 0, 30));
+
+      expect(_totals(await watch(FakeClockRepository(day.add(const Duration(hours: 12))))), [750], reason: '$day');
+    }
+  });
+
+  test('a new goal or glass applies to the water already drunk', () async {
+    await water.add(1250, designNow);
+    final results = await watch(FakeClockRepository());
+    const preferences = WaterPreferencesEntity(glassSize: WaterGlassSize.ml500, goalMl: 2500);
+
+    await water.savePreferences(preferences);
+    await pumpEventQueue();
+
+    expect(results.last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(preferences, 1250)));
+  });
+
+  test('a failed tick shows as a failure until the next one', () async {
+    final clock = FakeClockRepository();
+    await water.add(250, designNow);
+    final results = await watch(clock);
+    final failure = GDUnknownException(StateError('no clock'), StackTrace.empty);
+
+    clock.emitFailure(failure);
+    await pumpEventQueue();
+    expect(results.last, Left<GDException, WaterIntakeEntity>(failure));
+
+    clock.tick(designNow.add(const Duration(minutes: 1)));
+    await pumpEventQueue();
+    expect(_totals(results).last, 250);
+  });
+
+  test('a failed read of the logs is a failure, not 0 ml', () async {
+    await database.customStatement('DROP TABLE water_logs');
+
+    final results = await watch(FakeClockRepository());
+
+    expect(results.single.isLeft(), isTrue);
+  });
+}
+
+List<int?> _totals(List<Either<GDException, WaterIntakeEntity>> results) => [for (final result in results) result.getRight().toNullable()?.totalMl];
