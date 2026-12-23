@@ -12,6 +12,7 @@ import 'helpers/fake_battery_repo.dart';
 import 'helpers/fake_clock_repo.dart';
 import 'helpers/fake_feature_registry.dart';
 import 'helpers/fake_locale_repo.dart';
+import 'helpers/fake_water_repo.dart';
 import 'helpers/fake_weather_repo.dart';
 
 // The Home date, which follows the app language.
@@ -22,6 +23,7 @@ void main() {
   setUp(() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
+    registerWaterRepository();
     registerWeatherRepositories();
     registerBatteryRepository();
   });
