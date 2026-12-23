@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../di/di.dart';
 import '../../../../shared/feature_registry/presentation/feature_pages.dart';
+import '../../../reminders/presentation/blocs/reminder_card_bloc.dart';
 import '../blocs/shell_bloc.dart';
 import 'shell_view.dart';
 
@@ -13,8 +14,11 @@ final class ShellPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final pages = getIt.get<FeaturePages>();
 
-    return BlocProvider(
-      create: (_) => ShellBloc(pageModuleIds: pages.moduleIds),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ShellBloc(pageModuleIds: pages.moduleIds)),
+        BlocProvider(create: (_) => ReminderCardBloc()),
+      ],
       child: ShellView(pages: pages),
     );
   }

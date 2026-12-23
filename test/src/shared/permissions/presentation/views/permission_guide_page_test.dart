@@ -14,6 +14,7 @@ import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/fake_permission_repo.dart';
+import '../../../../../helpers/fake_reminder_repo.dart';
 import '../../../../../helpers/fake_water_repo.dart';
 import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
@@ -27,6 +28,7 @@ void main() {
     // Leaving the guide lands on the shell, which reads the modules and shows the clock.
     registerFeatureModules(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
+    registerReminderRepository();
     registerWaterRepository();
     registerWeatherRepositories();
     registerBatteryRepository();
