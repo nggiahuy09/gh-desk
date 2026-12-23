@@ -290,14 +290,30 @@
       }
     }
   },
-  "homeWaterNextIn": "{minutes, plural, =1{Next in 1 min} other{Next in {minutes} min}}",
-  "@homeWaterNextIn": {
-    "description": "Water tile: minutes until the next drink reminder.",
+  "homeWaterRemaining": "{amount} L left",
+  "@homeWaterRemaining": {
+    "description": "Water tile: litres still to drink to reach today's goal; the number is already formatted.",
     "placeholders": {
-      "minutes": {
-        "type": "int"
+      "amount": {
+        "type": "String"
       }
     }
+  },
+  "homeWaterGoalReached": "Goal reached",
+  "@homeWaterGoalReached": {
+    "description": "Water tile: shown instead of the litres left once today's goal is reached."
+  },
+  "homeWaterPlaceholder": "--",
+  "@homeWaterPlaceholder": {
+    "description": "Water tile: shown instead of the amount while it is not known. Not translated."
+  },
+  "homeWaterLoading": "Reading today's water…",
+  "@homeWaterLoading": {
+    "description": "Water tile: shown until today's amount has been read."
+  },
+  "homeWaterUnavailableError": "Water unavailable",
+  "@homeWaterUnavailableError": {
+    "description": "Water tile: today's amount could not be read; the app tries again by itself."
   },
   "homeNetworkTileLabel": "Network",
   "@homeNetworkTileLabel": {
@@ -857,5 +873,70 @@
   "keepAliveError": "Could not access device settings. Try again.",
   "@keepAliveError": {
     "description": "Keep-alive setup. Could not access device settings. Try again."
+  },
+  "waterCardTitle": "Water today",
+  "@waterCardTitle": {
+    "description": "Heading of the card that opens from the Home water tile to log a glass."
+  },
+  "waterCardSummary": "{glassGoal, plural, =1{{amount} of {goal} L · {count} of 1 glass} other{{amount} of {goal} L · {count} of {glassGoal} glasses}}",
+  "@waterCardSummary": {
+    "description": "Water card: litres drunk of the daily goal (already formatted), then the same in glasses.",
+    "placeholders": {
+      "glassGoal": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterCardPercentValue": "{percent}%",
+  "@waterCardPercentValue": {
+    "description": "Water card: share of the daily goal drunk, inside the progress ring.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "waterCardAddAction": "+{ml} ml",
+  "@waterCardAddAction": {
+    "description": "Water card button that logs a glass of this size.",
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "waterCardUndoAction": "Undo {ml} ml",
+  "@waterCardUndoAction": {
+    "description": "Water card button that takes back today's latest glass of this size.",
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "waterCardUndoEmptyAction": "Undo",
+  "@waterCardUndoEmptyAction": {
+    "description": "Water card: the undo button, disabled, while nothing is logged today."
+  },
+  "waterCardCloseAction": "Close",
+  "@waterCardCloseAction": {
+    "description": "Water card button that closes the card."
+  },
+  "waterCardUnavailableError": "Can't read today's water. Trying again soon.",
+  "@waterCardUnavailableError": {
+    "description": "Water card: today's amount could not be read; the app tries again every minute."
+  },
+  "waterCardSaveError": "Couldn't save the change. Please try again.",
+  "@waterCardSaveError": {
+    "description": "Water card: logging or undoing a glass failed."
   }
 }

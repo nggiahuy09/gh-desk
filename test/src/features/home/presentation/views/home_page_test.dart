@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/app.dart';
@@ -6,12 +7,15 @@ import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
 import 'package:gh_deck/src/features/home/presentation/widgets/home_tile_widget.dart';
 import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
+import 'package:gh_deck/src/features/water/domain/entities/water_preferences_entity.dart';
+import 'package:gh_deck/src/features/water/presentation/widgets/water_card_widget.dart';
 
 import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_water_repo.dart';
 import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
 
@@ -41,7 +45,7 @@ void main() {
     expect(find.byType(HomeTileWidget), findsNWidgets(4));
     expect(find.text('Resets in 1h 52m'), findsOneWidget);
     expect(find.text('RAM 11.2 / 16 GB · up 3d 4h'), findsOneWidget);
-    expect(find.text('Next in 24 min'), findsOneWidget);
+    expect(find.text('0.75 L left'), findsOneWidget);
     expect(find.text('Today 1.4 GB · Month 38 GB'), findsOneWidget);
     expect(find.textContaining('1.25'), findsOneWidget);
   });
@@ -55,7 +59,7 @@ void main() {
     expect(find.text('Đầy lúc ~11:05'), findsOneWidget);
     expect(find.text('Làm mới sau 1g 52p'), findsOneWidget);
     expect(find.text('RAM 11,2 / 16 GB · chạy 3n 4g'), findsOneWidget);
-    expect(find.text('Lần tới sau 24 phút'), findsOneWidget);
+    expect(find.text('Còn 0,75 L'), findsOneWidget);
     expect(find.text('Hôm nay 1,4 GB · Tháng 38 GB'), findsOneWidget);
     expect(find.textContaining('1,25'), findsOneWidget);
   });
@@ -106,6 +110,47 @@ void main() {
     expect(find.text('Thứ Ba, 8 tháng 12'), findsOneWidget);
   });
 
+  testWidgets('a glass logged from the water tile changes the tile at once, and Undo takes it back', (tester) async {
+    await withClock(Clock.fixed(designNow), () async {
+      await _pumpHome(tester, const Locale('en'));
+      await tester.tap(find.text('Water'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WaterCardWidget), findsOneWidget);
+
+      await tester.tap(find.text('+500 ml'));
+      await tester.pumpAndSettle();
+      expect(find.text('7 / 8'), findsOneWidget);
+      expect(find.text('0.25 L left'), findsOneWidget);
+
+      await tester.tap(find.text('Undo 500 ml'));
+      await tester.pumpAndSettle();
+      expect(find.text('5 / 8'), findsOneWidget);
+      expect(find.text('0.75 L left'), findsOneWidget);
+
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WaterCardWidget), findsNothing);
+    });
+  });
+
+  testWidgets('the water tile says when the goal is reached', (tester) async {
+    await _pumpHome(tester, const Locale('en'), water: FakeWaterRepository(preferences: const WaterPreferencesEntity(goalMl: 1250)));
+
+    expect(find.text('Goal reached'), findsOneWidget);
+    expect(find.text('5 / 5'), findsOneWidget);
+  });
+
+  testWidgets('water that cannot be read shows no amount, and the tile does not open the card', (tester) async {
+    await _pumpHome(tester, const Locale('en'), water: FakeWaterRepository(readFailure: _failure));
+    expect(find.text('Water unavailable'), findsOneWidget);
+    expect(find.text('--'), findsOneWidget);
+
+    await tester.tap(find.text('Water'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WaterCardWidget), findsNothing);
+  });
+
   testWidgets('the Settings quick action opens Settings; Hotspot and Apps do nothing yet', (tester) async {
     await _pumpHome(tester, const Locale('en'));
 
@@ -137,7 +182,8 @@ void main() {
 
 ButtonStyleButton _quickAction(WidgetTester tester, String label) => tester.widget(find.ancestor(of: find.text(label), matching: find.bySubtype<ButtonStyleButton>()));
 
-Future<void> _pumpHome(WidgetTester tester, Locale locale) async {
+Future<void> _pumpHome(WidgetTester tester, Locale locale, {FakeWaterRepository? water}) async {
+  registerWaterRepository(water);
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   await loadAppFonts(tester);

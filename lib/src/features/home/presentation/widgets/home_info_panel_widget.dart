@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
@@ -7,6 +8,8 @@ import '../../../../../base/routes/router.dart';
 import '../../../../../l10n/gd_formatters.dart';
 import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
+import '../../../water/presentation/blocs/water_bloc.dart';
+import '../../../water/presentation/widgets/water_card_widget.dart';
 import '../home_preview_data.dart';
 import 'home_quick_action_widget.dart';
 import 'home_tile_widget.dart';
@@ -64,14 +67,7 @@ final class HomeInfoPanelWidget extends StatelessWidget {
         Expanded(
           child: _TileRow(
             gap: gap,
-            start: HomeTileWidget(
-              trailing: Text(strings.homeWaterGlasses(preview.waterGlasses, preview.waterGlassGoal), style: tag),
-              caption: strings.homeWaterNextIn(preview.waterNextIn.inMinutes),
-              label: strings.homeWaterTileLabel,
-              unit: strings.homeWaterGoalUnit(formats.decimal(preview.waterGoalLiters, 1)),
-              value: formats.decimal(preview.waterLiters, 2),
-              progress: preview.waterGoalLiters > 0.0 ? preview.waterLiters / preview.waterGoalLiters : 0.0,
-            ),
+            start: const _WaterTile(),
             end: HomeTileWidget(
               trailing: Text(preview.networkType, style: tag),
               caption: strings.homeNetworkCaption(formats.decimal(preview.networkTodayGb, 1), formats.decimal(preview.networkMonthGb, 0)),
@@ -96,6 +92,43 @@ final class HomeInfoPanelWidget extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+// Today's water from the WaterBloc HomePage provides; a tap opens the card that logs a glass.
+final class _WaterTile extends StatelessWidget {
+  const _WaterTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final formats = context.gdFormats;
+    final strings = context.gdStrings;
+    final tag = context.gdTextStyles.mono.copyWith(color: context.gdColors.textTertiary);
+
+    return BlocBuilder<WaterBloc, WaterState>(
+      // A failed save changes nothing here; the card shows it.
+      buildWhen: (_, next) => next is! WaterSaveErrorState,
+      builder: (_, state) {
+        final intake = state.intake;
+        if (intake == null) {
+          return HomeTileWidget(
+            caption: state is WaterLoadErrorState ? strings.homeWaterUnavailableError : strings.homeWaterLoading,
+            label: strings.homeWaterTileLabel,
+            value: strings.homeWaterPlaceholder,
+            progress: 0.0,
+          );
+        }
+        return HomeTileWidget(
+          trailing: Text(strings.homeWaterGlasses(intake.glasses, intake.glassGoal), style: tag),
+          caption: intake.remainingMl > 0 ? strings.homeWaterRemaining(formats.decimal(intake.remainingMl / 1000.0, 2)) : strings.homeWaterGoalReached,
+          label: strings.homeWaterTileLabel,
+          unit: strings.homeWaterGoalUnit(formats.decimal(intake.preferences.goalMl / 1000.0, 1)),
+          value: formats.decimal(intake.totalMl / 1000.0, 2),
+          progress: intake.progress,
+          onTap: () => WaterCardWidget.show(context),
+        );
+      },
     );
   }
 }

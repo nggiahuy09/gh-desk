@@ -44,7 +44,11 @@
   "homeWaterTileLabel": "Nước",
   "homeWaterGlasses": "{count} / {goal}",
   "homeWaterGoalUnit": "/ {goal} L",
-  "homeWaterNextIn": "{minutes, plural, other{Lần tới sau {minutes} phút}}",
+  "homeWaterRemaining": "Còn {amount} L",
+  "homeWaterGoalReached": "Đã đủ mục tiêu",
+  "homeWaterPlaceholder": "--",
+  "homeWaterLoading": "Đang đọc lượng nước…",
+  "homeWaterUnavailableError": "Không đọc được lượng nước",
   "homeNetworkTileLabel": "Mạng",
   "homeNetworkSpeedUnit": "Mb/s ↓",
   "homeNetworkCaption": "Hôm nay {today} GB · Tháng {month} GB",
@@ -169,5 +173,14 @@
   "keepAliveDoneAction": "Xong",
   "keepAliveLaterAction": "Để sau",
   "keepAliveRetryAction": "Thử lại",
-  "keepAliveError": "Không truy cập được cài đặt thiết bị. Hãy thử lại."
+  "keepAliveError": "Không truy cập được cài đặt thiết bị. Hãy thử lại.",
+  "waterCardTitle": "Nước hôm nay",
+  "waterCardSummary": "{glassGoal, plural, other{{amount} / {goal} L · {count} / {glassGoal} cốc}}",
+  "waterCardPercentValue": "{percent}%",
+  "waterCardAddAction": "+{ml} ml",
+  "waterCardUndoAction": "Hoàn tác {ml} ml",
+  "waterCardUndoEmptyAction": "Hoàn tác",
+  "waterCardCloseAction": "Đóng",
+  "waterCardUnavailableError": "Chưa đọc được lượng nước hôm nay. Ứng dụng sẽ tự thử lại.",
+  "waterCardSaveError": "Không lưu được thay đổi. Vui lòng thử lại."
 }

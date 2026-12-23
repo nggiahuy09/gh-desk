@@ -200,14 +200,21 @@ class GDLocalizationsVi extends GDLocalizations {
   }
 
   @override
-  String homeWaterNextIn(int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      minutes,
-      locale: localeName,
-      other: 'Lần tới sau $minutes phút',
-    );
-    return '$_temp0';
+  String homeWaterRemaining(String amount) {
+    return 'Còn $amount L';
   }
+
+  @override
+  String get homeWaterGoalReached => 'Đã đủ mục tiêu';
+
+  @override
+  String get homeWaterPlaceholder => '--';
+
+  @override
+  String get homeWaterLoading => 'Đang đọc lượng nước…';
+
+  @override
+  String get homeWaterUnavailableError => 'Không đọc được lượng nước';
 
   @override
   String get homeNetworkTileLabel => 'Mạng';
@@ -604,4 +611,44 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get keepAliveError => 'Không truy cập được cài đặt thiết bị. Hãy thử lại.';
+
+  @override
+  String get waterCardTitle => 'Nước hôm nay';
+
+  @override
+  String waterCardSummary(int glassGoal, String amount, String goal, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      glassGoal,
+      locale: localeName,
+      other: '$amount / $goal L · $count / $glassGoal cốc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String waterCardPercentValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String waterCardAddAction(int ml) {
+    return '+$ml ml';
+  }
+
+  @override
+  String waterCardUndoAction(int ml) {
+    return 'Hoàn tác $ml ml';
+  }
+
+  @override
+  String get waterCardUndoEmptyAction => 'Hoàn tác';
+
+  @override
+  String get waterCardCloseAction => 'Đóng';
+
+  @override
+  String get waterCardUnavailableError => 'Chưa đọc được lượng nước hôm nay. Ứng dụng sẽ tự thử lại.';
+
+  @override
+  String get waterCardSaveError => 'Không lưu được thay đổi. Vui lòng thử lại.';
 }
