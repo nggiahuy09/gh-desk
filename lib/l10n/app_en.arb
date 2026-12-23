@@ -1032,5 +1032,134 @@
   "reminderCardSaveError": "Couldn't save your answer. Please try again.",
   "@reminderCardSaveError": {
     "description": "Reminder card: saving the answer, snooze or glass failed."
+  },
+  "reminderWaterLabel": "Water",
+  "@reminderWaterLabel": {
+    "description": "Name of the water reminder in Settings › Reminders."
+  },
+  "reminderEyeBreakLabel": "Eye break 20-20-20",
+  "@reminderEyeBreakLabel": {
+    "description": "Name of the eye break reminder in Settings › Reminders: every 20 minutes, look 20 feet away for 20 seconds."
+  },
+  "reminderStandUpLabel": "Stand up",
+  "@reminderStandUpLabel": {
+    "description": "Name of the stand-up reminder in Settings › Reminders."
+  },
+  "reminderBedtimeLabel": "Bedtime",
+  "@reminderBedtimeLabel": {
+    "description": "Name of the bedtime reminder in Settings › Reminders."
+  },
+  "settingsRemindersNavLabel": "Reminders",
+  "@settingsRemindersNavLabel": {
+    "description": "Settings side menu item that opens the reminder settings."
+  },
+  "settingsRemindersTitle": "Reminders",
+  "@settingsRemindersTitle": {
+    "description": "Title of Settings › Reminders."
+  },
+  "settingsRemindersIntervalSummary": "Every {minutes} min",
+  "@settingsRemindersIntervalSummary": {
+    "description": "Settings › Reminders: under a reminder's name, how often it comes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRemindersDailySummary": "Daily {time}",
+  "@settingsRemindersDailySummary": {
+    "description": "Settings › Reminders: under a reminder's name, the time of day it comes; already formatted.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemindersOffSummary": "Off",
+  "@settingsRemindersOffSummary": {
+    "description": "Settings › Reminders: under the name of a reminder that is switched off."
+  },
+  "settingsRemindersIntervalLabel": "Every",
+  "@settingsRemindersIntervalLabel": {
+    "description": "Settings › Reminders: row that sets how often a reminder comes."
+  },
+  "settingsRemindersIntervalOption": "{minutes} min",
+  "@settingsRemindersIntervalOption": {
+    "description": "Settings › Reminders: a choice of how many minutes apart a reminder comes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRemindersDailyTimeLabel": "Time",
+  "@settingsRemindersDailyTimeLabel": {
+    "description": "Settings › Reminders: row that sets the time of day of a daily reminder."
+  },
+  "settingsRemindersActiveHoursLabel": "Active hours",
+  "@settingsRemindersActiveHoursLabel": {
+    "description": "Settings › Reminders: switch and times of day between which a reminder may come."
+  },
+  "settingsRemindersAllDayLabel": "All day",
+  "@settingsRemindersAllDayLabel": {
+    "description": "Settings › Reminders: shown instead of the times while active hours are off."
+  },
+  "settingsRemindersFromLabel": "From",
+  "@settingsRemindersFromLabel": {
+    "description": "Settings › Reminders: read by screen readers for the start of the active hours."
+  },
+  "settingsRemindersToLabel": "To",
+  "@settingsRemindersToLabel": {
+    "description": "Settings › Reminders: read by screen readers for the end of the active hours."
+  },
+  "settingsRemindersLoadError": "Couldn't read the reminders.",
+  "@settingsRemindersLoadError": {
+    "description": "Settings › Reminders: the reminders could not be read."
+  },
+  "settingsRemindersSaveError": "Couldn't save the reminder. Please try again.",
+  "@settingsRemindersSaveError": {
+    "description": "Brief message when a reminder setting cannot be saved."
+  },
+  "settingsRemindersGoalLabel": "Daily goal",
+  "@settingsRemindersGoalLabel": {
+    "description": "Settings › Reminders, water: row that sets how much to drink a day."
+  },
+  "settingsRemindersGoalValue": "{amount} L",
+  "@settingsRemindersGoalValue": {
+    "description": "Settings › Reminders, water: the daily goal in litres; the number is already formatted.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemindersGoalPlaceholder": "--",
+  "@settingsRemindersGoalPlaceholder": {
+    "description": "Settings › Reminders, water: shown instead of the goal while it is not known. Not translated."
+  },
+  "settingsRemindersGoalDecreaseAction": "Decrease goal",
+  "@settingsRemindersGoalDecreaseAction": {
+    "description": "Settings › Reminders, water: read by screen readers for the minus button of the daily goal."
+  },
+  "settingsRemindersGoalIncreaseAction": "Increase goal",
+  "@settingsRemindersGoalIncreaseAction": {
+    "description": "Settings › Reminders, water: read by screen readers for the plus button of the daily goal."
+  },
+  "settingsRemindersGlassLabel": "Glass",
+  "@settingsRemindersGlassLabel": {
+    "description": "Settings › Reminders, water: row that sets the size of the glass the user drinks from."
+  },
+  "settingsRemindersGlassOption": "{ml} ml",
+  "@settingsRemindersGlassOption": {
+    "description": "Settings › Reminders, water: a choice of glass size.",
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRemindersWaterSaveError": "Couldn't save the water settings. Please try again.",
+  "@settingsRemindersWaterSaveError": {
+    "description": "Brief message when the daily goal or glass size cannot be saved."
   }
 }

@@ -706,4 +706,92 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get reminderCardSaveError => 'Không lưu được câu trả lời. Vui lòng thử lại.';
+
+  @override
+  String get reminderWaterLabel => 'Uống nước';
+
+  @override
+  String get reminderEyeBreakLabel => 'Nghỉ mắt 20-20-20';
+
+  @override
+  String get reminderStandUpLabel => 'Đứng dậy';
+
+  @override
+  String get reminderBedtimeLabel => 'Giờ ngủ';
+
+  @override
+  String get settingsRemindersNavLabel => 'Nhắc nhở';
+
+  @override
+  String get settingsRemindersTitle => 'Nhắc nhở';
+
+  @override
+  String settingsRemindersIntervalSummary(int minutes) {
+    return 'Mỗi $minutes phút';
+  }
+
+  @override
+  String settingsRemindersDailySummary(String time) {
+    return 'Hằng ngày $time';
+  }
+
+  @override
+  String get settingsRemindersOffSummary => 'Tắt';
+
+  @override
+  String get settingsRemindersIntervalLabel => 'Lặp lại';
+
+  @override
+  String settingsRemindersIntervalOption(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get settingsRemindersDailyTimeLabel => 'Giờ nhắc';
+
+  @override
+  String get settingsRemindersActiveHoursLabel => 'Giờ hoạt động';
+
+  @override
+  String get settingsRemindersAllDayLabel => 'Cả ngày';
+
+  @override
+  String get settingsRemindersFromLabel => 'Từ';
+
+  @override
+  String get settingsRemindersToLabel => 'Đến';
+
+  @override
+  String get settingsRemindersLoadError => 'Không đọc được nhắc nhở.';
+
+  @override
+  String get settingsRemindersSaveError => 'Không lưu được nhắc nhở. Vui lòng thử lại.';
+
+  @override
+  String get settingsRemindersGoalLabel => 'Mục tiêu ngày';
+
+  @override
+  String settingsRemindersGoalValue(String amount) {
+    return '$amount L';
+  }
+
+  @override
+  String get settingsRemindersGoalPlaceholder => '--';
+
+  @override
+  String get settingsRemindersGoalDecreaseAction => 'Giảm mục tiêu';
+
+  @override
+  String get settingsRemindersGoalIncreaseAction => 'Tăng mục tiêu';
+
+  @override
+  String get settingsRemindersGlassLabel => 'Mỗi cốc';
+
+  @override
+  String settingsRemindersGlassOption(int ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String get settingsRemindersWaterSaveError => 'Không lưu được cài đặt nước. Vui lòng thử lại.';
 }
