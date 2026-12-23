@@ -65,13 +65,13 @@ void main() {
   });
 
   test('the latest glass is the most recent in time, whatever order it was logged in', () async {
-    expect(await dao.watchLatest().first, isNull);
+    expect(await dao.watchLatest(from: _from, to: _to).first, isNull);
 
     await dao.add(250, _from.add(const Duration(hours: 10)));
     final latest = await dao.add(150, _from.add(const Duration(hours: 11)));
     await dao.add(500, _from.add(const Duration(hours: 9)));
 
-    final row = await dao.watchLatest().first;
+    final row = await dao.watchLatest(from: _from, to: _to).first;
     expect(row?.id, latest);
     expect(row?.ml, 150);
     expect(row?.at, _from.add(const Duration(hours: 11)));
@@ -82,6 +82,6 @@ void main() {
     await database.customStatement("INSERT INTO water_logs (ml, at) VALUES (250, '2026-12-09T10:00:00.000 +09:00')");
     await database.customStatement("INSERT INTO water_logs (ml, at) VALUES (150, '2026-12-09T02:00:00.000Z')");
 
-    expect((await dao.watchLatest().first)?.ml, 150);
+    expect((await dao.watchLatest(from: _from, to: _to).first)?.ml, 150);
   });
 }

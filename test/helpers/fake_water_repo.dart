@@ -54,15 +54,16 @@ final class FakeWaterRepository extends WaterRepository {
   Future<Either<GDException, void>> savePreferences(WaterPreferencesEntity preferences) async => _save(() => _preferences = preferences);
 
   @override
-  Stream<Either<GDException, WaterLogEntity?>> watchLatest() =>
-      _watch(() => _logs.fold<WaterLogEntity?>(null, (latest, log) => latest == null || !log.at.isBefore(latest.at) ? log : latest));
+  Stream<Either<GDException, WaterLogEntity?>> watchLatest({required DateTime from, required DateTime to}) =>
+      _watch(() => _logsIn(from, to).fold<WaterLogEntity?>(null, (latest, log) => latest == null || !log.at.isBefore(latest.at) ? log : latest));
 
   @override
   Stream<Either<GDException, WaterPreferencesEntity>> watchPreferences() => _watch(() => _preferences);
 
   @override
-  Stream<Either<GDException, int>> watchTotalMl({required DateTime from, required DateTime to}) =>
-      _watch(() => _logs.where((log) => !log.at.isBefore(from) && log.at.isBefore(to)).fold(0, (total, log) => total + log.ml));
+  Stream<Either<GDException, int>> watchTotalMl({required DateTime from, required DateTime to}) => _watch(() => _logsIn(from, to).fold(0, (total, log) => total + log.ml));
+
+  Iterable<WaterLogEntity> _logsIn(DateTime from, DateTime to) => _logs.where((log) => !log.at.isBefore(from) && log.at.isBefore(to));
 
   Either<GDException, T> _save<T>(T Function() change) {
     final failure = _saveFailure;

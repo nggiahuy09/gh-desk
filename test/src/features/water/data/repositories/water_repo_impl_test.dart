@@ -44,11 +44,11 @@ void main() {
 
   test('the latest glass comes with its id, time and size, and none when nothing is logged', () async {
     final at = DateTime(2026, 12, 8, 9);
-    expect(await repository.watchLatest().first, const Right<GDException, WaterLogEntity?>(null));
+    expect(await repository.watchLatest(from: _from, to: _to).first, const Right<GDException, WaterLogEntity?>(null));
 
     final id = (await repository.add(250, at)).getRight().toNullable()!;
 
-    expect(await repository.watchLatest().first, Right<GDException, WaterLogEntity?>(WaterLogEntity(at: at, id: id, ml: 250)));
+    expect(await repository.watchLatest(from: _from, to: _to).first, Right<GDException, WaterLogEntity?>(WaterLogEntity(at: at, id: id, ml: 250)));
   });
 
   test('a glass of 0 ml or less is a failure and is not logged', () async {
