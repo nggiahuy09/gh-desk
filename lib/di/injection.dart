@@ -24,6 +24,9 @@ import '../src/features/onboarding/domain/repositories/keep_alive_repo.dart';
 import '../src/features/reminders/data/datasources/reminder_local_datasrc.dart';
 import '../src/features/reminders/data/repositories/reminder_repo_impl.dart';
 import '../src/features/reminders/domain/repositories/reminder_repo.dart';
+import '../src/features/water/data/datasources/local/water_local_datasrc.dart';
+import '../src/features/water/data/repositories/water_repo_impl.dart';
+import '../src/features/water/domain/repositories/water_repo.dart';
 import '../src/features/weather/data/datasources/local/weather_local_datasrc.dart';
 import '../src/features/weather/data/datasources/local/weather_settings_local_datasrc.dart';
 import '../src/features/weather/data/datasources/remote/weather_remote_datasrc.dart';
@@ -91,6 +94,8 @@ abstract final class GDInjection {
       ..registerLazySingleton(KeepAlivePlatformDatasource.new)
       ..registerLazySingleton<KeepAliveRepository>(KeepAliveRepositoryImpl.new)
       ..registerLazySingleton(() => ReminderLocalDatasource(getIt.get<GDDatabase>()))
-      ..registerLazySingleton<ReminderRepository>(ReminderRepositoryImpl.new);
+      ..registerLazySingleton<ReminderRepository>(ReminderRepositoryImpl.new)
+      ..registerLazySingleton(() => WaterLocalDatasource(getIt.get<GDDatabase>()))
+      ..registerLazySingleton<WaterRepository>(WaterRepositoryImpl.new);
   }
 }
