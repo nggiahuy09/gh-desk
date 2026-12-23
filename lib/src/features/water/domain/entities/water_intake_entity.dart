@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
@@ -21,6 +23,8 @@ final class WaterIntakeEntity with Equatable {
 
   // 0.0–1.0; stays full past the goal.
   double get progress => (totalMl / preferences.goalMl).clamp(0.0, 1.0);
+
+  int get remainingMl => math.max(preferences.goalMl - totalMl, 0);
 
   @override
   List<Object?> get props => [latestLog, preferences, totalMl];

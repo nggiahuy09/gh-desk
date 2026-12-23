@@ -23,8 +23,9 @@ final class WaterLogsDao extends DatabaseAccessor<GDDatabase> with _$WaterLogsDa
   }
 
   // Drift compares DateTime columns by instant, but ORDER BY sees the stored text, which carries each value's own UTC offset.
-  Stream<WaterLogRow?> watchLatest() =>
+  Stream<WaterLogRow?> watchLatest({required DateTime from, required DateTime to}) =>
       (select(waterLogsTable)
+            ..where((row) => row.at.isBiggerOrEqualValue(from) & row.at.isSmallerThanValue(to))
             ..orderBy([(row) => OrderingTerm.desc(row.at.julianday), (row) => OrderingTerm.desc(row.id)])
             ..limit(1))
           .watchSingleOrNull();

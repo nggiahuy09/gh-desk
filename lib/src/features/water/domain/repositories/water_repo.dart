@@ -13,8 +13,8 @@ abstract class WaterRepository {
 
   Future<Either<GDException, void>> savePreferences(WaterPreferencesEntity preferences);
 
-  // The most recent glass of any day, now and on every change; null while nothing is logged.
-  Stream<Either<GDException, WaterLogEntity?>> watchLatest();
+  // The most recent glass from the start up to, not including, the end: now, then again on every change; null while there is none.
+  Stream<Either<GDException, WaterLogEntity?>> watchLatest({required DateTime from, required DateTime to});
 
   // The stored preferences now, then again on every change; the defaults while nothing is stored.
   Stream<Either<GDException, WaterPreferencesEntity>> watchPreferences();

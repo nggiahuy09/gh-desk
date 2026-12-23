@@ -356,11 +356,35 @@ abstract class GDLocalizations {
   /// **'/ {goal} L'**
   String homeWaterGoalUnit(String goal);
 
-  /// Water tile: minutes until the next drink reminder.
+  /// Water tile: litres still to drink to reach today's goal; the number is already formatted.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{Next in 1 min} other{Next in {minutes} min}}'**
-  String homeWaterNextIn(int minutes);
+  /// **'{amount} L left'**
+  String homeWaterRemaining(String amount);
+
+  /// Water tile: shown instead of the litres left once today's goal is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get homeWaterGoalReached;
+
+  /// Water tile: shown instead of the amount while it is not known. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'--'**
+  String get homeWaterPlaceholder;
+
+  /// Water tile: shown until today's amount has been read.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading today\'s water…'**
+  String get homeWaterLoading;
+
+  /// Water tile: today's amount could not be read; the app tries again by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Water unavailable'**
+  String get homeWaterUnavailableError;
 
   /// Label of the Home tile showing the phone's mobile data speed and usage.
   ///
@@ -1111,6 +1135,60 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Could not access device settings. Try again.'**
   String get keepAliveError;
+
+  /// Heading of the card that opens from the Home water tile to log a glass.
+  ///
+  /// In en, this message translates to:
+  /// **'Water today'**
+  String get waterCardTitle;
+
+  /// Water card: litres drunk of the daily goal (already formatted), then the same in glasses.
+  ///
+  /// In en, this message translates to:
+  /// **'{glassGoal, plural, =1{{amount} of {goal} L · {count} of 1 glass} other{{amount} of {goal} L · {count} of {glassGoal} glasses}}'**
+  String waterCardSummary(int glassGoal, String amount, String goal, int count);
+
+  /// Water card: share of the daily goal drunk, inside the progress ring.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String waterCardPercentValue(int percent);
+
+  /// Water card button that logs a glass of this size.
+  ///
+  /// In en, this message translates to:
+  /// **'+{ml} ml'**
+  String waterCardAddAction(int ml);
+
+  /// Water card button that takes back today's latest glass of this size.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {ml} ml'**
+  String waterCardUndoAction(int ml);
+
+  /// Water card: the undo button, disabled, while nothing is logged today.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get waterCardUndoEmptyAction;
+
+  /// Water card button that closes the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get waterCardCloseAction;
+
+  /// Water card: today's amount could not be read; the app tries again every minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t read today\'s water. Trying again soon.'**
+  String get waterCardUnavailableError;
+
+  /// Water card: logging or undoing a glass failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the change. Please try again.'**
+  String get waterCardSaveError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

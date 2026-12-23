@@ -41,12 +41,9 @@ final class WatchTodayWaterUseCase with GDStreamUseCase<void, WaterIntakeEntity>
   // The end is the next calendar midnight, not 24 hours later: a day with a clock change is shorter or longer.
   Stream<_DayReads> _watchDay(DateTime day) {
     final nextDay = DateTime(day.year, day.month, day.day + 1);
-    return _waterRepository.watchTotalMl(from: day, to: nextDay).combineLatestWith(_waterRepository.watchLatest(), (total, latest) => (total, latest)).combineLatestWith(
-      _waterRepository.watchPreferences(),
-      (logs, preferences) {
-        final (total, latest) = logs;
-        return (total, latest.map((log) => log == null || log.at.isBefore(day) || !log.at.isBefore(nextDay) ? null : log), preferences);
-      },
-    );
+    return _waterRepository
+        .watchTotalMl(from: day, to: nextDay)
+        .combineLatestWith(_waterRepository.watchLatest(from: day, to: nextDay), (total, latestLog) => (total, latestLog))
+        .combineLatestWith(_waterRepository.watchPreferences(), (logs, preferences) => (logs.$1, logs.$2, preferences));
   }
 }

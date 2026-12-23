@@ -46,7 +46,7 @@ final class WaterLocalDatasource {
 
   Future<bool> remove(int id) => _database.waterLogsDao.remove(id);
 
-  Stream<WaterLogRow?> watchLatest() => _database.waterLogsDao.watchLatest().handleError(_latestFailed);
+  Stream<WaterLogRow?> watchLatest({required DateTime from, required DateTime to}) => _database.waterLogsDao.watchLatest(from: from, to: to).handleError(_latestFailed);
 
   Stream<WaterPreferencesModel?> watchPreferences() => _database.settingsDao.watch(_preferencesKey, _asIs).map(_preferencesOf).handleError(_preferencesFailed);
 

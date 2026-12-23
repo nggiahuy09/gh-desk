@@ -24,7 +24,8 @@ final class WaterRepositoryImpl extends WaterRepository with GDRepository {
   });
 
   @override
-  Stream<Either<GDException, WaterLogEntity?>> watchLatest() => guardStream(_local.watchLatest().map((row) => row?.toDomain()));
+  Stream<Either<GDException, WaterLogEntity?>> watchLatest({required DateTime from, required DateTime to}) =>
+      guardStream(_local.watchLatest(from: from, to: to).map((row) => row?.toDomain()));
 
   @override
   Stream<Either<GDException, WaterPreferencesEntity>> watchPreferences() => guardStream(_local.watchPreferences().map((model) => model.toDomain()));

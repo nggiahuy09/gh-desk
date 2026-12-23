@@ -4,9 +4,9 @@ import '../../../../../base/define/theme/gd_dimens.dart';
 import '../../../../../base/define/theme/gd_theme.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
 
-// One Home data tile: label row, a large value with its unit, then an optional progress bar and caption.
+// One Home data tile: label row, a large value with its unit, then an optional progress bar and caption. Tappable when onTap is given.
 final class HomeTileWidget extends StatelessWidget {
-  const HomeTileWidget({required this.label, required this.value, this.progressColor, this.trailing, this.caption, this.unit, this.progress, super.key});
+  const HomeTileWidget({required this.label, required this.value, this.progressColor, this.trailing, this.caption, this.unit, this.progress, this.onTap, super.key});
 
   final Color? progressColor;
   // Small text at the end of the label row.
@@ -17,6 +17,7 @@ final class HomeTileWidget extends StatelessWidget {
   final String value;
   // 0–1; no bar when null.
   final double? progress;
+  final void Function()? onTap;
 
   // Canvas sizes, scaled with the screen.
   static const double _barHeight = 3.0;
@@ -35,7 +36,7 @@ final class HomeTileWidget extends StatelessWidget {
     final unit = this.unit;
     final trailing = this.trailing;
 
-    return DecoratedBox(
+    final tile = DecoratedBox(
       decoration: BoxDecoration(
         border: Border.all(color: colors.line),
         borderRadius: BorderRadius.circular(GDRadius.tile),
@@ -100,6 +101,12 @@ final class HomeTileWidget extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (onTap == null) return tile;
+    return Semantics(
+      button: true,
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: tile),
     );
   }
 }

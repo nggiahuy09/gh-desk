@@ -200,15 +200,21 @@ class GDLocalizationsEn extends GDLocalizations {
   }
 
   @override
-  String homeWaterNextIn(int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      minutes,
-      locale: localeName,
-      other: 'Next in $minutes min',
-      one: 'Next in 1 min',
-    );
-    return '$_temp0';
+  String homeWaterRemaining(String amount) {
+    return '$amount L left';
   }
+
+  @override
+  String get homeWaterGoalReached => 'Goal reached';
+
+  @override
+  String get homeWaterPlaceholder => '--';
+
+  @override
+  String get homeWaterLoading => 'Reading today\'s water…';
+
+  @override
+  String get homeWaterUnavailableError => 'Water unavailable';
 
   @override
   String get homeNetworkTileLabel => 'Network';
@@ -605,4 +611,45 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get keepAliveError => 'Could not access device settings. Try again.';
+
+  @override
+  String get waterCardTitle => 'Water today';
+
+  @override
+  String waterCardSummary(int glassGoal, String amount, String goal, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      glassGoal,
+      locale: localeName,
+      other: '$amount of $goal L · $count of $glassGoal glasses',
+      one: '$amount of $goal L · $count of 1 glass',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String waterCardPercentValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String waterCardAddAction(int ml) {
+    return '+$ml ml';
+  }
+
+  @override
+  String waterCardUndoAction(int ml) {
+    return 'Undo $ml ml';
+  }
+
+  @override
+  String get waterCardUndoEmptyAction => 'Undo';
+
+  @override
+  String get waterCardCloseAction => 'Close';
+
+  @override
+  String get waterCardUnavailableError => 'Can\'t read today\'s water. Trying again soon.';
+
+  @override
+  String get waterCardSaveError => 'Couldn\'t save the change. Please try again.';
 }

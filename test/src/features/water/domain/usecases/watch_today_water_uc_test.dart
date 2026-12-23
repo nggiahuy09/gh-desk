@@ -71,6 +71,13 @@ void main() {
     expect(results.last.getRight().toNullable()?.latestLog, isNull);
   });
 
+  test('a glass dated later, from a clock that was set wrong, does not hide the latest one of today', () async {
+    await water.add(500, DateTime(2026, 12, 10, 9));
+    await water.add(250, designNow);
+
+    expect((await watch(FakeClockRepository())).last.getRight().toNullable()?.latestLog?.ml, 250);
+  });
+
   test('a tick within the day sends nothing new', () async {
     final clock = FakeClockRepository(DateTime(2026, 12, 8, 9, 41));
     final results = await watch(clock);
@@ -170,9 +177,10 @@ void main() {
 
   test('a latest glass that cannot be read leaves nothing to undo, with a warning, and the total still shows', () async {
     final logs = captureLogs();
-    await database.customStatement("INSERT INTO water_logs (ml, at) VALUES (250, 'not a date')");
+    // Noon UTC on 8 December as a Julian day number: a time to SQLite, but not one Dart can parse.
+    await database.customStatement("INSERT INTO water_logs (ml, at) VALUES (250, '2461383.0')");
 
-    expect((await watch(FakeClockRepository())).last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(WaterPreferencesEntity(), 0)));
+    expect((await watch(FakeClockRepository())).last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(WaterPreferencesEntity(), 250)));
     expect(logs.last.message, 'Latest glass failed to load');
   });
 

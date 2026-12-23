@@ -5,14 +5,13 @@ import '../../battery/domain/entities/battery_charge_state_enum.dart';
 import '../../battery/domain/entities/battery_entity.dart';
 import '../../battery/domain/entities/battery_health_enum.dart';
 
-// Fixed values the Home panels show until each feature feeds them its real data; the clock, weather and battery are real.
+// Fixed values the Home panels show until each feature feeds them its real data; the clock, weather, battery and water are real.
 @immutable
 final class HomePreviewData {
   const HomePreviewData({
     required this.claudeResetsIn,
     required this.computerSeenAgo,
     required this.computerUptime,
-    required this.waterNextIn,
     required this.carrier,
     required this.computerName,
     required this.networkType,
@@ -21,13 +20,9 @@ final class HomePreviewData {
     required this.networkDownMbps,
     required this.networkMonthGb,
     required this.networkTodayGb,
-    required this.waterGoalLiters,
-    required this.waterLiters,
     required this.claudePercent,
     required this.computerCpuPercent,
     required this.unreadCount,
-    required this.waterGlassGoal,
-    required this.waterGlasses,
     required this.isComputerLinked,
   });
 
@@ -36,7 +31,6 @@ final class HomePreviewData {
     claudeResetsIn: Duration(hours: 1, minutes: 52),
     computerSeenAgo: Duration(seconds: 2),
     computerUptime: Duration(days: 3, hours: 4),
-    waterNextIn: Duration(minutes: 24),
     carrier: 'Viettel 5G',
     computerName: 'Mac mini',
     networkType: '5G',
@@ -45,13 +39,9 @@ final class HomePreviewData {
     networkDownMbps: 48.2,
     networkMonthGb: 38.0,
     networkTodayGb: 1.4,
-    waterGoalLiters: 2.0,
-    waterLiters: 1.25,
     claudePercent: 68,
     computerCpuPercent: 23,
     unreadCount: 3,
-    waterGlassGoal: 8,
-    waterGlasses: 5,
     isComputerLinked: true,
   );
 
@@ -59,8 +49,6 @@ final class HomePreviewData {
   // Since the last data from the computer arrived.
   final Duration computerSeenAgo;
   final Duration computerUptime;
-  // Until the next drink reminder.
-  final Duration waterNextIn;
   // Mobile network name as the phone shows it.
   final String carrier;
   final String computerName;
@@ -70,15 +58,11 @@ final class HomePreviewData {
   final double networkDownMbps;
   final double networkMonthGb;
   final double networkTodayGb;
-  final double waterGoalLiters;
-  final double waterLiters;
   // Share of the Claude 5-hour window used, 0–100.
   final int claudePercent;
   final int computerCpuPercent;
   // Unread phone notifications.
   final int unreadCount;
-  final int waterGlassGoal;
-  final int waterGlasses;
   final bool isComputerLinked;
 }
 
