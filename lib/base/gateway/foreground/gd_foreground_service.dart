@@ -21,29 +21,37 @@ final class GDForegroundService {
   }
 
   Future<void> start({required String notificationText, required String channelName, required String stopLabel}) async {
-    if (!Platform.isAndroid || await isRunning) return;
+    if (!Platform.isAndroid) return;
 
-    FlutterForegroundTask.init(
-      androidNotificationOptions: AndroidNotificationOptions(
-        channelId: 'gh_deck_background',
-        channelName: channelName,
-      ),
-      iosNotificationOptions: const IOSNotificationOptions(showNotification: false),
-      // The CPU stays awake (allowWakeLock, on by default): with the screen off, Dart timers stop while the phone sleeps.
-      // autoRunOnBoot starts the service again after a reboot unless it was stopped through stop() or its notification.
-      foregroundTaskOptions: ForegroundTaskOptions(eventAction: ForegroundTaskEventAction.nothing(), autoRunOnBoot: true),
-    );
+    final buttons = [NotificationButton(id: 'stop', text: stopLabel)];
+    if (!await isRunning) {
+      FlutterForegroundTask.init(
+        androidNotificationOptions: AndroidNotificationOptions(
+          channelId: 'gh_deck_background',
+          channelName: channelName,
+        ),
+        iosNotificationOptions: const IOSNotificationOptions(showNotification: false),
+        // The CPU stays awake (allowWakeLock, on by default): with the screen off, Dart timers stop while the phone sleeps.
+        // autoRunOnBoot starts the service again after a reboot unless it was stopped through stop() or its notification.
+        foregroundTaskOptions: ForegroundTaskOptions(eventAction: ForegroundTaskEventAction.nothing(), autoRunOnBoot: true),
+      );
 
-    final result = await FlutterForegroundTask.startService(
-      serviceId: 310,
-      notificationTitle: 'GH Deck',
-      notificationText: notificationText,
-      notificationButtons: [NotificationButton(id: 'stop', text: stopLabel)],
-      notificationInitialRoute: '/',
-      callback: startGDForegroundTask,
-    );
-    // Android may have started it in the meantime, after a reboot for example.
-    if (result case ServiceRequestFailure(:final error) when !await isRunning) throw StateError('Foreground service start failed: $error');
+      final result = await FlutterForegroundTask.startService(
+        serviceId: 310,
+        notificationTitle: 'GH Deck',
+        notificationText: notificationText,
+        notificationButtons: buttons,
+        notificationInitialRoute: '/',
+        callback: startGDForegroundTask,
+      );
+      if (result is ServiceRequestSuccess) return;
+      // Android may have started it in the meantime, after a reboot for example.
+      if (result case ServiceRequestFailure(:final error) when !await isRunning) throw StateError('Foreground service start failed: $error');
+    }
+
+    // A service Android started by itself shows the text it was last given, which may be in another language.
+    final result = await FlutterForegroundTask.updateService(notificationText: notificationText, notificationButtons: buttons);
+    if (result case ServiceRequestFailure(:final error)) throw StateError('Foreground service update failed: $error');
   }
 
   Future<void> stop() async {
