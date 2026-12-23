@@ -5,6 +5,8 @@ import 'package:gh_deck/base/gateway/database/gd_database.dart';
 import 'package:gh_deck/base/gateway/database/tables/reminder_logs_table.dart';
 import 'package:gh_deck/base/gateway/database/tables/reminders_table.dart' as storage;
 import 'package:gh_deck/di/di.dart';
+import 'package:gh_deck/src/features/reminders/background/reminder_scheduler_job.dart';
+import 'package:gh_deck/src/features/reminders/data/datasources/reminder_foreground_datasrc.dart';
 import 'package:gh_deck/src/features/reminders/data/datasources/reminder_local_datasrc.dart';
 import 'package:gh_deck/src/features/reminders/data/repositories/reminder_repo_impl.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/fired_reminder_entity.dart';
@@ -18,13 +20,23 @@ import '../../../../../helpers/log_capture.dart';
 
 final _firedAt = DateTime(2026, 12, 22, 10);
 
+// What the service may send: only the third is a firing.
+const _messages = <Object>[
+  'gh_deck.foreground.running',
+  {'event': 'other', 'logId': 1},
+  {'event': ReminderSchedulerJob.firedEvent, 'logId': 7, 'reminderId': 1, 'firedAtMillis': 0},
+  {'event': ReminderSchedulerJob.firedEvent, 'logId': 'x'},
+];
+
 void main() {
   late GDDatabase database;
   late ReminderRepository repository;
 
   setUp(() {
     database = GDDatabase(NativeDatabase.memory());
-    getIt.registerSingleton(ReminderLocalDatasource(database));
+    getIt
+      ..registerSingleton(ReminderLocalDatasource(database))
+      ..registerSingleton(ReminderForegroundDatasource(Stream.fromIterable(_messages)));
     repository = ReminderRepositoryImpl();
   });
 
@@ -156,6 +168,10 @@ void main() {
 
     expect((await repository.snooze(logId, at: _firedAt, until: _firedAt)).isLeft(), isTrue);
     expect((await repository.findUnanswered()).getRight().toNullable()?.map((fired) => fired.logId), [logId]);
+  });
+
+  test("a firing is picked out of the service's messages", () async {
+    expect((await repository.watchFirings().toList()).map((result) => result.getRight().toNullable()), [7]);
   });
 
   test('an unreadable schedule entry is left out and the others are kept', () async {

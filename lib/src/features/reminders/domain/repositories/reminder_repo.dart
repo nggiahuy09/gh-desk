@@ -41,4 +41,7 @@ abstract class ReminderRepository {
 
   // Like answer, and the reminder fires again at until.
   Future<Either<GDException, bool>> snooze(int logId, {required DateTime at, required DateTime until});
+
+  // The log id of each firing as it happens. One that comes while nothing listens is only found through findUnanswered.
+  Stream<Either<GDException, int>> watchFirings();
 }
