@@ -66,4 +66,66 @@ void main() {
 
     expect(cancelled, 2);
   });
+
+  group('switchMap', () {
+    late Map<int, StreamController<String>> inners;
+
+    setUp(() => inners = {1: StreamController<String>(), 2: StreamController<String>()});
+
+    Stream<String> switched() => numbers.stream.switchMap((number) => inners[number]!.stream);
+
+    test('follows only the latest inner stream and ends once both have', () async {
+      final emitted = expectLater(switched(), emitsInOrder(['a', 'b', 'c', emitsDone]));
+
+      numbers.add(1);
+      await pumpEventQueue();
+      inners[1]!.add('a');
+      await pumpEventQueue();
+      numbers.add(2);
+      await pumpEventQueue();
+      expect(inners[1]!.hasListener, isFalse);
+      inners[1]!.add('dropped');
+      inners[2]!.add('b');
+      await numbers.close();
+      await pumpEventQueue();
+      inners[2]!.add('c');
+      await inners[2]!.close();
+
+      await emitted;
+    });
+
+    test('goes on after an inner stream ends, and passes errors of either through', () async {
+      final emitted = expectLater(switched(), emitsInOrder(['a', emitsError(isStateError), emitsError(isArgumentError), 'b', emitsDone]));
+
+      numbers.add(1);
+      inners[1]!.add('a');
+      await inners[1]!.close();
+      await pumpEventQueue();
+      numbers.addError(StateError('source'));
+      await pumpEventQueue();
+      numbers.add(2);
+      inners[2]!
+        ..addError(ArgumentError('inner'))
+        ..add('b');
+      await inners[2]!.close();
+      await pumpEventQueue();
+      await numbers.close();
+
+      await emitted;
+    });
+
+    test('pausing and cancelling reach the source and the inner stream', () async {
+      final subscription = switched().listen((_) {});
+      numbers.add(1);
+      await pumpEventQueue();
+
+      subscription.pause();
+      expect((numbers.isPaused, inners[1]!.isPaused), (true, true));
+      subscription.resume();
+      expect((numbers.isPaused, inners[1]!.isPaused), (false, false));
+
+      await subscription.cancel();
+      expect((numbers.hasListener, inners[1]!.hasListener), (false, false));
+    });
+  });
 }
