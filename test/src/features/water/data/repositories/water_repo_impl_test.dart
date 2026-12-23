@@ -6,6 +6,7 @@ import 'package:gh_deck/base/gateway/database/gd_database.dart';
 import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/src/features/water/data/datasources/local/water_local_datasrc.dart';
 import 'package:gh_deck/src/features/water/data/repositories/water_repo_impl.dart';
+import 'package:gh_deck/src/features/water/domain/entities/water_intake_entity.dart';
 import 'package:gh_deck/src/features/water/domain/entities/water_preferences_entity.dart';
 import 'package:gh_deck/src/features/water/domain/repositories/water_repo.dart';
 
@@ -39,6 +40,15 @@ void main() {
     expect(await repository.remove(id), const Right<GDException, bool>(true));
     expect(await total(), 150);
     expect(await repository.remove(id), const Right<GDException, bool>(false));
+  });
+
+  test('the latest glass comes with its id, time and size, and none when nothing is logged', () async {
+    final at = DateTime(2026, 12, 8, 9);
+    expect(await repository.watchLatest().first, const Right<GDException, WaterLogEntity?>(null));
+
+    final id = (await repository.add(250, at)).getRight().toNullable()!;
+
+    expect(await repository.watchLatest().first, Right<GDException, WaterLogEntity?>(WaterLogEntity(at: at, id: id, ml: 250)));
   });
 
   test('a glass of 0 ml or less is a failure and is not logged', () async {

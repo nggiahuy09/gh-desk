@@ -27,7 +27,12 @@ final class WaterLocalDatasource {
     return null;
   }
 
-  // Logged here because the total is shown with the default preferences, so no bloc sees this failure.
+  // Logged here because the total still shows without the latest glass or the preferences, so no bloc sees these failures.
+  static Never _latestFailed(Object error, StackTrace stackTrace) {
+    _log.warning('Latest glass failed to load', error, stackTrace);
+    Error.throwWithStackTrace(error, stackTrace);
+  }
+
   static Never _preferencesFailed(Object error, StackTrace stackTrace) {
     _log.warning('Water preferences failed to load', error, stackTrace);
     Error.throwWithStackTrace(error, stackTrace);
@@ -40,6 +45,8 @@ final class WaterLocalDatasource {
   Future<int> add(int ml, DateTime at) => _database.waterLogsDao.add(ml, at);
 
   Future<bool> remove(int id) => _database.waterLogsDao.remove(id);
+
+  Stream<WaterLogRow?> watchLatest() => _database.waterLogsDao.watchLatest().handleError(_latestFailed);
 
   Stream<WaterPreferencesModel?> watchPreferences() => _database.settingsDao.watch(_preferencesKey, _asIs).map(_preferencesOf).handleError(_preferencesFailed);
 

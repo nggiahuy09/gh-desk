@@ -167,6 +167,7 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - `WatchTodayWaterUseCase` (`lib/src/features/water/`) gives the ml logged today with the goal and glass size. Nothing is deleted at midnight: the use case follows the minute clock and moves on to the new local day's logs, so older days stay for statistics. A changed system time or time zone moves the day too, at the next tick.
 - A day is `[midnight, next calendar midnight)`, never 24 hours, so a day with a clock change is counted whole.
 - `WaterRepository.add` returns the log id, which `remove` takes to undo that glass. The defaults are a 2000 ml goal and a 250 ml glass (150/250/500); a stored value the app cannot use reads as the default.
+- `WaterBloc` logs a glass (`WaterGlassAddEvent`) and takes one back (`WaterGlassUndoEvent`). Undo removes `WaterIntakeEntity.latestLog`, today's most recent glass in the database, so it still works after a restart and never touches another day. A failed save shows as `WaterSaveErrorState`, for a listener only; the state before it follows at once.
 - `WaterIntakeEntity.glasses` is the total in whole glasses of the chosen size, not the number of logs; `glassGoal` is rounded up.
 
 ## Plan Path Mapping

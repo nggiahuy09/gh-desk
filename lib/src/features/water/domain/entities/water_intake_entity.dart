@@ -6,8 +6,10 @@ import 'water_preferences_entity.dart';
 // The water drunk in one local day, against that day's goal.
 @immutable
 final class WaterIntakeEntity with Equatable {
-  const WaterIntakeEntity(this.preferences, this.totalMl);
+  const WaterIntakeEntity(this.preferences, this.totalMl, {this.latestLog});
 
+  // The glass an undo takes back; null while nothing is logged that day.
+  final WaterLogEntity? latestLog;
   final WaterPreferencesEntity preferences;
   final int totalMl;
 
@@ -21,5 +23,17 @@ final class WaterIntakeEntity with Equatable {
   double get progress => (totalMl / preferences.goalMl).clamp(0.0, 1.0);
 
   @override
-  List<Object?> get props => [preferences, totalMl];
+  List<Object?> get props => [latestLog, preferences, totalMl];
+}
+
+@immutable
+final class WaterLogEntity with Equatable {
+  const WaterLogEntity({required this.at, required this.id, required this.ml});
+
+  final DateTime at;
+  final int id;
+  final int ml;
+
+  @override
+  List<Object?> get props => [at, id, ml];
 }
