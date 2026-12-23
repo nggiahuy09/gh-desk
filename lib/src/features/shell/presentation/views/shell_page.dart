@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../di/di.dart';
 import '../../../../shared/feature_registry/presentation/feature_pages.dart';
-import '../../../reminders/presentation/blocs/reminder_card_bloc.dart';
+import '../../../reminders/presentation/blocs/reminder_card/reminder_card_bloc.dart';
 import '../blocs/shell_bloc.dart';
 import 'shell_view.dart';
 

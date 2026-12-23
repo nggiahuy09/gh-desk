@@ -13,7 +13,7 @@ import '../../../water/presentation/blocs/water_bloc.dart';
 import '../../domain/entities/fired_reminder_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/rules/reminder_schedule.dart';
-import '../blocs/reminder_card_bloc.dart';
+import '../blocs/reminder_card/reminder_card_bloc.dart';
 
 // Dims the lock screen and shows the fired reminder waiting for an answer; empty and untouchable while there is none.
 final class ReminderCardOverlayWidget extends StatelessWidget {
