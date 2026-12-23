@@ -13,6 +13,7 @@ import '../../src/shared/locale/domain/usecases/watch_locale_preference_uc.dart'
 import '../define/theme/gd_fonts.dart';
 import '../gateway/display/gd_display_service.dart';
 import '../gateway/foreground/gd_foreground_service.dart';
+import '../gateway/foreground/gd_foreground_task.dart';
 import '../gateway/notification/gd_notification_service.dart';
 import '../logging/gd_bloc_observer.dart';
 import '../logging/gd_logging.dart';
@@ -33,7 +34,7 @@ void bootstrap(Widget Function() builder) {
       _log.info('Starting GH Deck');
       await GDDisplayService().start();
       runApp(builder.call());
-      if (const bool.fromEnvironment('GHD_FOREGROUND_SMOKE_TEST')) {
+      if (isForegroundServiceEnabled) {
         await _startForegroundSmokeTest();
       }
     }, reportZoneError),
