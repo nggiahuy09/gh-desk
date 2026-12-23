@@ -5,10 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../shared/feature_registry/presentation/feature_pages.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
 import '../../../home/presentation/views/home_page.dart';
+import '../../../reminders/presentation/widgets/reminder_card_overlay_widget.dart';
 import '../blocs/shell_bloc.dart';
 import '../widgets/shell_page_indicator_widget.dart';
 
-// Home, then the page of every active module, swiped sideways.
+// Home, then the page of every active module, swiped sideways, under the card of a fired reminder.
 final class ShellView extends StatelessWidget {
   const ShellView({required this.pages, super.key});
 
@@ -16,9 +17,15 @@ final class ShellView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: BlocSelector<ShellBloc, ShellState, List<String>>(
-      selector: (state) => state.moduleIds,
-      builder: (_, moduleIds) => _ShellPager(moduleIds: moduleIds, pages: pages),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        BlocSelector<ShellBloc, ShellState, List<String>>(
+          selector: (state) => state.moduleIds,
+          builder: (_, moduleIds) => _ShellPager(moduleIds: moduleIds, pages: pages),
+        ),
+        const ReminderCardOverlayWidget(),
+      ],
     ),
   );
 }

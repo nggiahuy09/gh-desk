@@ -651,4 +651,59 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get waterCardSaveError => 'Không lưu được thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get reminderCardWaterTitle => 'Đến giờ uống nước';
+
+  @override
+  String reminderCardWaterSummary(String amount, String goal) {
+    return 'Hôm nay $amount / $goal L';
+  }
+
+  @override
+  String reminderCardWaterLastGlassSummary(String amount, String goal, String duration) {
+    return 'Hôm nay $amount / $goal L · cốc trước $duration';
+  }
+
+  @override
+  String reminderCardWaterAddAction(int ml) {
+    return '+$ml ml';
+  }
+
+  @override
+  String get reminderCardEyeBreakTitle => 'Cho mắt nghỉ một chút';
+
+  @override
+  String get reminderCardEyeBreakBody => 'Nhìn vật cách khoảng 6 m trong 20 giây.';
+
+  @override
+  String get reminderCardStandUpTitle => 'Đến giờ đứng dậy';
+
+  @override
+  String get reminderCardStandUpBody => 'Vươn vai hoặc đi lại vài phút.';
+
+  @override
+  String get reminderCardBedtimeTitle => 'Đến giờ đi ngủ';
+
+  @override
+  String get reminderCardBedtimeBody => 'Cất màn hình và nghỉ ngơi thôi.';
+
+  @override
+  String get reminderCardDoneAction => 'Đã xong';
+
+  @override
+  String reminderCardSnoozeAction(int minutes) {
+    return 'Hoãn $minutes phút';
+  }
+
+  @override
+  String get reminderCardSkipAction => 'Bỏ qua';
+
+  @override
+  String reminderCardAutoDismissHint(int minutes) {
+    return 'Tự ẩn sau $minutes phút · ghi là bỏ lỡ';
+  }
+
+  @override
+  String get reminderCardSaveError => 'Không lưu được câu trả lời. Vui lòng thử lại.';
 }

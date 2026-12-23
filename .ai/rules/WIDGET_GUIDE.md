@@ -2,7 +2,13 @@
 
 ## Scope
 
-Theme tokens, widget constraints and data shaping. There are no shared `GD*` widgets yet; when the first one lands, add an inventory section here and prefer them over raw Flutter widgets.
+Theme tokens, shared widgets, widget constraints and data shaping.
+
+## Shared Widgets
+
+In `lib/src/shared/widgets/`; prefer them over raw Flutter widgets.
+
+- `GDPillButtonWidget`: the outlined pill of the lock-screen cards, at least 44 dp high. `isPrimary` fills it, `isSecondary` gives it quieter text, a null `onPressed` disables it.
 
 ## Theme Tokens
 

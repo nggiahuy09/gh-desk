@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/base/gateway/database/gd_database.dart';
 import 'package:gh_deck/base/gateway/database/tables/reminder_logs_table.dart';
 import 'package:gh_deck/di/di.dart';
+import 'package:gh_deck/src/features/reminders/data/datasources/reminder_foreground_datasrc.dart';
 import 'package:gh_deck/src/features/reminders/data/datasources/reminder_local_datasrc.dart';
 import 'package:gh_deck/src/features/reminders/data/repositories/reminder_repo_impl.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/fired_reminder_entity.dart';
@@ -24,7 +25,9 @@ void main() {
 
   setUp(() async {
     database = GDDatabase(NativeDatabase.memory());
-    getIt.registerSingleton(ReminderLocalDatasource(database));
+    getIt
+      ..registerSingleton(ReminderLocalDatasource(database))
+      ..registerSingleton(const ReminderForegroundDatasource(Stream.empty()));
     repository = ReminderRepositoryImpl();
     await _runScheduler(repository, _start);
   });

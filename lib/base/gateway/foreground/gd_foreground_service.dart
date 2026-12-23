@@ -16,6 +16,16 @@ final class GDForegroundService {
     return Stream.multi((controller) => _ForegroundStatusSubscription(this, controller).start());
   }
 
+  // What the service's jobs send, for as long as this stream is listened to; nothing sent before that arrives.
+  Stream<Object> watchMessages() {
+    if (!Platform.isAndroid) return const Stream.empty();
+
+    return Stream.multi((controller) {
+      FlutterForegroundTask.addTaskDataCallback(controller.add);
+      controller.onCancel = () => FlutterForegroundTask.removeTaskDataCallback(controller.add);
+    });
+  }
+
   static void initializeStatusPort() {
     if (Platform.isAndroid) FlutterForegroundTask.initCommunicationPort();
   }

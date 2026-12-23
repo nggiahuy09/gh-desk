@@ -143,6 +143,7 @@ The shell (`lib/src/features/shell/`, route `GDRoutes.home`) is the swipeable lo
 - `ShellBloc` keeps the pages already showing when a status read fails, so a passing error never empties the lock screen.
 - When pages before the one showing come or go, the shell stays on the same module's page; when that page itself goes away it shows Home.
 - The page indicator shows once there is more than one page.
+- `ReminderCardOverlayWidget` lies over the pager, so a fired reminder covers whichever lock-screen page is open; its `ReminderCardBloc` is provided by `ShellPage`. It does not cover a route opened on top, such as Settings. Its copy and icon per reminder come from `ReminderType`. A test that shows the shell also calls `registerReminderRepository()` (`test/helpers/fake_reminder_repo.dart`), which has nothing fired until the test calls `fire`.
 
 ## Permissions
 

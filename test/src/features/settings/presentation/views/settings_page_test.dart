@@ -18,6 +18,7 @@ import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/fake_permission_repo.dart';
+import '../../../../../helpers/fake_reminder_repo.dart';
 import '../../../../../helpers/fake_water_repo.dart';
 import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
@@ -46,6 +47,7 @@ void main() {
     localeRepository = FakeLocaleRepository();
     registerLocaleRepository(localeRepository);
     registerClockRepository();
+    registerReminderRepository();
     registerWaterRepository();
     registerWeatherRepositories();
     registerBatteryRepository();

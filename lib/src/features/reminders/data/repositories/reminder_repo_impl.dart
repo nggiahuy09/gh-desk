@@ -11,10 +11,12 @@ import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/reminder_firing_entity.dart';
 import '../../domain/repositories/reminder_repo.dart';
 import '../../domain/rules/reminder_schedule.dart';
+import '../datasources/reminder_foreground_datasrc.dart';
 import '../datasources/reminder_local_datasrc.dart';
 import 'reminder_repo_mapper.dart';
 
 final class ReminderRepositoryImpl extends ReminderRepository with GDRepository {
+  final ReminderForegroundDatasource _foreground = getIt.get<ReminderForegroundDatasource>();
   final ReminderLocalDatasource _local = getIt.get<ReminderLocalDatasource>();
 
   static const _defaults = [
@@ -82,6 +84,9 @@ final class ReminderRepositoryImpl extends ReminderRepository with GDRepository 
 
   @override
   Future<Either<GDException, bool>> snooze(int logId, {required DateTime at, required DateTime until}) => guard(() => _local.snooze(logId, resolvedAt: at, until: until));
+
+  @override
+  Stream<Either<GDException, int>> watchFirings() => guardStream(_foreground.watchFirings());
 
   Stream<List<ReminderEntity>> _watchAll() async* {
     await _local.seedDefaults(_defaults);

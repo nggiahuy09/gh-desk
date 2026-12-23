@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../base/gateway/api/gd_api_client.dart';
 import '../base/gateway/cache/gd_cache_store.dart';
 import '../base/gateway/database/gd_database.dart';
+import '../base/gateway/foreground/gd_foreground_service.dart';
 import '../base/gateway/notification/gd_notification_service.dart';
 import '../base/gateway/platform/pigeon/app_settings_api.g.dart';
 import '../base/gateway/platform/pigeon/battery_api.g.dart';
@@ -21,6 +22,7 @@ import '../src/features/clock/domain/repositories/clock_repo.dart';
 import '../src/features/onboarding/data/datasources/keep_alive_platform_datasrc.dart';
 import '../src/features/onboarding/data/repositories/keep_alive_repo_impl.dart';
 import '../src/features/onboarding/domain/repositories/keep_alive_repo.dart';
+import '../src/features/reminders/data/datasources/reminder_foreground_datasrc.dart';
 import '../src/features/reminders/data/datasources/reminder_local_datasrc.dart';
 import '../src/features/reminders/data/repositories/reminder_repo_impl.dart';
 import '../src/features/reminders/domain/repositories/reminder_repo.dart';
@@ -93,6 +95,7 @@ abstract final class GDInjection {
       ..registerLazySingleton<BatteryAlertRepository>(BatteryAlertRepositoryImpl.new)
       ..registerLazySingleton(KeepAlivePlatformDatasource.new)
       ..registerLazySingleton<KeepAliveRepository>(KeepAliveRepositoryImpl.new)
+      ..registerLazySingleton(() => ReminderForegroundDatasource(GDForegroundService().watchMessages()))
       ..registerLazySingleton(() => ReminderLocalDatasource(getIt.get<GDDatabase>()))
       ..registerLazySingleton<ReminderRepository>(ReminderRepositoryImpl.new)
       ..registerLazySingleton(() => WaterLocalDatasource(getIt.get<GDDatabase>()))

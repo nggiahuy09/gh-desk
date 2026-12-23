@@ -1,8 +1,10 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/app.dart';
 import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
+import 'package:gh_deck/src/features/reminders/domain/entities/reminder_entity.dart';
 import 'package:gh_deck/src/features/shell/presentation/widgets/shell_page_indicator_widget.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 
@@ -10,6 +12,7 @@ import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_reminder_repo.dart';
 import '../../../../../helpers/fake_water_repo.dart';
 import '../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../helpers/test_screen.dart';
@@ -28,6 +31,7 @@ final Map<String, Widget Function(BuildContext context)> _pages = {
 
 void main() {
   late FakeClockRepository clock;
+  late FakeReminderRepository reminders;
   late FakeFeatureRegistryRepository repository;
 
   setUp(() {
@@ -36,6 +40,8 @@ void main() {
     registerFeatureRegistry(_modules, repository, null, _pages);
     clock = FakeClockRepository();
     registerClockRepository(clock);
+    reminders = FakeReminderRepository();
+    registerReminderRepository(reminders);
     registerWaterRepository();
     registerWeatherRepositories();
     registerBatteryRepository();
@@ -70,6 +76,26 @@ void main() {
 
     expect(find.text('09:42'), findsOneWidget);
     expect(find.text('--:--'), findsNothing);
+  });
+
+  testWidgets('a fired reminder covers whichever page is open, and the pages swipe again once it is answered', (tester) async {
+    await withClock(Clock.fixed(designNow), () async {
+      await _pumpShell(tester);
+      await _swipeToNextPage(tester);
+      reminders.fire(ReminderType.eyeBreak, designNow);
+      await tester.pumpAndSettle();
+      expect(find.text('Rest your eyes'), findsOneWidget);
+
+      await tester.flingFrom(const Offset(20.0, 20.0), const Offset(300.0, 0.0), 1000.0);
+      await tester.pumpAndSettle();
+      expect(_indicator(tester).currentIndex, 1);
+
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      await tester.flingFrom(const Offset(20.0, 20.0), const Offset(300.0, 0.0), 1000.0);
+      await tester.pumpAndSettle();
+      expect(_indicator(tester).currentIndex, 0);
+    });
   });
 
   testWidgets('with no module page, Home shows alone without an indicator', (tester) async {
