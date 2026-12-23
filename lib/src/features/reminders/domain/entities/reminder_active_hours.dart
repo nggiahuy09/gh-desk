@@ -7,6 +7,10 @@ final class ReminderActiveHours with Equatable {
     if (fromMinute == toMinute) throw ArgumentError.value(toMinute, 'toMinute', 'Must differ from fromMinute');
   }
 
+  // 08:00 to 22:00, unless the user picks others.
+  static const int defaultFromMinute = 8 * 60;
+  static const int defaultToMinute = 22 * 60;
+
   final int fromMinute;
   final int toMinute;
 

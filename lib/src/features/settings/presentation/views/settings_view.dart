@@ -12,6 +12,7 @@ import '../../../../shared/helpers/layout/gd_layout.dart';
 import '../blocs/settings_modules_bloc.dart';
 import '../widgets/settings_battery_section_widget.dart';
 import '../widgets/settings_display_section_widget.dart';
+import '../widgets/settings_reminders_section_widget.dart';
 import '../widgets/settings_weather_section_widget.dart';
 
 final class SettingsView extends StatefulWidget {
@@ -62,6 +63,7 @@ final class _SettingsViewState extends State<SettingsView> {
                 child: switch (_section) {
                   _SettingsSection.modules => const _ModulesSection(),
                   _SettingsSection.display => const SettingsDisplaySectionWidget(),
+                  _SettingsSection.reminders => const SettingsRemindersSectionWidget(),
                   _SettingsSection.weather => const SettingsWeatherSectionWidget(),
                   _SettingsSection.battery => const SettingsBatterySectionWidget(),
                 },
@@ -109,6 +111,11 @@ final class _SettingsNav extends StatelessWidget {
                   label: strings.settingsDisplayNavLabel,
                   isSelected: section == _SettingsSection.display,
                   onTap: () => onSectionTap.call(_SettingsSection.display),
+                ),
+                _SettingsNavItem(
+                  label: strings.settingsRemindersNavLabel,
+                  isSelected: section == _SettingsSection.reminders,
+                  onTap: () => onSectionTap.call(_SettingsSection.reminders),
                 ),
                 _SettingsNavItem(
                   label: strings.settingsWeatherNavLabel,
@@ -309,4 +316,4 @@ final class _ModuleRow extends StatelessWidget {
   }
 }
 
-enum _SettingsSection { modules, display, weather, battery }
+enum _SettingsSection { modules, display, reminders, weather, battery }

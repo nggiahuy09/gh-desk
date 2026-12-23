@@ -6,14 +6,14 @@ import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/fired_reminder_entity.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/reminder_entity.dart';
-import 'package:gh_deck/src/features/reminders/presentation/blocs/reminder_card_bloc.dart';
+import 'package:gh_deck/src/features/reminders/presentation/blocs/reminder_card/reminder_card_bloc.dart';
 import 'package:gh_deck/src/features/water/domain/repositories/water_repo.dart';
 import 'package:logging/logging.dart';
 
-import '../../../../../helpers/fake_clock_repo.dart';
-import '../../../../../helpers/fake_reminder_repo.dart';
-import '../../../../../helpers/fake_water_repo.dart';
-import '../../../../../helpers/log_capture.dart';
+import '../../../../../../helpers/fake_clock_repo.dart';
+import '../../../../../../helpers/fake_reminder_repo.dart';
+import '../../../../../../helpers/fake_water_repo.dart';
+import '../../../../../../helpers/log_capture.dart';
 
 final _failure = GDUnknownException(StateError('locked'), StackTrace.empty);
 

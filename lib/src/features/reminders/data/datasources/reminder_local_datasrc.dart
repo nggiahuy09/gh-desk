@@ -3,6 +3,7 @@ import 'package:logging/logging.dart';
 
 import '../../../../../base/gateway/database/gd_database.dart';
 import '../../../../../base/gateway/database/tables/reminder_logs_table.dart';
+import '../../../../../base/gateway/database/tables/reminders_table.dart';
 
 typedef ReminderScheduleTimes = ({DateTime anchor, DateTime dueAt, DateTime? snoozedUntil});
 
@@ -36,25 +37,28 @@ final class ReminderLocalDatasource {
     return entries;
   }
 
-  static const _seedKey = 'reminders.defaultsSeeded';
+  static const _seededKey = 'reminders.seededTypes';
+  // Written before the types were listed one by one: water and eye break were seeded.
+  static const _oldSeededKey = 'reminders.defaultsSeeded';
   static const _scheduleKey = 'reminders.schedule';
 
   static final _log = Logger('Reminders');
 
-  // Every call comes through here, so the write lock is taken only while the defaults may still be missing.
+  // Adds each default whose type was never seeded, so one the user deleted stays deleted and one a later version adds still comes.
+  // Every call comes through here, so the write lock is taken only while a default may still be missing.
   Future<void> seedDefaults(List<RemindersTableCompanion> defaults) async {
-    if (await _isSeeded()) return;
+    final types = {for (final reminder in defaults) reminder.type.value.name};
+    if ((await _seededTypes()).containsAll(types)) return;
 
     await _database.writeTransaction(() async {
-      if (await _isSeeded()) return;
-
+      final seeded = await _seededTypes();
       final reminders = _database.remindersDao;
       for (final reminder in defaults) {
-        if (!await reminders.hasType(reminder.type.value)) {
-          await reminders.insertReminder(reminder);
-        }
+        final type = reminder.type.value;
+        if (!seeded.contains(type.name) && !await reminders.hasType(type)) await reminders.insertReminder(reminder);
       }
-      await _database.settingsDao.write(_seedKey, true);
+      await _database.settingsDao.write(_seededKey, [...seeded.union(types)]);
+      await _database.settingsDao.remove(_oldSeededKey);
     });
   }
 
@@ -119,5 +123,11 @@ final class ReminderLocalDatasource {
       },
   });
 
-  Future<bool> _isSeeded() async => await _database.settingsDao.read(_seedKey, (json) => json as bool) ?? false;
+  Future<Set<String>> _seededTypes() async {
+    final seeded = await _database.settingsDao.read(_seededKey, (json) => Set<String>.from(json as List<Object?>));
+    if (seeded != null) return seeded;
+
+    final hasOldSeed = await _database.settingsDao.read(_oldSeededKey, (json) => json as bool) ?? false;
+    return hasOldSeed ? {ReminderType.water.name, ReminderType.eyeBreak.name} : const {};
+  }
 }

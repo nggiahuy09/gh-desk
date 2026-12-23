@@ -707,4 +707,92 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get reminderCardSaveError => 'Couldn\'t save your answer. Please try again.';
+
+  @override
+  String get reminderWaterLabel => 'Water';
+
+  @override
+  String get reminderEyeBreakLabel => 'Eye break 20-20-20';
+
+  @override
+  String get reminderStandUpLabel => 'Stand up';
+
+  @override
+  String get reminderBedtimeLabel => 'Bedtime';
+
+  @override
+  String get settingsRemindersNavLabel => 'Reminders';
+
+  @override
+  String get settingsRemindersTitle => 'Reminders';
+
+  @override
+  String settingsRemindersIntervalSummary(int minutes) {
+    return 'Every $minutes min';
+  }
+
+  @override
+  String settingsRemindersDailySummary(String time) {
+    return 'Daily $time';
+  }
+
+  @override
+  String get settingsRemindersOffSummary => 'Off';
+
+  @override
+  String get settingsRemindersIntervalLabel => 'Every';
+
+  @override
+  String settingsRemindersIntervalOption(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get settingsRemindersDailyTimeLabel => 'Time';
+
+  @override
+  String get settingsRemindersActiveHoursLabel => 'Active hours';
+
+  @override
+  String get settingsRemindersAllDayLabel => 'All day';
+
+  @override
+  String get settingsRemindersFromLabel => 'From';
+
+  @override
+  String get settingsRemindersToLabel => 'To';
+
+  @override
+  String get settingsRemindersLoadError => 'Couldn\'t read the reminders.';
+
+  @override
+  String get settingsRemindersSaveError => 'Couldn\'t save the reminder. Please try again.';
+
+  @override
+  String get settingsRemindersGoalLabel => 'Daily goal';
+
+  @override
+  String settingsRemindersGoalValue(String amount) {
+    return '$amount L';
+  }
+
+  @override
+  String get settingsRemindersGoalPlaceholder => '--';
+
+  @override
+  String get settingsRemindersGoalDecreaseAction => 'Decrease goal';
+
+  @override
+  String get settingsRemindersGoalIncreaseAction => 'Increase goal';
+
+  @override
+  String get settingsRemindersGlassLabel => 'Glass';
+
+  @override
+  String settingsRemindersGlassOption(int ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String get settingsRemindersWaterSaveError => 'Couldn\'t save the water settings. Please try again.';
 }

@@ -7,7 +7,7 @@ import 'package:gh_deck/base/define/theme/gd_theme.dart';
 import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
 import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/features/reminders/domain/entities/reminder_entity.dart';
-import 'package:gh_deck/src/features/reminders/presentation/blocs/reminder_card_bloc.dart';
+import 'package:gh_deck/src/features/reminders/presentation/blocs/reminder_card/reminder_card_bloc.dart';
 import 'package:gh_deck/src/features/reminders/presentation/widgets/reminder_card_overlay_widget.dart';
 
 import '../../../../../helpers/app_fonts.dart';

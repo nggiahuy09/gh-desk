@@ -1279,6 +1279,162 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save your answer. Please try again.'**
   String get reminderCardSaveError;
+
+  /// Name of the water reminder in Settings › Reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get reminderWaterLabel;
+
+  /// Name of the eye break reminder in Settings › Reminders: every 20 minutes, look 20 feet away for 20 seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye break 20-20-20'**
+  String get reminderEyeBreakLabel;
+
+  /// Name of the stand-up reminder in Settings › Reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand up'**
+  String get reminderStandUpLabel;
+
+  /// Name of the bedtime reminder in Settings › Reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime'**
+  String get reminderBedtimeLabel;
+
+  /// Settings side menu item that opens the reminder settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsRemindersNavLabel;
+
+  /// Title of Settings › Reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsRemindersTitle;
+
+  /// Settings › Reminders: under a reminder's name, how often it comes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {minutes} min'**
+  String settingsRemindersIntervalSummary(int minutes);
+
+  /// Settings › Reminders: under a reminder's name, the time of day it comes; already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily {time}'**
+  String settingsRemindersDailySummary(String time);
+
+  /// Settings › Reminders: under the name of a reminder that is switched off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsRemindersOffSummary;
+
+  /// Settings › Reminders: row that sets how often a reminder comes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get settingsRemindersIntervalLabel;
+
+  /// Settings › Reminders: a choice of how many minutes apart a reminder comes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String settingsRemindersIntervalOption(int minutes);
+
+  /// Settings › Reminders: row that sets the time of day of a daily reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get settingsRemindersDailyTimeLabel;
+
+  /// Settings › Reminders: switch and times of day between which a reminder may come.
+  ///
+  /// In en, this message translates to:
+  /// **'Active hours'**
+  String get settingsRemindersActiveHoursLabel;
+
+  /// Settings › Reminders: shown instead of the times while active hours are off.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get settingsRemindersAllDayLabel;
+
+  /// Settings › Reminders: read by screen readers for the start of the active hours.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get settingsRemindersFromLabel;
+
+  /// Settings › Reminders: read by screen readers for the end of the active hours.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get settingsRemindersToLabel;
+
+  /// Settings › Reminders: the reminders could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the reminders.'**
+  String get settingsRemindersLoadError;
+
+  /// Brief message when a reminder setting cannot be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the reminder. Please try again.'**
+  String get settingsRemindersSaveError;
+
+  /// Settings › Reminders, water: row that sets how much to drink a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal'**
+  String get settingsRemindersGoalLabel;
+
+  /// Settings › Reminders, water: the daily goal in litres; the number is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} L'**
+  String settingsRemindersGoalValue(String amount);
+
+  /// Settings › Reminders, water: shown instead of the goal while it is not known. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'--'**
+  String get settingsRemindersGoalPlaceholder;
+
+  /// Settings › Reminders, water: read by screen readers for the minus button of the daily goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease goal'**
+  String get settingsRemindersGoalDecreaseAction;
+
+  /// Settings › Reminders, water: read by screen readers for the plus button of the daily goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase goal'**
+  String get settingsRemindersGoalIncreaseAction;
+
+  /// Settings › Reminders, water: row that sets the size of the glass the user drinks from.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get settingsRemindersGlassLabel;
+
+  /// Settings › Reminders, water: a choice of glass size.
+  ///
+  /// In en, this message translates to:
+  /// **'{ml} ml'**
+  String settingsRemindersGlassOption(int ml);
+
+  /// Brief message when the daily goal or glass size cannot be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the water settings. Please try again.'**
+  String get settingsRemindersWaterSaveError;
 }
 
 class _GDLocalizationsDelegate extends LocalizationsDelegate<GDLocalizations> {

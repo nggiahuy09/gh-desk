@@ -7,6 +7,7 @@ import '../../../../../base/gateway/database/gd_database.dart';
 import '../../../../../base/gateway/database/tables/reminders_table.dart' as storage;
 import '../../../../../di/di.dart';
 import '../../domain/entities/fired_reminder_entity.dart';
+import '../../domain/entities/reminder_active_hours.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/reminder_firing_entity.dart';
 import '../../domain/repositories/reminder_repo.dart';
@@ -19,9 +20,31 @@ final class ReminderRepositoryImpl extends ReminderRepository with GDRepository 
   final ReminderForegroundDatasource _foreground = getIt.get<ReminderForegroundDatasource>();
   final ReminderLocalDatasource _local = getIt.get<ReminderLocalDatasource>();
 
+  // The interval ones keep quiet at night. The order is the one Settings lists them in.
   static const _defaults = [
-    RemindersTableCompanion(type: Value(storage.ReminderType.water), ruleKind: Value(storage.ReminderRuleKind.interval), intervalMinutes: Value(60)),
-    RemindersTableCompanion(type: Value(storage.ReminderType.eyeBreak), ruleKind: Value(storage.ReminderRuleKind.interval), intervalMinutes: Value(20)),
+    RemindersTableCompanion(
+      type: Value(storage.ReminderType.water),
+      ruleKind: Value(storage.ReminderRuleKind.interval),
+      intervalMinutes: Value(60),
+      activeFromMinute: Value(ReminderActiveHours.defaultFromMinute),
+      activeToMinute: Value(ReminderActiveHours.defaultToMinute),
+    ),
+    RemindersTableCompanion(
+      type: Value(storage.ReminderType.eyeBreak),
+      ruleKind: Value(storage.ReminderRuleKind.interval),
+      intervalMinutes: Value(20),
+      activeFromMinute: Value(ReminderActiveHours.defaultFromMinute),
+      activeToMinute: Value(ReminderActiveHours.defaultToMinute),
+    ),
+    RemindersTableCompanion(
+      type: Value(storage.ReminderType.standUp),
+      ruleKind: Value(storage.ReminderRuleKind.interval),
+      intervalMinutes: Value(60),
+      activeFromMinute: Value(ReminderActiveHours.defaultFromMinute),
+      activeToMinute: Value(ReminderActiveHours.defaultToMinute),
+      enabled: Value(false),
+    ),
+    RemindersTableCompanion(type: Value(storage.ReminderType.bedtime), ruleKind: Value(storage.ReminderRuleKind.daily), dailyAtMinute: Value(23 * 60 + 30)),
   ];
 
   @override
