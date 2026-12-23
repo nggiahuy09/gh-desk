@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import '../../../../../base/domain/exceptions/gd_exception.dart';
 import '../../../../../base/domain/repository/gd_repository.dart';
 import '../../../../../di/di.dart';
+import '../../domain/entities/water_intake_entity.dart';
 import '../../domain/entities/water_preferences_entity.dart';
 import '../../domain/repositories/water_repo.dart';
 import '../datasources/local/water_local_datasrc.dart';
@@ -21,6 +22,9 @@ final class WaterRepositoryImpl extends WaterRepository with GDRepository {
   Future<Either<GDException, void>> savePreferences(WaterPreferencesEntity preferences) => guard(() async {
     await _local.writePreferences(preferences.toModel());
   });
+
+  @override
+  Stream<Either<GDException, WaterLogEntity?>> watchLatest() => guardStream(_local.watchLatest().map((row) => row?.toDomain()));
 
   @override
   Stream<Either<GDException, WaterPreferencesEntity>> watchPreferences() => guardStream(_local.watchPreferences().map((model) => model.toDomain()));

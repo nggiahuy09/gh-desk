@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../../base/domain/exceptions/gd_exception.dart';
+import '../entities/water_intake_entity.dart';
 import '../entities/water_preferences_entity.dart';
 
 abstract class WaterRepository {
@@ -11,6 +12,9 @@ abstract class WaterRepository {
   Future<Either<GDException, bool>> remove(int id);
 
   Future<Either<GDException, void>> savePreferences(WaterPreferencesEntity preferences);
+
+  // The most recent glass of any day, now and on every change; null while nothing is logged.
+  Stream<Either<GDException, WaterLogEntity?>> watchLatest();
 
   // The stored preferences now, then again on every change; the defaults while nothing is stored.
   Stream<Either<GDException, WaterPreferencesEntity>> watchPreferences();

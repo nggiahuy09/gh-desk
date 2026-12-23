@@ -56,6 +56,21 @@ void main() {
     expect(_totals(results).last, 150);
   });
 
+  test('the latest glass is only one of today: none before the first one, nor after midnight', () async {
+    final clock = FakeClockRepository(DateTime(2026, 12, 8, 23, 59));
+    await water.add(500, DateTime(2026, 12, 7, 23));
+    final results = await watch(clock);
+    expect(results.last.getRight().toNullable()?.latestLog, isNull);
+
+    await water.add(250, DateTime(2026, 12, 8, 23, 59, 30));
+    await pumpEventQueue();
+    expect(results.last.getRight().toNullable()?.latestLog?.ml, 250);
+
+    clock.tick(DateTime(2026, 12, 9));
+    await pumpEventQueue();
+    expect(results.last.getRight().toNullable()?.latestLog, isNull);
+  });
+
   test('a tick within the day sends nothing new', () async {
     final clock = FakeClockRepository(DateTime(2026, 12, 8, 9, 41));
     final results = await watch(clock);
@@ -97,7 +112,8 @@ void main() {
     await water.savePreferences(preferences);
     await pumpEventQueue();
 
-    expect(results.last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(preferences, 1250)));
+    final intake = results.last.getRight().toNullable();
+    expect((intake?.preferences, intake?.totalMl), (preferences, 1250));
   });
 
   test('a failed tick shows as a failure until the next one', () async {
@@ -146,9 +162,18 @@ void main() {
     for (final json in ['{"goalMl":', 'null']) {
       await database.customStatement("INSERT OR REPLACE INTO settings (key, value) VALUES ('water.preferences', '$json')");
 
-      expect((await watch(FakeClockRepository())).last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(WaterPreferencesEntity(), 250)), reason: json);
+      final intake = (await watch(FakeClockRepository())).last.getRight().toNullable();
+      expect((intake?.preferences, intake?.totalMl), (const WaterPreferencesEntity(), 250), reason: json);
       expect(logs.last.message, 'Water preferences failed to load');
     }
+  });
+
+  test('a latest glass that cannot be read leaves nothing to undo, with a warning, and the total still shows', () async {
+    final logs = captureLogs();
+    await database.customStatement("INSERT INTO water_logs (ml, at) VALUES (250, 'not a date')");
+
+    expect((await watch(FakeClockRepository())).last, const Right<GDException, WaterIntakeEntity>(WaterIntakeEntity(WaterPreferencesEntity(), 0)));
+    expect(logs.last.message, 'Latest glass failed to load');
   });
 
   test('preferences that failed to load are read again at the next tick', () async {
