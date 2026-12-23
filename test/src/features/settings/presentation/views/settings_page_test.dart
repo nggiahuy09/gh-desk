@@ -220,8 +220,8 @@ void main() {
           await _openDisplay(tester);
 
           expect(tester.takeException(), isNull);
-          // Five menu items (back, Modules, Display, Weather, Battery) and the three language segments.
-          expect(find.byType(InkWell), findsNWidgets(8));
+          // Six menu items (back, Modules, Display, Reminders, Weather, Battery) and the three language segments.
+          expect(find.byType(InkWell), findsNWidgets(9));
         });
       }
     }
