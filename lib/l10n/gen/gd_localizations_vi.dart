@@ -33,6 +33,16 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appUsageAccessError => 'Hãy cho phép truy cập dữ liệu sử dụng trong cài đặt điện thoại để xem dung lượng di động.';
 
   @override
+  String appDataMegabytes(String amount) {
+    return '$amount MB';
+  }
+
+  @override
+  String appDataGigabytes(String amount) {
+    return '$amount GB';
+  }
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}p';
   }
@@ -226,9 +236,20 @@ class GDLocalizationsVi extends GDLocalizations {
   String get homeNetworkSpeedUnit => 'Mb/s ↓';
 
   @override
-  String homeNetworkCaption(String today, String month) {
-    return 'Hôm nay $today GB · Tháng $month GB';
+  String get homeNetworkSpeedPlaceholder => '--';
+
+  @override
+  String homeNetworkUploadSpeed(String speed) {
+    return '↑ $speed';
   }
+
+  @override
+  String homeNetworkCaption(String today, String month) {
+    return 'Hôm nay $today · Tháng $month';
+  }
+
+  @override
+  String get homeNetworkUsageLoading => 'Đang đọc dung lượng…';
 
   @override
   String get homeNetworkUsageAccessError => 'Cần quyền xem dung lượng';

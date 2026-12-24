@@ -140,6 +140,18 @@ abstract class GDLocalizations {
   /// **'Allow usage access in the phone settings to see mobile data.'**
   String get appUsageAccessError;
 
+  /// An amount of data below 1 GB, e.g. 350 MB; the number is already formatted. The unit is not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} MB'**
+  String appDataMegabytes(String amount);
+
+  /// An amount of data from 1 GB, e.g. 1.4 GB; the number is already formatted. The unit is not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} GB'**
+  String appDataGigabytes(String amount);
+
   /// A duration under an hour, e.g. 52m. m is the short unit for minutes.
   ///
   /// In en, this message translates to:
@@ -392,7 +404,7 @@ abstract class GDLocalizations {
   /// **'Water unavailable'**
   String get homeWaterUnavailableError;
 
-  /// Label of the Home tile showing the phone's mobile data speed and usage.
+  /// Label of the Home tile showing the phone's network speed and the mobile data used.
   ///
   /// In en, this message translates to:
   /// **'Network'**
@@ -404,11 +416,29 @@ abstract class GDLocalizations {
   /// **'Mb/s ↓'**
   String get homeNetworkSpeedUnit;
 
-  /// Network tile: mobile data used today and this month; numbers are already formatted.
+  /// Network tile: shown instead of the download speed while it is not known. Not translated.
   ///
   /// In en, this message translates to:
-  /// **'Today {today} GB · Month {month} GB'**
+  /// **'--'**
+  String get homeNetworkSpeedPlaceholder;
+
+  /// Network tile, top right: the upload speed in Mb/s, the unit of the download speed below it; the number is already formatted. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ {speed}'**
+  String homeNetworkUploadSpeed(String speed);
+
+  /// Network tile: mobile data used today and this month, e.g. Today 350 MB · Month 38 GB; both are already formatted with their unit. The non-breaking spaces let it wrap only after the dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {today} · Month {month}'**
   String homeNetworkCaption(String today, String month);
+
+  /// Network tile: shown until the mobile data used has been read.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading data usage…'**
+  String get homeNetworkUsageLoading;
 
   /// Network tile: shown instead of the mobile data used when Android's usage access permission is not granted.
   ///

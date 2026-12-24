@@ -41,6 +41,16 @@ final class GDFormatters {
   // 1.25 · 1,25, always with exactly fractionDigits digits after the separator.
   String decimal(num value, int fractionDigits) => NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: fractionDigits).format(value);
 
+  // 350 MB · 1.4 GB · 38 GB, in the 1024-based units Android Settings uses, so both show the same number.
+  String dataSize(int bytes) {
+    final megabytes = bytes / (1024 * 1024);
+    if (megabytes.round() < 1024) return _strings.appDataMegabytes(decimal(megabytes, 0));
+    return _strings.appDataGigabytes(_decimalBelow(10, megabytes / 1024));
+  }
+
+  // 0.0 · 48.2 · 960, without the unit.
+  String megabitsPerSecond(int bitsPerSecond) => _decimalBelow(100, bitsPerSecond / 1000000);
+
   // The two largest units, a zero second unit left out: 3d 4h, 3d, 1h 52m, 2h, 52m, 0m.
   // Seconds are dropped, not rounded, and a negative duration shows as 0m.
   String duration(Duration duration) {
@@ -52,6 +62,9 @@ final class GDFormatters {
     if (hours > 0) return minutes > 0 ? _strings.appDurationHoursMinutes(hours, minutes) : _strings.appDurationHours(hours);
     return _strings.appDurationMinutes(minutes);
   }
+
+  // One digit after the separator below the limit, none from there on; judged on the rounded value, so 9.96 is 10, not 10.0.
+  String _decimalBelow(int limit, double value) => decimal(value, (value * 10).round() < limit * 10 ? 1 : 0);
 }
 
 // How every time in the app shows its hours.

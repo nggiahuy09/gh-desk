@@ -5,7 +5,7 @@ import '../../battery/domain/entities/battery_charge_state_enum.dart';
 import '../../battery/domain/entities/battery_entity.dart';
 import '../../battery/domain/entities/battery_health_enum.dart';
 
-// Fixed values the Home panels show until each feature feeds them its real data; the clock, weather, battery and water are real.
+// Fixed values the Home panels show until each feature feeds them its real data; the clock, weather, battery, water and network are real.
 @immutable
 final class HomePreviewData {
   const HomePreviewData({
@@ -14,12 +14,8 @@ final class HomePreviewData {
     required this.computerUptime,
     required this.carrier,
     required this.computerName,
-    required this.networkType,
     required this.computerRamTotalGb,
     required this.computerRamUsedGb,
-    required this.networkDownMbps,
-    required this.networkMonthGb,
-    required this.networkTodayGb,
     required this.claudePercent,
     required this.computerCpuPercent,
     required this.unreadCount,
@@ -33,12 +29,8 @@ final class HomePreviewData {
     computerUptime: Duration(days: 3, hours: 4),
     carrier: 'Viettel 5G',
     computerName: 'Mac mini',
-    networkType: '5G',
     computerRamTotalGb: 16.0,
     computerRamUsedGb: 11.2,
-    networkDownMbps: 48.2,
-    networkMonthGb: 38.0,
-    networkTodayGb: 1.4,
     claudePercent: 68,
     computerCpuPercent: 23,
     unreadCount: 3,
@@ -52,12 +44,8 @@ final class HomePreviewData {
   // Mobile network name as the phone shows it.
   final String carrier;
   final String computerName;
-  final String networkType;
   final double computerRamTotalGb;
   final double computerRamUsedGb;
-  final double networkDownMbps;
-  final double networkMonthGb;
-  final double networkTodayGb;
   // Share of the Claude 5-hour window used, 0–100.
   final int claudePercent;
   final int computerCpuPercent;
