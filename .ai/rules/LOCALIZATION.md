@@ -45,16 +45,18 @@ GH Deck ships in English and Vietnamese. This file owns where strings live, how 
 
 ## Formats
 
-The design canvas sets these. `GDFormatters` produces them in the app language: `longDate`, `shortDate`, `time` (24 h `HH:mm` or 12 h `h:mm a`, see below), `decimal(value, fractionDigits)`, `duration` and `weekdayInitials` (Monday first).
+The design canvas sets these. `GDFormatters` produces them in the app language: `longDate`, `shortDate`, `time` (24 h `HH:mm` or 12 h `h:mm a`, see below), `decimal(value, fractionDigits)`, `dataSize`, `megabitsPerSecond`, `duration` and `weekdayInitials` (Monday first).
 
 | Format     | en                  | vi                   |
 | ---------- | ------------------- | -------------------- |
 | Long date  | Tuesday, 8 December | Thứ Ba, 8 tháng 12   |
 | Short date | Wed 9 Dec           | T4, 9/12             |
 | Decimal    | 1.25 L · 48.2 Mb/s  | 1,25 L · 48,2 Mb/s   |
+| Data size  | 350 MB · 1.4 GB     | 350 MB · 1,4 GB      |
 | Duration   | 1h 52m · 3d 4h      | 1g 52p · 3n 4g       |
 | Weekdays   | M T W T F S S       | T2 T3 T4 T5 T6 T7 CN |
 
+- Data sizes are 1024-based, as in Android Settings: whole MB below 1 GB, then GB with one decimal below 10 and none from there on. Speeds have one decimal below 100 Mb/s.
 - Durations show the two largest units and leave out a zero second one (`3d`, `2h`); seconds are dropped, not rounded; under a minute or negative is `0m`.
 - Date names come from the data `GlobalMaterialLocalizations` loads, so use `GDFormatters` below a `MaterialApp`; a unit test first awaits `GlobalMaterialLocalizations.delegate.load(…)` (see `test/l10n/gd_formatters_test.dart`).
 - Times are 24 h unless the user picks 12 h in Settings, in both languages, and the choice covers every time the app shows. `GDFormatters` takes a `GDHourFormat` (`twentyFourHour`: 09:41; `twelveHour`: 9:41 AM, 9:41 SA, noon 12:00 PM); `context.gdFormats` passes `twentyFourHour` while no choice is stored yet.
