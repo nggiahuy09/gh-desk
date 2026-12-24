@@ -194,30 +194,21 @@ class NetworkApiError (
 
 /** Generated class from Pigeon that represents data sent in messages. */
 data class PlatformTrafficCounters (
-  val elapsedMillis: Long,
-  val totalRxBytes: Long? = null,
-  val totalTxBytes: Long? = null,
-  val mobileRxBytes: Long? = null,
-  val mobileTxBytes: Long? = null
+  val interfaces: List<PlatformInterfaceCounters>,
+  val elapsedMillis: Long
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): PlatformTrafficCounters {
-      val elapsedMillis = pigeonVar_list[0] as Long
-      val totalRxBytes = pigeonVar_list[1] as Long?
-      val totalTxBytes = pigeonVar_list[2] as Long?
-      val mobileRxBytes = pigeonVar_list[3] as Long?
-      val mobileTxBytes = pigeonVar_list[4] as Long?
-      return PlatformTrafficCounters(elapsedMillis, totalRxBytes, totalTxBytes, mobileRxBytes, mobileTxBytes)
+      val interfaces = pigeonVar_list[0] as List<PlatformInterfaceCounters>
+      val elapsedMillis = pigeonVar_list[1] as Long
+      return PlatformTrafficCounters(interfaces, elapsedMillis)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
+      interfaces,
       elapsedMillis,
-      totalRxBytes,
-      totalTxBytes,
-      mobileRxBytes,
-      mobileTxBytes,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -228,16 +219,59 @@ data class PlatformTrafficCounters (
       return true
     }
     val other = other as PlatformTrafficCounters
-    return NetworkApiPigeonUtils.deepEquals(this.elapsedMillis, other.elapsedMillis) && NetworkApiPigeonUtils.deepEquals(this.totalRxBytes, other.totalRxBytes) && NetworkApiPigeonUtils.deepEquals(this.totalTxBytes, other.totalTxBytes) && NetworkApiPigeonUtils.deepEquals(this.mobileRxBytes, other.mobileRxBytes) && NetworkApiPigeonUtils.deepEquals(this.mobileTxBytes, other.mobileTxBytes)
+    return NetworkApiPigeonUtils.deepEquals(this.interfaces, other.interfaces) && NetworkApiPigeonUtils.deepEquals(this.elapsedMillis, other.elapsedMillis)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
+    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.interfaces)
     result = 31 * result + NetworkApiPigeonUtils.deepHash(this.elapsedMillis)
-    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.totalRxBytes)
-    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.totalTxBytes)
-    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.mobileRxBytes)
-    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.mobileTxBytes)
+    return result
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class PlatformInterfaceCounters (
+  val name: String,
+  val rxBytes: Long,
+  val txBytes: Long,
+  val isMobile: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PlatformInterfaceCounters {
+      val name = pigeonVar_list[0] as String
+      val rxBytes = pigeonVar_list[1] as Long
+      val txBytes = pigeonVar_list[2] as Long
+      val isMobile = pigeonVar_list[3] as Boolean
+      return PlatformInterfaceCounters(name, rxBytes, txBytes, isMobile)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      name,
+      rxBytes,
+      txBytes,
+      isMobile,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PlatformInterfaceCounters
+    return NetworkApiPigeonUtils.deepEquals(this.name, other.name) && NetworkApiPigeonUtils.deepEquals(this.rxBytes, other.rxBytes) && NetworkApiPigeonUtils.deepEquals(this.txBytes, other.txBytes) && NetworkApiPigeonUtils.deepEquals(this.isMobile, other.isMobile)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.name)
+    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.rxBytes)
+    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.txBytes)
+    result = 31 * result + NetworkApiPigeonUtils.deepHash(this.isMobile)
     return result
   }
 }
@@ -289,6 +323,11 @@ private open class NetworkApiPigeonCodec : StandardMessageCodec() {
       }
       130.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
+          PlatformInterfaceCounters.fromList(it)
+        }
+      }
+      131.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
           PlatformDataUsage.fromList(it)
         }
       }
@@ -301,8 +340,12 @@ private open class NetworkApiPigeonCodec : StandardMessageCodec() {
         stream.write(129)
         writeValue(stream, value.toList())
       }
-      is PlatformDataUsage -> {
+      is PlatformInterfaceCounters -> {
         stream.write(130)
+        writeValue(stream, value.toList())
+      }
+      is PlatformDataUsage -> {
+        stream.write(131)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)

@@ -10,22 +10,24 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 class PlatformTrafficCounters {
-  PlatformTrafficCounters({
-    required this.elapsedMillis,
-    required this.totalRxBytes,
-    required this.totalTxBytes,
-    required this.mobileRxBytes,
-    required this.mobileTxBytes,
-  });
+  PlatformTrafficCounters({required this.interfaces, required this.elapsedMillis});
 
-  // When the counters were read, on the clock that runs since boot, so a changed system time never bends a speed.
+  // One entry per connected network. VPN tunnels are left out: their traffic is counted again on the network below them.
+  List<PlatformInterfaceCounters> interfaces;
+
+  // When they were asked for, on the clock that runs since boot, so a changed system time never bends a speed.
+  // The bytes can be up to 1 s older (Android caches them), so read them 2 s apart or more.
   int elapsedMillis;
+}
 
-  // Bytes since boot, over every network and over mobile data alone; null when the device does not count them.
-  int? totalRxBytes;
-  int? totalTxBytes;
-  int? mobileRxBytes;
-  int? mobileTxBytes;
+// Compare only entries with the same name: a network that comes or goes takes its bytes since boot with it.
+class PlatformInterfaceCounters {
+  PlatformInterfaceCounters({required this.name, required this.rxBytes, required this.txBytes, required this.isMobile});
+
+  String name;
+  int rxBytes;
+  int txBytes;
+  bool isMobile;
 }
 
 class PlatformDataUsage {
@@ -47,7 +49,7 @@ abstract class NetworkApi {
 
   // Mobile data of every SIM from the start up to the end, as system Settings counts it. Without usage access it throws 'usageAccessDenied'.
   // For a range still running, pass its end in the future (the next midnight), not now: Android keeps hourly totals and counts only
-  // part of the current hour when the range ends inside it.
+  // part of the current hour when the range ends inside it. Before Android 9 it throws 'unavailable'.
   @TaskQueue(type: TaskQueueType.serialBackgroundThread)
   PlatformDataUsage readMobileUsage(int fromMillis, int toMillis);
 }

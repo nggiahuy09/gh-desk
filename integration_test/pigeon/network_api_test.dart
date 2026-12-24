@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,23 +9,27 @@ import 'package:integration_test/integration_test.dart';
 // Set by the Device tests workflow after it grants usage access with appops; see .github/workflows/device-tests.yml.
 const _usageAccess = bool.fromEnvironment('GD_USAGE_ACCESS');
 
+const _loopbackBytes = 20000000;
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'the Kotlin side reads counters that never go back, each with a later time',
+    'the Kotlin side counts each connected network, and not what stays inside the phone',
     (_) async {
-      final first = await NetworkApi().readCounters();
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      final second = await NetworkApi().readCounters();
+      final before = await NetworkApi().readCounters();
+      await _sendOverLoopback(_loopbackBytes);
+      // Longer than Android caches the counters.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      final after = await NetworkApi().readCounters();
 
-      expect(second.elapsedMillis - first.elapsedMillis, greaterThanOrEqualTo(50));
-      expect(first.totalRxBytes, isNotNull);
-      expect(first.totalTxBytes, isNotNull);
-      expect(second.totalRxBytes, greaterThanOrEqualTo(first.totalRxBytes!));
-      expect(second.totalTxBytes, greaterThanOrEqualTo(first.totalTxBytes!));
-      expect(first.mobileRxBytes, anyOf(isNull, greaterThanOrEqualTo(0)));
-      expect(first.mobileTxBytes, anyOf(isNull, greaterThanOrEqualTo(0)));
+      expect(before.interfaces, isNotEmpty);
+      expect(after.elapsedMillis - before.elapsedMillis, greaterThanOrEqualTo(1500));
+      for (final counters in before.interfaces) {
+        final later = after.interfaces.where((other) => other.name == counters.name).firstOrNull;
+        expect(later?.rxBytes, allOf(greaterThanOrEqualTo(counters.rxBytes), lessThan(counters.rxBytes + _loopbackBytes)), reason: counters.name);
+        expect(later?.txBytes, allOf(greaterThanOrEqualTo(counters.txBytes), lessThan(counters.txBytes + _loopbackBytes)), reason: counters.name);
+      }
     },
     skip: defaultTargetPlatform != TargetPlatform.android,
   );
@@ -72,4 +78,14 @@ void main() {
 ({int from, int to}) _today() {
   final now = DateTime.now();
   return (from: DateTime(now.year, now.month, now.day).millisecondsSinceEpoch, to: DateTime(now.year, now.month, now.day + 1).millisecondsSinceEpoch);
+}
+
+Future<void> _sendOverLoopback(int bytes) async {
+  final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  final received = server.first.then((socket) => socket.fold(0, (total, chunk) => total + chunk.length));
+  final socket = await Socket.connect(server.address, server.port);
+  socket.add(Uint8List(bytes));
+  await socket.close();
+  expect(await received, bytes);
+  await server.close();
 }

@@ -99,30 +99,18 @@ int _deepHash(Object? value) {
 
 class PlatformTrafficCounters {
   PlatformTrafficCounters({
+    required this.interfaces,
     required this.elapsedMillis,
-    this.totalRxBytes,
-    this.totalTxBytes,
-    this.mobileRxBytes,
-    this.mobileTxBytes,
   });
+
+  List<PlatformInterfaceCounters> interfaces;
 
   int elapsedMillis;
 
-  int? totalRxBytes;
-
-  int? totalTxBytes;
-
-  int? mobileRxBytes;
-
-  int? mobileTxBytes;
-
   List<Object?> _toList() {
     return <Object?>[
+      interfaces,
       elapsedMillis,
-      totalRxBytes,
-      totalTxBytes,
-      mobileRxBytes,
-      mobileTxBytes,
     ];
   }
 
@@ -132,11 +120,8 @@ class PlatformTrafficCounters {
   static PlatformTrafficCounters decode(Object result) {
     result as List<Object?>;
     return PlatformTrafficCounters(
-      elapsedMillis: result[0]! as int,
-      totalRxBytes: result[1] as int?,
-      totalTxBytes: result[2] as int?,
-      mobileRxBytes: result[3] as int?,
-      mobileTxBytes: result[4] as int?,
+      interfaces: (result[0]! as List<Object?>).cast<PlatformInterfaceCounters>(),
+      elapsedMillis: result[1]! as int,
     );
   }
 
@@ -149,7 +134,62 @@ class PlatformTrafficCounters {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(elapsedMillis, other.elapsedMillis) && _deepEquals(totalRxBytes, other.totalRxBytes) && _deepEquals(totalTxBytes, other.totalTxBytes) && _deepEquals(mobileRxBytes, other.mobileRxBytes) && _deepEquals(mobileTxBytes, other.mobileTxBytes);
+    return _deepEquals(interfaces, other.interfaces) && _deepEquals(elapsedMillis, other.elapsedMillis);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+}
+
+class PlatformInterfaceCounters {
+  PlatformInterfaceCounters({
+    required this.name,
+    required this.rxBytes,
+    required this.txBytes,
+    required this.isMobile,
+  });
+
+  String name;
+
+  int rxBytes;
+
+  int txBytes;
+
+  bool isMobile;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      name,
+      rxBytes,
+      txBytes,
+      isMobile,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static PlatformInterfaceCounters decode(Object result) {
+    result as List<Object?>;
+    return PlatformInterfaceCounters(
+      name: result[0]! as String,
+      rxBytes: result[1]! as int,
+      txBytes: result[2]! as int,
+      isMobile: result[3]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PlatformInterfaceCounters || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(name, other.name) && _deepEquals(rxBytes, other.rxBytes) && _deepEquals(txBytes, other.txBytes) && _deepEquals(isMobile, other.isMobile);
   }
 
   @override
@@ -213,8 +253,11 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is PlatformTrafficCounters) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    }    else if (value is PlatformDataUsage) {
+    }    else if (value is PlatformInterfaceCounters) {
       buffer.putUint8(130);
+      writeValue(buffer, value.encode());
+    }    else if (value is PlatformDataUsage) {
+      buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -227,6 +270,8 @@ class _PigeonCodec extends StandardMessageCodec {
       case 129:
         return PlatformTrafficCounters.decode(readValue(buffer)!);
       case 130:
+        return PlatformInterfaceCounters.decode(readValue(buffer)!);
+      case 131:
         return PlatformDataUsage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
