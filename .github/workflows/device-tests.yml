@@ -83,10 +83,14 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          # The second run fakes the battery (USB, not charging, 42%, 41.5°C, overheat) and checks BatteryApi maps each value.
+          # The network run needs usage access, which Android keeps when the test installs over this build.
+          # The battery run fakes the battery (USB, not charging, 42%, 41.5°C, overheat) and checks BatteryApi maps each value.
           # Each line runs in its own shell, so a failed run lists its failed tests on the same line.
           script: |
             flutter test integration_test -d emulator-5554 --file-reporter "json:$RUNNER_TEMP/device.json" || { dart run tool/test_summary.dart "$RUNNER_TEMP/device.json"; exit 1; }
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            adb shell appops set com.gh.deck GET_USAGE_STATS allow
+            flutter test integration_test/pigeon/network_api_test.dart -d emulator-5554 --dart-define=GD_USAGE_ACCESS=true --file-reporter "json:$RUNNER_TEMP/network.json" || { dart run tool/test_summary.dart "$RUNNER_TEMP/network.json"; exit 1; }
             adb emu power health overheat
             adb shell dumpsys battery unplug
             adb shell dumpsys battery set usb 1
