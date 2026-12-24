@@ -110,6 +110,7 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - Generated Dart imports `package:meta`, which is not in `pubspec.yaml`: it resolves through Flutter's own dependency. Add it directly (asking first) if a Flutter upgrade stops providing it.
 - Kotlin implementations live in `android/app/src/main/kotlin/com/gh/deck/{feature}/{Name}ApiImpl.kt`, registered in `MainActivity.configureFlutterEngine` and cleared in `cleanUpFlutterEngine`. That only covers the UI engine: an API called from an engine started without the activity (foreground service, boot receiver) must also be set up on that engine, or every call there fails with `channel-error`.
 - Host errors reach Dart as `PlatformException`. Only a feature's `{feature}_platform_datasrc.dart` calls a generated API; the repository's `guard` turns errors into `Left`.
+- A value the UI has to poll goes through `GDPoller` (`lib/base/gateway/platform/gd_poller.dart`), as battery and network do: it reads at once and then at the interval the caller gives, only while the app shows, and a read taking over 5 s becomes a stream error.
 - Each API gets an on-device test in `integration_test/pigeon/`, skipped on platforms with no host side yet. `fvm flutter test` does not run them; the `Device tests` workflow runs them on an Android emulator when native, Pigeon or integration test files change.
 - `PingApi` is the smoke test: the Kotlin side answers `pong`.
 - `AppSettingsApi.openNotificationSettings()` opens the app's notification settings (Android 8+), or its App info page on older versions and on ROMs without that screen, for a notification permission only Settings can grant again.
@@ -182,6 +183,13 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - `WaterBloc` logs a glass (`WaterGlassAddEvent`) and takes one back (`WaterGlassUndoEvent`). Undo removes `WaterIntakeEntity.latestLog`, today's most recent glass in the database, so it still works after a restart and never touches another day. A failed save shows as `WaterSaveErrorState`, for a listener only; the state before it follows at once.
 - The Home water tile shows today's total and the litres left. A tap opens `WaterCardWidget` (`WaterCardWidget.show`), a dialog on Home's own `WaterBloc` with the progress ring, one button per `WaterGlassSize` (the chosen one filled) and undo; a failed save shows in the card.
 - `WaterIntakeEntity.glasses` is the total in whole glasses of the chosen size, not the number of logs; `glassGoal` is rounded up.
+
+## Network
+
+- `NetworkRepository` (`lib/src/features/network/`) reads `NetworkApi` through `NetworkPlatformDatasource`. Nothing is stored: Android keeps the counts, also while the app is not running.
+- `watchSpeed()` reads the counters every 2 s while the app shows and sends the average since the read before, download and upload in bits per second, all connected networks together. Only a network seen by both reads counts, and with no network the speed is 0. The differences are added up before checking the sign, because Android 11 and older can move bytes between `mobile` and `other`; a sum below 0 (a count that started again) sends nothing. A read less than 1.5 s after the last one (a quick hide and show) is left out, since Android may answer it from its cache, and two reads more than 10 s apart (the app was hidden) start afresh, so the first speed comes 2 s after the app shows. Each listener has its own poll.
+- `WatchMobileDataUsageUseCase` gives the mobile data of today and of this month, download and upload together. The month starts on the 1st, so it differs from Android Settings when the billing day there is another one, which apps cannot read. It reads again at every minute tick and on every app resume, each time for the current day and month, so both start again at midnight by themselves and usage access granted in system Settings shows up on the way back.
+- Without usage access the usage is a `Left` holding `PlatformException('usageAccessDenied')`, before Android 9 `unavailable`; the speed works either way.
 
 ## Plan Path Mapping
 
