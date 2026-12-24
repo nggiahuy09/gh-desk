@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../../base/domain/exceptions/gd_exception.dart';
@@ -36,16 +34,19 @@ final class _SpeedMeter {
 
   // Reads further apart had the app hidden in between: their average says nothing about now.
   static const _maxGapMillis = 10000;
+  // Reads closer than this (the app hidden and shown again) can both get the same cached bytes.
+  static const _minGapMillis = 1500;
 
   PlatformTrafficCounters? _previous;
 
-  // Null until there are two reads to compare.
+  // Null when there is nothing sound to compare; the speed before it then stays.
   NetworkSpeedEntity? measure(PlatformTrafficCounters counters) {
-    final previous = _previous;
-    _previous = counters;
-    if (previous == null) return null;
+    final previous = _previous ??= counters;
     final elapsedMillis = counters.elapsedMillis - previous.elapsedMillis;
-    if (elapsedMillis <= 0 || elapsedMillis > _maxGapMillis) return null;
+    // The next read then compares with the older one.
+    if (elapsedMillis < _minGapMillis) return null;
+    _previous = counters;
+    if (elapsedMillis > _maxGapMillis) return null;
 
     // Only a network seen by both reads counts: one that just connected brings its bytes since boot with it.
     final previousByName = {for (final network in previous.interfaces) network.name: network};
@@ -54,10 +55,12 @@ final class _SpeedMeter {
     for (final network in counters.interfaces) {
       final before = previousByName[network.name];
       if (before == null) continue;
-      // Android starts a network's count again when its interface is recreated.
-      rxBytes += max(0, network.rxBytes - before.rxBytes);
-      txBytes += max(0, network.txBytes - before.txBytes);
+      // Not cut off at 0 one by one: Android 11 and older can move bytes between the mobile and other sums, which cancels out here.
+      rxBytes += network.rxBytes - before.rxBytes;
+      txBytes += network.txBytes - before.txBytes;
     }
+    // Android starts a network's count again when its interface is recreated.
+    if (rxBytes < 0 || txBytes < 0) return null;
     return NetworkSpeedEntity(downBitsPerSecond: _bitsPerSecond(rxBytes, elapsedMillis), upBitsPerSecond: _bitsPerSecond(txBytes, elapsedMillis));
   }
 }

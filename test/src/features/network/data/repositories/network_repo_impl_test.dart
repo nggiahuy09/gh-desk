@@ -60,11 +60,28 @@ void main() {
       });
     });
 
-    test('a count that starts again is never negative', () {
+    test('a count that starts again gives no speed, and the next read measures from it', () {
       _runSpeed([_wifi(900000000, 1000)], (async, api, results) {
         api.interfaces = [_wifi(5000, 251000)];
         async.elapse(_interval);
-        expect(results, [_speed(0, 1000000)]);
+        expect(results, isEmpty);
+
+        api.interfaces = [_wifi(255000, 251000)];
+        async.elapse(_interval);
+        expect(results, [_speed(1000000, 0)]);
+      });
+    });
+
+    // Android 11 and older only give these two sums.
+    test('bytes that move between the mobile and other sums are not traffic', () {
+      _runSpeed([_sum('mobile', 500000000), _sum('other', 100000000)], (async, api, results) {
+        api.interfaces = [_sum('mobile', 0), _sum('other', 600250000)];
+        async.elapse(_interval);
+        expect(results, [_speed(1000000, 0)]);
+
+        api.interfaces = [_sum('mobile', 500500000), _sum('other', 100250000)];
+        async.elapse(_interval);
+        expect(results.last, _speed(2000000, 0));
       });
     });
 
@@ -87,6 +104,25 @@ void main() {
         async.elapse(_interval);
         expect(results, hasLength(3));
         expect(results.last, _speed(0, 0));
+      });
+    });
+
+    test('a read too soon after the last one, from a quick hide and show, is left out', () {
+      _runSpeed([_wifi(0, 0)], (async, api, results) {
+        api.interfaces = [_wifi(2000000, 0)];
+        async.elapse(_interval);
+
+        const [AppLifecycleState.inactive, AppLifecycleState.hidden].forEach(binding.handleAppLifecycleStateChanged);
+        async.elapse(const Duration(milliseconds: 400));
+        const [AppLifecycleState.inactive, AppLifecycleState.resumed].forEach(binding.handleAppLifecycleStateChanged);
+        async.flushMicrotasks();
+        expect(api.readCount, 3);
+        expect(results, [_speed(8000000, 0)]);
+
+        // 1.2 MB over the 2.4 s since the last read that counted.
+        api.interfaces = [_wifi(3200000, 0)];
+        async.elapse(_interval);
+        expect(results, [_speed(8000000, 0), _speed(4000000, 0)]);
       });
     });
 
@@ -130,6 +166,8 @@ void main() {
 PlatformInterfaceCounters _wifi(int rxBytes, int txBytes) => PlatformInterfaceCounters(name: 'wlan0', rxBytes: rxBytes, txBytes: txBytes, isMobile: false);
 
 PlatformInterfaceCounters _mobile(int rxBytes, int txBytes) => PlatformInterfaceCounters(name: 'rmnet0', rxBytes: rxBytes, txBytes: txBytes, isMobile: true);
+
+PlatformInterfaceCounters _sum(String name, int rxBytes) => PlatformInterfaceCounters(name: name, rxBytes: rxBytes, txBytes: 0, isMobile: name == 'mobile');
 
 Either<GDException, NetworkSpeedEntity> _speed(int down, int up) => Right(NetworkSpeedEntity(downBitsPerSecond: down, upBitsPerSecond: up));
 
