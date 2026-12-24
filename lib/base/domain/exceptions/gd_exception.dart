@@ -64,3 +64,11 @@ final class GDLocationUnavailableException extends GDException {
   @override
   String getMessage(GDLocalizations strings) => strings.appLocationUnavailableError;
 }
+
+// The mobile data Android has counted is needed but usage access is not granted.
+final class GDUsageAccessException extends GDException {
+  const GDUsageAccessException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appUsageAccessError;
+}

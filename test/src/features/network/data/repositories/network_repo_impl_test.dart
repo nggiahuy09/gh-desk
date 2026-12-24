@@ -154,11 +154,14 @@ void main() {
       expect(api.usageRanges, [(from.millisecondsSinceEpoch, to.millisecondsSinceEpoch)]);
     });
 
-    test('without usage access is a Left', () async {
-      final denied = PlatformException(code: 'usageAccessDenied');
-      final result = await _repositoryWith(_FakeNetworkApi()..failure = denied).readMobileBytes(from: DateTime(2026, 12, 8), to: DateTime(2026, 12, 9));
+    test('tells missing usage access apart from any other failure', () async {
+      final (from, to) = (DateTime(2026, 12, 8), DateTime(2026, 12, 9));
+      final api = _FakeNetworkApi()..failure = PlatformException(code: 'usageAccessDenied');
+      final repository = _repositoryWith(api);
+      expect((await repository.readMobileBytes(from: from, to: to)).getLeft().toNullable(), isA<GDUsageAccessException>());
 
-      expect(result.getLeft().toNullable()?.error, denied);
+      api.failure = PlatformException(code: 'unavailable');
+      expect((await repository.readMobileBytes(from: from, to: to)).getLeft().toNullable(), isA<GDUnknownException>());
     });
   });
 }

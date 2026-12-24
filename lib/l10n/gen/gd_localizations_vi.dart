@@ -30,6 +30,9 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appLocationUnavailableError => 'Không xác định được vị trí. Hãy thử lại, hoặc chọn thành phố trong Cài đặt.';
 
   @override
+  String get appUsageAccessError => 'Hãy cho phép truy cập dữ liệu sử dụng trong cài đặt điện thoại để xem dung lượng di động.';
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}p';
   }
@@ -226,6 +229,12 @@ class GDLocalizationsVi extends GDLocalizations {
   String homeNetworkCaption(String today, String month) {
     return 'Hôm nay $today GB · Tháng $month GB';
   }
+
+  @override
+  String get homeNetworkUsageAccessError => 'Cần quyền xem dung lượng';
+
+  @override
+  String get homeNetworkUsageUnavailableError => 'Không đọc được dung lượng';
 
   @override
   String get homeHotspotAction => 'Điểm phát';

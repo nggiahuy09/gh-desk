@@ -30,6 +30,9 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appLocationUnavailableError => 'Couldn\'t find where you are. Try again, or choose a city in Settings.';
 
   @override
+  String get appUsageAccessError => 'Allow usage access in the phone settings to see mobile data.';
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}m';
   }
@@ -226,6 +229,12 @@ class GDLocalizationsEn extends GDLocalizations {
   String homeNetworkCaption(String today, String month) {
     return 'Today $today GB · Month $month GB';
   }
+
+  @override
+  String get homeNetworkUsageAccessError => 'Needs usage access';
+
+  @override
+  String get homeNetworkUsageUnavailableError => 'Data usage unavailable';
 
   @override
   String get homeHotspotAction => 'Hotspot';

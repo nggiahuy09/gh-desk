@@ -52,7 +52,7 @@ enum WeatherErrorReason {
     GDLocationServiceException() => locationOff,
     GDLocationUnavailableException() => locationUnavailable,
     GDNetworkException() => offline,
-    GDServerException() || GDUnknownException() => unavailable,
+    GDServerException() || GDUsageAccessException() || GDUnknownException() => unavailable,
   };
 
   // Tapping the row then opens the steps to grant the location permission.
