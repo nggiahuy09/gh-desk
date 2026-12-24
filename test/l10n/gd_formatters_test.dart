@@ -23,6 +23,43 @@ void main() {
     test('a Sunday in vi', () => expect(vi.longDate(DateTime(2026, 12, 13)), 'Chủ Nhật, 13 tháng 12'));
   });
 
+  group('data size', () {
+    const megabyte = 1024 * 1024;
+    const gigabyte = 1024 * megabyte;
+
+    for (final (bytes, inEnglish, inVietnamese) in [
+      (0, '0\u00a0MB', '0\u00a0MB'),
+      // The amount Android Settings showed as 42.73 MB.
+      (44801622, '43\u00a0MB', '43\u00a0MB'),
+      (1023 * megabyte, '1,023\u00a0MB', '1.023\u00a0MB'),
+      // Rounds up to 1024 MB, so it is shown as 1 GB.
+      (gigabyte - 1, '1.0\u00a0GB', '1,0\u00a0GB'),
+      (1503238554, '1.4\u00a0GB', '1,4\u00a0GB'),
+      ((9.94 * gigabyte).round(), '9.9\u00a0GB', '9,9\u00a0GB'),
+      ((9.96 * gigabyte).round(), '10\u00a0GB', '10\u00a0GB'),
+      (38 * gigabyte, '38\u00a0GB', '38\u00a0GB'),
+    ]) {
+      test('$bytes bytes', () {
+        expect(en.dataSize(bytes), inEnglish);
+        expect(vi.dataSize(bytes), inVietnamese);
+      });
+    }
+  });
+
+  group('megabits per second', () {
+    for (final (bits, inEnglish, inVietnamese) in [
+      (0, '0.0', '0,0'),
+      (48200000, '48.2', '48,2'),
+      (99960000, '100', '100'),
+      (960400000, '960', '960'),
+    ]) {
+      test('$bits bits', () {
+        expect(en.megabitsPerSecond(bits), inEnglish);
+        expect(vi.megabitsPerSecond(bits), inVietnamese);
+      });
+    }
+  });
+
   group('short date', () {
     test('en', () => expect(en.shortDate(_wednesday), 'Wed 9 Dec'));
     test('vi', () => expect(vi.shortDate(_wednesday), 'T4, 9/12'));

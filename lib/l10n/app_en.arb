@@ -32,6 +32,24 @@
   "@appUsageAccessError": {
     "description": "Shown when the mobile data used is needed but Android's usage access permission is not granted."
   },
+  "appDataMegabytes": "{amount}\u00a0MB",
+  "@appDataMegabytes": {
+    "description": "An amount of data below 1 GB, e.g. 350 MB; the number is already formatted. The unit is not translated.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "appDataGigabytes": "{amount}\u00a0GB",
+  "@appDataGigabytes": {
+    "description": "An amount of data from 1 GB, e.g. 1.4 GB; the number is already formatted. The unit is not translated.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "appDurationMinutes": "{minutes}m",
   "@appDurationMinutes": {
     "description": "A duration under an hour, e.g. 52m. m is the short unit for minutes.",
@@ -321,15 +339,28 @@
   },
   "homeNetworkTileLabel": "Network",
   "@homeNetworkTileLabel": {
-    "description": "Label of the Home tile showing the phone's mobile data speed and usage."
+    "description": "Label of the Home tile showing the phone's network speed and the mobile data used."
   },
   "homeNetworkSpeedUnit": "Mb/s ↓",
   "@homeNetworkSpeedUnit": {
     "description": "Unit after the download speed on the network tile. Not translated."
   },
-  "homeNetworkCaption": "Today {today} GB · Month {month} GB",
+  "homeNetworkSpeedPlaceholder": "--",
+  "@homeNetworkSpeedPlaceholder": {
+    "description": "Network tile: shown instead of the download speed while it is not known. Not translated."
+  },
+  "homeNetworkUploadSpeed": "↑ {speed}",
+  "@homeNetworkUploadSpeed": {
+    "description": "Network tile, top right: the upload speed in Mb/s, the unit of the download speed below it; the number is already formatted. Not translated.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNetworkCaption": "Today\u00a0{today} · Month\u00a0{month}",
   "@homeNetworkCaption": {
-    "description": "Network tile: mobile data used today and this month; numbers are already formatted.",
+    "description": "Network tile: mobile data used today and this month, e.g. Today 350 MB · Month 38 GB; both are already formatted with their unit. The non-breaking spaces let it wrap only after the dot.",
     "placeholders": {
       "today": {
         "type": "String"
@@ -338,6 +369,10 @@
         "type": "String"
       }
     }
+  },
+  "homeNetworkUsageLoading": "Reading data usage…",
+  "@homeNetworkUsageLoading": {
+    "description": "Network tile: shown until the mobile data used has been read."
   },
   "homeNetworkUsageAccessError": "Needs usage access",
   "@homeNetworkUsageAccessError": {

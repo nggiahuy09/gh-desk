@@ -33,6 +33,16 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appUsageAccessError => 'Allow usage access in the phone settings to see mobile data.';
 
   @override
+  String appDataMegabytes(String amount) {
+    return '$amount MB';
+  }
+
+  @override
+  String appDataGigabytes(String amount) {
+    return '$amount GB';
+  }
+
+  @override
   String appDurationMinutes(int minutes) {
     return '${minutes}m';
   }
@@ -226,9 +236,20 @@ class GDLocalizationsEn extends GDLocalizations {
   String get homeNetworkSpeedUnit => 'Mb/s ↓';
 
   @override
-  String homeNetworkCaption(String today, String month) {
-    return 'Today $today GB · Month $month GB';
+  String get homeNetworkSpeedPlaceholder => '--';
+
+  @override
+  String homeNetworkUploadSpeed(String speed) {
+    return '↑ $speed';
   }
+
+  @override
+  String homeNetworkCaption(String today, String month) {
+    return 'Today $today · Month $month';
+  }
+
+  @override
+  String get homeNetworkUsageLoading => 'Reading data usage…';
 
   @override
   String get homeNetworkUsageAccessError => 'Needs usage access';

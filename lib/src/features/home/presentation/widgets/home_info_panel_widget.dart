@@ -8,6 +8,7 @@ import '../../../../../base/routes/router.dart';
 import '../../../../../l10n/gd_formatters.dart';
 import '../../../../../l10n/gd_strings.dart';
 import '../../../../shared/helpers/layout/gd_layout.dart';
+import '../../../network/presentation/blocs/network_bloc.dart';
 import '../../../water/presentation/blocs/water_bloc.dart';
 import '../../../water/presentation/widgets/water_card_widget.dart';
 import '../home_preview_data.dart';
@@ -68,13 +69,7 @@ final class HomeInfoPanelWidget extends StatelessWidget {
           child: _TileRow(
             gap: gap,
             start: const _WaterTile(),
-            end: HomeTileWidget(
-              trailing: Text(preview.networkType, style: tag),
-              caption: strings.homeNetworkCaption(formats.decimal(preview.networkTodayGb, 1), formats.decimal(preview.networkMonthGb, 0)),
-              label: strings.homeNetworkTileLabel,
-              unit: strings.homeNetworkSpeedUnit,
-              value: formats.decimal(preview.networkDownMbps, 1),
-            ),
+            end: const _NetworkTile(),
           ),
         ),
         Row(
@@ -127,6 +122,34 @@ final class _WaterTile extends StatelessWidget {
           value: formats.decimal(intake.totalMl / 1000.0, 2),
           progress: intake.progress,
           onTap: () => WaterCardWidget.show(context),
+        );
+      },
+    );
+  }
+}
+
+// The speed and the mobile data used from the NetworkBloc HomePage provides; each shows as soon as it is known.
+final class _NetworkTile extends StatelessWidget {
+  const _NetworkTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final formats = context.gdFormats;
+    final strings = context.gdStrings;
+    final tag = context.gdTextStyles.mono.copyWith(color: context.gdColors.textTertiary);
+
+    return BlocBuilder<NetworkBloc, NetworkState>(
+      builder: (_, state) {
+        final speed = state.speed;
+        final usage = state.usage;
+        return HomeTileWidget(
+          trailing: speed == null ? null : Text(strings.homeNetworkUploadSpeed(formats.megabitsPerSecond(speed.upBitsPerSecond)), style: tag),
+          caption: usage == null
+              ? state.usageErrorReason?.caption.call(strings) ?? strings.homeNetworkUsageLoading
+              : strings.homeNetworkCaption(formats.dataSize(usage.todayBytes), formats.dataSize(usage.monthBytes)),
+          label: strings.homeNetworkTileLabel,
+          unit: speed == null ? null : strings.homeNetworkSpeedUnit,
+          value: speed == null ? strings.homeNetworkSpeedPlaceholder : formats.megabitsPerSecond(speed.downBitsPerSecond),
         );
       },
     );

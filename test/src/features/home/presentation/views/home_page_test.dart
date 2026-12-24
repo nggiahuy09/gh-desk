@@ -15,6 +15,7 @@ import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_network_repo.dart';
 import '../../../../../helpers/fake_reminder_repo.dart';
 import '../../../../../helpers/fake_water_repo.dart';
 import '../../../../../helpers/fake_weather_repo.dart';
@@ -30,6 +31,7 @@ void main() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     clock = FakeClockRepository();
     registerClockRepository(clock);
+    registerNetworkRepository();
     registerReminderRepository();
     registerWeatherRepositories();
     registerBatteryRepository();
@@ -48,7 +50,7 @@ void main() {
     expect(find.text('Resets in 1h 52m'), findsOneWidget);
     expect(find.text('RAM 11.2 / 16 GB · up 3d 4h'), findsOneWidget);
     expect(find.text('0.75 L left'), findsOneWidget);
-    expect(find.text('Today 1.4 GB · Month 38 GB'), findsOneWidget);
+    expect(find.text('Today\u00a01.4\u00a0GB · Month\u00a038\u00a0GB'), findsOneWidget);
     expect(find.textContaining('1.25'), findsOneWidget);
   });
 
@@ -62,7 +64,7 @@ void main() {
     expect(find.text('Làm mới sau 1g 52p'), findsOneWidget);
     expect(find.text('RAM 11,2 / 16 GB · chạy 3n 4g'), findsOneWidget);
     expect(find.text('Còn 0,75 L'), findsOneWidget);
-    expect(find.text('Hôm nay 1,4 GB · Tháng 38 GB'), findsOneWidget);
+    expect(find.text('Hôm\u00a0nay\u00a01,4\u00a0GB · Tháng\u00a038\u00a0GB'), findsOneWidget);
     expect(find.textContaining('1,25'), findsOneWidget);
   });
 
@@ -176,7 +178,7 @@ void main() {
         expect(find.byType(HomePage), findsOneWidget);
         expect(find.byType(HomeTileWidget), findsNWidgets(4));
         // Small phones drop tile captions.
-        expect(find.textContaining(locale.languageCode == 'vi' ? 'Hôm nay' : 'Today'), screen == TestScreen.smallPhone ? findsNothing : findsOneWidget);
+        expect(find.textContaining(locale.languageCode == 'vi' ? 'Hôm\u00a0nay' : 'Today'), screen == TestScreen.smallPhone ? findsNothing : findsOneWidget);
       });
     }
   }
