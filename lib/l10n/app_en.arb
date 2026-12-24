@@ -28,6 +28,10 @@
   "@appLocationUnavailableError": {
     "description": "Shown when the phone cannot get a location fix in time and has no earlier one."
   },
+  "appUsageAccessError": "Allow usage access in the phone settings to see mobile data.",
+  "@appUsageAccessError": {
+    "description": "Shown when the mobile data used is needed but Android's usage access permission is not granted."
+  },
   "appDurationMinutes": "{minutes}m",
   "@appDurationMinutes": {
     "description": "A duration under an hour, e.g. 52m. m is the short unit for minutes.",
@@ -334,6 +338,14 @@
         "type": "String"
       }
     }
+  },
+  "homeNetworkUsageAccessError": "Needs usage access",
+  "@homeNetworkUsageAccessError": {
+    "description": "Network tile: shown instead of the mobile data used when Android's usage access permission is not granted."
+  },
+  "homeNetworkUsageUnavailableError": "Data usage unavailable",
+  "@homeNetworkUsageUnavailableError": {
+    "description": "Network tile: shown instead of the mobile data used when it could not be read; the app tries again by itself."
   },
   "homeHotspotAction": "Hotspot",
   "@homeHotspotAction": {

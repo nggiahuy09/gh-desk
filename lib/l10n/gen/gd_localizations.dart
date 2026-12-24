@@ -134,6 +134,12 @@ abstract class GDLocalizations {
   /// **'Couldn\'t find where you are. Try again, or choose a city in Settings.'**
   String get appLocationUnavailableError;
 
+  /// Shown when the mobile data used is needed but Android's usage access permission is not granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow usage access in the phone settings to see mobile data.'**
+  String get appUsageAccessError;
+
   /// A duration under an hour, e.g. 52m. m is the short unit for minutes.
   ///
   /// In en, this message translates to:
@@ -403,6 +409,18 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Today {today} GB · Month {month} GB'**
   String homeNetworkCaption(String today, String month);
+
+  /// Network tile: shown instead of the mobile data used when Android's usage access permission is not granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs usage access'**
+  String get homeNetworkUsageAccessError;
+
+  /// Network tile: shown instead of the mobile data used when it could not be read; the app tries again by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Data usage unavailable'**
+  String get homeNetworkUsageUnavailableError;
 
   /// Home quick action button that turns the phone's Wi-Fi hotspot on or off.
   ///

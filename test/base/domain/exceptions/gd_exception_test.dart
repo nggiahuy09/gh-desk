@@ -35,6 +35,13 @@ void main() {
     expect(GDLocationUnavailableException(error, StackTrace.empty).getMessage(vi), 'Không xác định được vị trí. Hãy thử lại, hoặc chọn thành phố trong Cài đặt.');
   });
 
+  test('missing usage access shows its own message in en and vi', () {
+    final exception = GDUsageAccessException(error, StackTrace.empty);
+
+    expect(exception.getMessage(lookupGDLocalizations(const Locale('en'))), 'Allow usage access in the phone settings to see mobile data.');
+    expect(exception.getMessage(lookupGDLocalizations(const Locale('vi'))), 'Hãy cho phép truy cập dữ liệu sử dụng trong cài đặt điện thoại để xem dung lượng di động.');
+  });
+
   test('failures of different kinds with the same error are not equal', () {
     expect(GDNetworkException(error, StackTrace.empty), isNot(GDServerException(error, StackTrace.empty)));
   });
