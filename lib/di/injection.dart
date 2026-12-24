@@ -8,6 +8,7 @@ import '../base/gateway/foreground/gd_foreground_service.dart';
 import '../base/gateway/notification/gd_notification_service.dart';
 import '../base/gateway/platform/pigeon/app_settings_api.g.dart';
 import '../base/gateway/platform/pigeon/battery_api.g.dart';
+import '../base/gateway/platform/pigeon/network_api.g.dart';
 import '../src/features/battery/data/datasources/local/battery_alert_settings_local_datasrc.dart';
 import '../src/features/battery/data/datasources/platform/battery_alert_notification_datasrc.dart';
 import '../src/features/battery/data/datasources/platform/battery_platform_datasrc.dart';
@@ -19,6 +20,9 @@ import '../src/features/battery/domain/repositories/battery_repo.dart';
 import '../src/features/clock/data/datasources/clock_ticker_datasrc.dart';
 import '../src/features/clock/data/repositories/clock_repo_impl.dart';
 import '../src/features/clock/domain/repositories/clock_repo.dart';
+import '../src/features/network/data/datasources/network_platform_datasrc.dart';
+import '../src/features/network/data/repositories/network_repo_impl.dart';
+import '../src/features/network/domain/repositories/network_repo.dart';
 import '../src/features/onboarding/data/datasources/keep_alive_platform_datasrc.dart';
 import '../src/features/onboarding/data/repositories/keep_alive_repo_impl.dart';
 import '../src/features/onboarding/domain/repositories/keep_alive_repo.dart';
@@ -93,6 +97,8 @@ abstract final class GDInjection {
       ..registerLazySingleton(() => BatteryAlertSettingsLocalDatasource(getIt.get<GDDatabase>().settingsDao))
       ..registerLazySingleton(() => BatteryAlertNotificationDatasource(getIt.get<GDNotificationService>()))
       ..registerLazySingleton<BatteryAlertRepository>(BatteryAlertRepositoryImpl.new)
+      ..registerLazySingleton(() => NetworkPlatformDatasource(NetworkApi()))
+      ..registerLazySingleton<NetworkRepository>(NetworkRepositoryImpl.new)
       ..registerLazySingleton(KeepAlivePlatformDatasource.new)
       ..registerLazySingleton<KeepAliveRepository>(KeepAliveRepositoryImpl.new)
       ..registerLazySingleton(() => ReminderForegroundDatasource(GDForegroundService().watchMessages()))
