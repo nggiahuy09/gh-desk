@@ -10,6 +10,7 @@ import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
+import '../../../../../helpers/fake_network_repo.dart';
 import '../../../../../helpers/fake_reminder_repo.dart';
 import '../../../../../helpers/fake_water_repo.dart';
 import '../../../../../helpers/fake_weather_repo.dart';
@@ -33,6 +34,7 @@ void main() {
       },
     );
     registerClockRepository();
+    registerNetworkRepository();
     registerReminderRepository();
     registerWaterRepository();
     registerWeatherRepositories();
