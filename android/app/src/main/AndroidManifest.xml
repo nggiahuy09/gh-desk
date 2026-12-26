@@ -22,6 +22,19 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the desk dashboard reminder scheduler active while the screen is off" />
         </service>
+        <!-- Off until the user switches it on in Settings › Accessibility; only Android can bind to it. -->
+        <service
+            android:name=".hotspot.HotspotAccessibilityService"
+            android:exported="true"
+            android:label="@string/hotspot_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/hotspot_accessibility_service" />
+        </service>
         <!-- The plugin exports it, so any app could restart the service; Android's own boot broadcast arrives either way. -->
         <receiver
             android:name="com.pravera.flutter_foreground_task.service.RebootReceiver"
@@ -65,6 +78,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- To find which Settings app has the hotspot page. -->
+        <intent>
+            <action android:name="com.android.settings.WIFI_TETHER_SETTINGS" />
         </intent>
     </queries>
 </manifest>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown by Android's own Settings, in the phone's language; the app's texts are in lib/l10n. -->
+<resources>
+    <string name="hotspot_accessibility_label">GH Deck hotspot switch</string>
+    <string name="hotspot_accessibility_description">Lets GH Deck switch your Wi-Fi hotspot when you tap Hotspot. It opens the hotspot page in Settings, taps the switch and comes back. It is not used for anything else, and nothing on your screen is saved or sent.</string>
+</resources>
