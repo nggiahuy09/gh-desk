@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hotspot_accessibility_label">Công tắc điểm phát của GH Deck</string>
+    <string name="hotspot_accessibility_description">Cho phép GH Deck bật hoặc tắt điểm phát Wi-Fi khi bạn chạm nút Điểm phát. Ứng dụng mở trang điểm phát trong Cài đặt, bấm công tắc rồi quay lại. Quyền này không dùng cho việc nào khác, và không lưu hay gửi nội dung trên màn hình.</string>
+</resources>
