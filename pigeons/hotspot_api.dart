@@ -11,7 +11,7 @@ import 'package:pigeon/pigeon.dart';
 )
 @HostApi()
 abstract class HotspotApi {
-  // Needs no permission from the user.
+  // Needs no permission from the user. Throws 'stateUnknown' when Android does not answer.
   @async
   bool isEnabled();
 
@@ -22,7 +22,8 @@ abstract class HotspotApi {
 
   // Both show the hotspot page while they work, then come back to the app; they return once the hotspot is on or off, at once when it already is.
   // They throw 'accessDenied' without the accessibility service, 'phoneLocked', 'busy' while an earlier call still runs,
-  // 'unavailable' when the phone has no hotspot page the service can use, and 'notChanged' when the switch was tapped to no effect.
+  // 'unavailable' when the phone has no hotspot page the service can use, 'switchLocked' when Settings has disabled the switch (as Android 16 and older do with Data Saver on),
+  // 'stateUnknown' like isEnabled(), and 'notChanged' when the hotspot stayed as it was; a tap that changed nothing is then undone.
   @async
   void turnOn();
 

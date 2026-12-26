@@ -22,7 +22,9 @@ class HotspotApiImpl(private val context: Context) : HotspotApi {
     private val handler = Handler(Looper.getMainLooper())
     private var isBusy = false
 
-    override fun isEnabled(callback: (Result<Boolean>) -> Unit) = readEnabled { callback(Result.success(it)) }
+    override fun isEnabled(callback: (Result<Boolean>) -> Unit) = readEnabled {
+        callback(if (it == null) Result.failure(stateUnknown()) else Result.success(it))
+    }
 
     override fun hasControlAccess(): Boolean =
         context.getSystemService(AccessibilityManager::class.java)
@@ -43,7 +45,13 @@ class HotspotApiImpl(private val context: Context) : HotspotApi {
             isBusy = false
             callback(result)
         }
-        readEnabled { if (it == isEnabled) finish(Result.success(Unit)) else openPage(isEnabled, finish) }
+        readEnabled {
+            when (it) {
+                null -> finish(Result.failure(stateUnknown()))
+                isEnabled -> finish(Result.success(Unit))
+                else -> openPage(isEnabled, finish)
+            }
+        }
     }
 
     private fun openPage(isEnabled: Boolean, finish: (Result<Unit>) -> Unit) {
@@ -83,11 +91,16 @@ class HotspotApiImpl(private val context: Context) : HotspotApi {
         }
     }
 
-    private fun tapWhenReady(isEnabled: Boolean, settingsPackage: String, deadline: Long, finish: (Result<Unit>) -> Unit) {
+    // Reads the state again before each try, since the hotspot may have been switched elsewhere meanwhile.
+    private fun tapWhenReady(isEnabled: Boolean, settingsPackage: String, deadline: Long, finish: (Result<Unit>) -> Unit): Unit = readEnabled {
+        if (it == isEnabled) return@readEnabled finish(Result.success(Unit))
+        val tap = HotspotAccessibilityService.current?.tapFirstSwitch(settingsPackage, isEnabled) ?: SwitchTap.NOT_FOUND
         when {
-            HotspotAccessibilityService.current?.tapFirstSwitch(settingsPackage) == true -> waitForState(isEnabled, deadlineIn(SWITCH_TIMEOUT_MILLIS), finish)
-            SystemClock.elapsedRealtime() >= deadline -> finish(failure("unavailable", "No hotspot switch was found"))
-            else -> handler.postDelayed({ tapWhenReady(isEnabled, settingsPackage, deadline, finish) }, POLL_MILLIS)
+            tap == SwitchTap.SENT -> waitForState(isEnabled, deadlineIn(SWITCH_TIMEOUT_MILLIS), finish)
+            SystemClock.elapsedRealtime() < deadline -> handler.postDelayed({ tapWhenReady(isEnabled, settingsPackage, deadline, finish) }, POLL_MILLIS)
+            tap == SwitchTap.ALREADY_SET -> waitForState(isEnabled, deadlineIn(SWITCH_TIMEOUT_MILLIS), finish)
+            tap == SwitchTap.LOCKED -> finish(failure("switchLocked", "Settings does not let the hotspot be switched now"))
+            else -> finish(failure("unavailable", "No hotspot switch was found"))
         }
     }
 
@@ -95,7 +108,11 @@ class HotspotApiImpl(private val context: Context) : HotspotApi {
     private fun waitForState(isEnabled: Boolean, deadline: Long, finish: (Result<Unit>) -> Unit): Unit = readEnabled {
         when {
             it == isEnabled -> finish(Result.success(Unit))
-            SystemClock.elapsedRealtime() >= deadline -> finish(failure("notChanged", "The hotspot did not change after the tap"))
+            SystemClock.elapsedRealtime() >= deadline && it == null -> finish(Result.failure(stateUnknown()))
+            SystemClock.elapsedRealtime() >= deadline -> {
+                HotspotAccessibilityService.current?.undoTap(isEnabled)
+                finish(failure("notChanged", "The hotspot did not change after the tap"))
+            }
             else -> handler.postDelayed({ waitForState(isEnabled, deadline, finish) }, POLL_MILLIS)
         }
     }
@@ -104,41 +121,62 @@ class HotspotApiImpl(private val context: Context) : HotspotApi {
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)) }
     }
 
-    private fun readEnabled(onResult: (Boolean) -> Unit) {
+    // Null when Android does not answer.
+    private fun readEnabled(onResult: (Boolean?) -> Unit) {
         val tethering = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) context.getSystemService(TetheringManager::class.java) else null
         if (tethering == null) onResult(isEnabledByBroadcast()) else readTethered(tethering, onResult)
     }
 
     // Android calls back once with what is shared now, then on every change; only the first is needed.
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun readTethered(tethering: TetheringManager, onResult: (Boolean) -> Unit) {
+    private fun readTethered(tethering: TetheringManager, onResult: (Boolean?) -> Unit) {
         val callback = object : TetheringManager.TetheringEventCallback {
             private var isAnswered = false
 
-            override fun onTetheredInterfacesChanged(interfaces: Set<TetheringInterface>) {
+            override fun onTetheredInterfacesChanged(interfaces: Set<TetheringInterface>) =
+                answer(interfaces.any { it.type == TetheringManager.TETHERING_WIFI })
+
+            fun answer(isEnabled: Boolean?) {
                 if (isAnswered) return
                 isAnswered = true
-                tethering.unregisterTetheringEventCallback(this)
-                onResult(interfaces.any { it.type == TetheringManager.TETHERING_WIFI })
+                try {
+                    tethering.unregisterTetheringEventCallback(this)
+                } catch (_: IllegalStateException) {
+                    // Android's tethering service is gone, and the callback with it.
+                }
+                onResult(isEnabled)
             }
         }
-        tethering.registerTetheringEventCallback(context.mainExecutor, callback)
+        try {
+            tethering.registerTetheringEventCallback(context.mainExecutor, callback)
+        } catch (_: IllegalStateException) {
+            return onResult(null)
+        }
+        handler.postDelayed({ callback.answer(null) }, STATE_TIMEOUT_MILLIS)
     }
 
-    // Before Android 16 there is no public API; Android keeps the last state in this sticky broadcast, and none means never switched on.
-    private fun isEnabledByBroadcast(): Boolean =
-        context.registerReceiver(null, IntentFilter(AP_STATE_ACTION))?.getIntExtra(AP_STATE_EXTRA, 0) == AP_STATE_ENABLED
+    // Before Android 16 there is no public API; Android keeps the shared interfaces in this sticky broadcast, without the local-only ones apps open to send files.
+    // It names them without their kind, so any that is not of another kind is Wi-Fi.
+    private fun isEnabledByBroadcast(): Boolean {
+        val state = context.registerReceiver(null, IntentFilter(TETHER_STATE_ACTION)) ?: return false
+        val names = state.getStringArrayListExtra(TETHERED_EXTRA) ?: state.getStringArrayListExtra(TETHERED_EXTRA_ANDROID_7)
+        return names.orEmpty().any { name -> OTHER_INTERFACES.none(name::startsWith) }
+    }
 
     private fun deadlineIn(millis: Long) = SystemClock.elapsedRealtime() + millis
+
+    private fun stateUnknown() = HotspotApiError("stateUnknown", "Android did not say whether the hotspot is on")
 
     private fun failure(code: String, message: String?): Result<Unit> = Result.failure(HotspotApiError(code, message))
 
     private companion object {
         const val HOTSPOT_PAGE_ACTION = "com.android.settings.WIFI_TETHER_SETTINGS"
-        const val AP_STATE_ACTION = "android.net.wifi.WIFI_AP_STATE_CHANGED"
-        const val AP_STATE_EXTRA = "wifi_state"
-        const val AP_STATE_ENABLED = 13
+        const val TETHER_STATE_ACTION = "android.net.conn.TETHER_STATE_CHANGED"
+        const val TETHERED_EXTRA = "tetherArray"
+        const val TETHERED_EXTRA_ANDROID_7 = "activeArray"
+        val OTHER_INTERFACES = listOf("usb", "rndis", "ncm", "bt-pan", "eth", "p2p", "wigig")
         const val POLL_MILLIS = 200L
+        const val STATE_TIMEOUT_MILLIS = 2000L
         const val SERVICE_TIMEOUT_MILLIS = 3000L
         const val PAGE_TIMEOUT_MILLIS = 6000L
         const val SWITCH_TIMEOUT_MILLIS = 10000L
