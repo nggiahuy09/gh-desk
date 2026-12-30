@@ -154,3 +154,4 @@ When the user can repeat an action that produces an identical error state, emit 
 4. Casting or type-checking `state` in a handler to read subclass data → pass it in the event.
 5. Storing `GDException` in a state → map it to a message or a view-ready error entity in the handler.
 6. A manual `StreamSubscription` field in a bloc → `emit.forEach`.
+7. `asyncMap` straight on a watched repository stream → `.unpaused.asyncMap(…)`; sources here read again on every resume, so a failing one loops.

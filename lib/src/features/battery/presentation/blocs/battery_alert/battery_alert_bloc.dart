@@ -86,6 +86,7 @@ final class BatteryAlertBloc extends Bloc<BatteryAlertEvent, BatteryAlertState> 
       _watchBattery
           .execute(null)
           .combineLatestWith(_watchPreferences.execute(null), (battery, preferences) => (battery, preferences))
+          .unpaused
           .asyncMap(
             (values) => _raiseAlerts(tracker, values.$1, values.$2),
           ),

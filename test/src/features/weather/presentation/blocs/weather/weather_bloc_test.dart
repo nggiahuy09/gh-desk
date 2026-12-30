@@ -1,16 +1,32 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
+import 'package:gh_deck/base/gateway/api/gd_api_client.dart';
+import 'package:gh_deck/base/gateway/cache/gd_cache_store.dart';
+import 'package:gh_deck/base/gateway/database/gd_database.dart';
+import 'package:gh_deck/di/di.dart';
+import 'package:gh_deck/src/features/clock/domain/repositories/clock_repo.dart';
+import 'package:gh_deck/src/features/weather/data/datasources/local/weather_local_datasrc.dart';
+import 'package:gh_deck/src/features/weather/data/datasources/local/weather_settings_local_datasrc.dart';
+import 'package:gh_deck/src/features/weather/data/datasources/remote/weather_remote_datasrc.dart';
+import 'package:gh_deck/src/features/weather/data/repositories/weather_repo_impl.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/air_quality_entity.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/current_weather_entity.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/weather_condition_enum.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/weather_preferences_entity.dart';
 import 'package:gh_deck/src/features/weather/domain/entities/weather_temperature_unit_enum.dart';
+import 'package:gh_deck/src/features/weather/domain/repositories/weather_repo.dart';
 import 'package:gh_deck/src/features/weather/presentation/blocs/weather/weather_bloc.dart';
+import 'package:gh_deck/src/shared/location/data/datasources/local/location_local_datasrc.dart';
+import 'package:gh_deck/src/shared/location/data/datasources/location_platform_datasrc.dart';
+import 'package:gh_deck/src/shared/location/data/repositories/location_repo_impl.dart';
 import 'package:gh_deck/src/shared/location/domain/entities/location_entity.dart';
+import 'package:gh_deck/src/shared/location/domain/repositories/location_repo.dart';
 import 'package:logging/logging.dart';
 
 import '../../../../../../helpers/fake_clock_repo.dart';
+import '../../../../../../helpers/fake_geolocator.dart';
 import '../../../../../../helpers/fake_weather_repo.dart';
 import '../../../../../../helpers/log_capture.dart';
 
@@ -66,6 +82,29 @@ void main() {
 
     expect(bloc.state, WeatherLoadedState(airQuality: designAirQuality, location: designLocation, weather: designWeather));
     expect(weather.places, [(21.03, 105.85)]);
+  });
+
+  // Drift runs a failed query again each time a paused listener resumes, which once made this loop until memory ran out.
+  test('a database that cannot be opened shows an error once, not in a loop', () async {
+    final records = captureLogs();
+    await getIt.reset();
+    final database = GDDatabase(NativeDatabase.memory(setup: (_) => throw StateError('cannot open')));
+    addTearDown(database.close);
+    getIt
+      ..registerSingleton<ClockRepository>(clock)
+      ..registerSingleton(LocationLocalDatasource(database.settingsDao))
+      ..registerSingleton(LocationPlatformDatasource(FakeGeolocator()))
+      ..registerSingleton<LocationRepository>(LocationRepositoryImpl())
+      ..registerSingleton(WeatherLocalDatasource(GDCacheStore(database.cacheItemsDao, () => designNow)))
+      ..registerSingleton(WeatherSettingsLocalDatasource(database.settingsDao))
+      ..registerSingleton(WeatherRemoteDatasource(GDApiClient.create()))
+      ..registerSingleton<WeatherRepository>(WeatherRepositoryImpl());
+
+    final bloc = await _openBloc();
+    await pumpEventQueue(times: 200);
+
+    expect(bloc.state, const WeatherLoadErrorState(reason: WeatherErrorReason.unavailable));
+    expect(_weatherLogs(records).where((log) => log.$1 == Level.SEVERE), hasLength(1));
   });
 
   test('failed air quality only leaves the AQI out, and is not logged', () async {

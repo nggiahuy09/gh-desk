@@ -57,6 +57,7 @@ final class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
         .execute(ClockPrecision.quarterHour)
         .combineLatestWith(_watchPreferences.execute(null), (tick, preferences) => (tick, preferences))
         .combineLatestWith(_watchCity.execute(null), (trigger, _) => trigger)
+        .unpaused
         .asyncMap(_stateAfterTrigger),
     onData: (state) => state,
   );
