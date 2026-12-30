@@ -55,10 +55,19 @@ void main() {
     expect(_isFilled(tester), isTrue);
     expect(tester.getSemantics(_button), containsSemantics(label: 'Hotspot', isButton: true, hasToggledState: true, isToggled: true));
 
+    // One slow read does not make it look off.
     hotspot.sendRead(Left(GDUnknownException(_error, StackTrace.empty)));
     await tester.pumpAndSettle();
-    expect(_isFilled(tester), isFalse);
+    expect(_isFilled(tester), isTrue);
   });
+
+  testWidgets('off Android the button is disabled and the hotspot is never read', (tester) async {
+    await _pumpHome(tester);
+
+    expect(find.byType(HomeHotspotActionWidget), findsNothing);
+    expect(tester.widget<ButtonStyleButton>(find.ancestor(of: find.text('Hotspot'), matching: find.bySubtype<ButtonStyleButton>())).onPressed, isNull);
+    expect(hotspot.isWatched, isFalse);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a tap switches to the other state, and taps meanwhile do nothing', (tester) async {
     await _pumpHome(tester);

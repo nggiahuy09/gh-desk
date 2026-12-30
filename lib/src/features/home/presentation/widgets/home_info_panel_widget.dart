@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -76,7 +77,12 @@ final class HomeInfoPanelWidget extends StatelessWidget {
         Row(
           spacing: gap,
           children: [
-            const Expanded(child: HomeHotspotActionWidget()),
+            Expanded(
+              // Only Android can switch the hotspot; elsewhere the button stays disabled and HotspotBloc, created on first use, never starts.
+              child: defaultTargetPlatform == TargetPlatform.android
+                  ? const HomeHotspotActionWidget()
+                  : HomeQuickActionWidget(icon: RemixIcons.wifi_line, label: strings.homeHotspotAction),
+            ),
             Expanded(
               child: HomeQuickActionWidget(icon: RemixIcons.apps_line, label: strings.homeAppsAction),
             ),

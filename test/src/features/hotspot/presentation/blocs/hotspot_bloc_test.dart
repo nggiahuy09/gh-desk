@@ -24,14 +24,19 @@ void main() {
     expect(bloc.state, const HotspotChangedState(isEnabled: true));
   });
 
-  test('a failed read makes the state unknown, and only the first of a run is logged', () async {
+  test('failed reads keep the last state until the third in a row, and only the first of a run is logged', () async {
     final logs = captureLogs();
     final (:bloc, :hotspot) = _start();
     await pumpEventQueue();
 
     hotspot
+      ..sendRead(const Right(true))
       ..sendRead(Left(GDUnknownException(_error, StackTrace.empty)))
       ..sendRead(Left(GDUnknownException(_error, StackTrace.empty)));
+    await pumpEventQueue();
+    expect(bloc.state, const HotspotChangedState(isEnabled: true));
+
+    hotspot.sendRead(Left(GDUnknownException(_error, StackTrace.empty)));
     await pumpEventQueue();
     expect(bloc.state, const HotspotChangedState());
     expect(_severe(logs), ['Hotspot state read failed']);
@@ -40,6 +45,7 @@ void main() {
       ..sendRead(const Right(true))
       ..sendRead(Left(GDUnknownException(_error, StackTrace.empty)));
     await pumpEventQueue();
+    expect(bloc.state, const HotspotChangedState(isEnabled: true));
     expect(_severe(logs), hasLength(2));
   });
 

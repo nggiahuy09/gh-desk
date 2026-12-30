@@ -18,7 +18,7 @@ final class HotspotPlatformDatasource {
     'phoneLocked' => GDHotspotPhoneLockedException(error, stackTrace),
     'switchLocked' => GDHotspotSwitchLockedException(error, stackTrace),
     'unavailable' => GDHotspotUnavailableException(error, stackTrace),
-    'busy' || 'notChanged' || 'stateUnknown' => GDHotspotNotChangedException(error, stackTrace),
+    'busy' || 'notChanged' || 'pageTimeout' || 'serviceNotRunning' || 'stateUnknown' => GDHotspotNotChangedException(error, stackTrace),
     _ => null,
   };
 

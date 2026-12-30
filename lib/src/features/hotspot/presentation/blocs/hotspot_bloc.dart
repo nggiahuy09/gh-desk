@@ -27,8 +27,11 @@ final class HotspotBloc extends Bloc<HotspotEvent, HotspotState> {
 
   static final _log = Logger('Hotspot');
 
+  // One slow read says nothing about the hotspot, so the last state stays until this many reads in a row have failed.
+  static const _maxFailedReads = 3;
+
   // Only the first failure of a run is logged: a failed read is tried again every few seconds.
-  bool _isReadFailing = false;
+  int _failedReads = 0;
   // Reads go on during a switch and must not end the switching state.
   bool _isSwitching = false;
 
@@ -36,9 +39,9 @@ final class HotspotBloc extends Bloc<HotspotEvent, HotspotState> {
     _watchEnabled.execute(null),
     onData: (result) {
       final failure = result.getLeft().toNullable();
-      if (failure != null && !_isReadFailing) _log.severe('Hotspot state read failed', failure.error, failure.stackTrace);
-      _isReadFailing = failure != null;
-      final isEnabled = result.toNullable();
+      if (failure != null && _failedReads == 0) _log.severe('Hotspot state read failed', failure.error, failure.stackTrace);
+      _failedReads = failure == null ? 0 : _failedReads + 1;
+      final isEnabled = failure != null && _failedReads < _maxFailedReads ? state.isEnabled : result.toNullable();
       return _isSwitching ? HotspotSwitchingState(isEnabled: isEnabled) : HotspotChangedState(isEnabled: isEnabled);
     },
   );

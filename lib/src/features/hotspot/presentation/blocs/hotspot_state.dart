@@ -4,7 +4,7 @@ part of 'hotspot_bloc.dart';
 sealed class HotspotState with Equatable {
   const HotspotState({this.isEnabled});
 
-  // Null before the first read and while reading fails.
+  // Null before the first read and once several reads in a row have failed.
   final bool? isEnabled;
 
   @override
