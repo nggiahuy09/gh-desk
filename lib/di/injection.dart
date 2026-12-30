@@ -8,6 +8,7 @@ import '../base/gateway/foreground/gd_foreground_service.dart';
 import '../base/gateway/notification/gd_notification_service.dart';
 import '../base/gateway/platform/pigeon/app_settings_api.g.dart';
 import '../base/gateway/platform/pigeon/battery_api.g.dart';
+import '../base/gateway/platform/pigeon/hotspot_api.g.dart';
 import '../base/gateway/platform/pigeon/network_api.g.dart';
 import '../src/features/battery/data/datasources/local/battery_alert_settings_local_datasrc.dart';
 import '../src/features/battery/data/datasources/platform/battery_alert_notification_datasrc.dart';
@@ -20,6 +21,9 @@ import '../src/features/battery/domain/repositories/battery_repo.dart';
 import '../src/features/clock/data/datasources/clock_ticker_datasrc.dart';
 import '../src/features/clock/data/repositories/clock_repo_impl.dart';
 import '../src/features/clock/domain/repositories/clock_repo.dart';
+import '../src/features/hotspot/data/datasources/hotspot_platform_datasrc.dart';
+import '../src/features/hotspot/data/repositories/hotspot_repo_impl.dart';
+import '../src/features/hotspot/domain/repositories/hotspot_repo.dart';
 import '../src/features/network/data/datasources/network_platform_datasrc.dart';
 import '../src/features/network/data/repositories/network_repo_impl.dart';
 import '../src/features/network/domain/repositories/network_repo.dart';
@@ -50,6 +54,7 @@ import '../src/shared/location/data/datasources/local/location_local_datasrc.dar
 import '../src/shared/location/data/datasources/location_platform_datasrc.dart';
 import '../src/shared/location/data/repositories/location_repo_impl.dart';
 import '../src/shared/location/domain/repositories/location_repo.dart';
+import '../src/shared/permissions/data/datasources/hotspot_control_permission_platform_datasrc.dart';
 import '../src/shared/permissions/data/datasources/location_permission_platform_datasrc.dart';
 import '../src/shared/permissions/data/datasources/notification_permission_platform_datasrc.dart';
 import '../src/shared/permissions/data/datasources/permission_platform_datasrc.dart';
@@ -80,6 +85,7 @@ abstract final class GDInjection {
         () => PermissionPlatformDatasources({
           PermissionKind.location: LocationPermissionPlatformDatasource(GeolocatorPlatform.instance),
           PermissionKind.postNotifications: NotificationPermissionPlatformDatasource(AppSettingsApi(), getIt.get<GDNotificationService>()),
+          PermissionKind.hotspotControl: HotspotControlPermissionPlatformDatasource(HotspotApi()),
         }),
       )
       ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new)
@@ -99,6 +105,8 @@ abstract final class GDInjection {
       ..registerLazySingleton<BatteryAlertRepository>(BatteryAlertRepositoryImpl.new)
       ..registerLazySingleton(() => NetworkPlatformDatasource(NetworkApi()))
       ..registerLazySingleton<NetworkRepository>(NetworkRepositoryImpl.new)
+      ..registerLazySingleton(() => HotspotPlatformDatasource(HotspotApi()))
+      ..registerLazySingleton<HotspotRepository>(HotspotRepositoryImpl.new)
       ..registerLazySingleton(KeepAlivePlatformDatasource.new)
       ..registerLazySingleton<KeepAliveRepository>(KeepAliveRepositoryImpl.new)
       ..registerLazySingleton(() => ReminderForegroundDatasource(GDForegroundService().watchMessages()))
