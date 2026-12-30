@@ -72,3 +72,43 @@ final class GDUsageAccessException extends GDException {
   @override
   String getMessage(GDLocalizations strings) => strings.appUsageAccessError;
 }
+
+// Switching the hotspot needs the app's accessibility service, which the user has not switched on or Android has switched off.
+final class GDHotspotAccessException extends GDException {
+  const GDHotspotAccessException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appHotspotAccessError;
+}
+
+// The hotspot did not change, or Android did not say whether it is on; trying again can work.
+final class GDHotspotNotChangedException extends GDException {
+  const GDHotspotNotChangedException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appHotspotNotChangedError;
+}
+
+// System Settings, where the hotspot is switched, cannot open over the phone's lock screen.
+final class GDHotspotPhoneLockedException extends GDException {
+  const GDHotspotPhoneLockedException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appHotspotPhoneLockedError;
+}
+
+// System Settings has disabled the hotspot switch, as Android 16 and older do with Data Saver on.
+final class GDHotspotSwitchLockedException extends GDException {
+  const GDHotspotSwitchLockedException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appHotspotSwitchLockedError;
+}
+
+// The phone has no hotspot page the app can use.
+final class GDHotspotUnavailableException extends GDException {
+  const GDHotspotUnavailableException(Object super.error, StackTrace super.stackTrace);
+
+  @override
+  String getMessage(GDLocalizations strings) => strings.appHotspotUnavailableError;
+}
