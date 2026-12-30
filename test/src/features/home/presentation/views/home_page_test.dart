@@ -14,6 +14,7 @@ import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
+import '../../../../../helpers/fake_hotspot_repo.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/fake_network_repo.dart';
 import '../../../../../helpers/fake_reminder_repo.dart';
@@ -31,6 +32,7 @@ void main() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     clock = FakeClockRepository();
     registerClockRepository(clock);
+    registerHotspotRepository();
     registerNetworkRepository();
     registerReminderRepository();
     registerWeatherRepositories();
@@ -155,10 +157,9 @@ void main() {
     expect(find.byType(WaterCardWidget), findsNothing);
   });
 
-  testWidgets('the Settings quick action opens Settings; Hotspot and Apps do nothing yet', (tester) async {
+  testWidgets('the Settings quick action opens Settings; Apps does nothing yet', (tester) async {
     await _pumpHome(tester, const Locale('en'));
 
-    expect(_quickAction(tester, 'Hotspot').onPressed, isNull);
     expect(_quickAction(tester, 'Apps').onPressed, isNull);
 
     await tester.tap(find.text('Settings'));

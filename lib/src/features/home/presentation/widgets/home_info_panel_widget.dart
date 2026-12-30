@@ -12,6 +12,7 @@ import '../../../network/presentation/blocs/network_bloc.dart';
 import '../../../water/presentation/blocs/water_bloc.dart';
 import '../../../water/presentation/widgets/water_card_widget.dart';
 import '../home_preview_data.dart';
+import 'home_hotspot_action_widget.dart';
 import 'home_quick_action_widget.dart';
 import 'home_tile_widget.dart';
 
@@ -75,9 +76,7 @@ final class HomeInfoPanelWidget extends StatelessWidget {
         Row(
           spacing: gap,
           children: [
-            Expanded(
-              child: HomeQuickActionWidget(icon: RemixIcons.wifi_line, label: strings.homeHotspotAction),
-            ),
+            const Expanded(child: HomeHotspotActionWidget()),
             Expanded(
               child: HomeQuickActionWidget(icon: RemixIcons.apps_line, label: strings.homeAppsAction),
             ),
