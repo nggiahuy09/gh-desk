@@ -5,7 +5,8 @@ enum PermissionKind {
   notificationAccess(isRestrictedSetting: true, body: _notificationAccessBody, label: _notificationAccessLabel, title: _notificationAccessTitle),
   location(isRestrictedSetting: false, body: _locationBody, label: _locationLabel, title: _locationTitle),
   bluetooth(isRestrictedSetting: false, body: _bluetoothBody, label: _bluetoothLabel, title: _bluetoothTitle),
-  postNotifications(isRestrictedSetting: false, body: _postNotificationsBody, label: _postNotificationsLabel, title: _postNotificationsTitle);
+  postNotifications(isRestrictedSetting: false, body: _postNotificationsBody, label: _postNotificationsLabel, title: _postNotificationsTitle),
+  hotspotControl(isRestrictedSetting: true, body: _hotspotControlBody, label: _hotspotControlLabel, title: _hotspotControlTitle);
 
   const PermissionKind({required this.isRestrictedSetting, required this.body, required this.label, required this.title});
 
@@ -39,3 +40,9 @@ String _postNotificationsBody(GDLocalizations strings) => strings.permissionPost
 String _postNotificationsLabel(GDLocalizations strings) => strings.permissionPostNotificationsLabel;
 
 String _postNotificationsTitle(GDLocalizations strings) => strings.permissionPostNotificationsTitle;
+
+String _hotspotControlBody(GDLocalizations strings) => strings.permissionHotspotControlBody;
+
+String _hotspotControlLabel(GDLocalizations strings) => strings.permissionHotspotControlLabel;
+
+String _hotspotControlTitle(GDLocalizations strings) => strings.permissionHotspotControlTitle;

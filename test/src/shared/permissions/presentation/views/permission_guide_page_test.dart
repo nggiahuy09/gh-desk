@@ -12,6 +12,7 @@ import 'package:gh_deck/src/shared/permissions/presentation/views/permission_gui
 import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
+import '../../../../../helpers/fake_hotspot_repo.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/fake_network_repo.dart';
 import '../../../../../helpers/fake_permission_repo.dart';
@@ -29,6 +30,7 @@ void main() {
     // Leaving the guide lands on the shell, which reads the modules and shows the clock.
     registerFeatureModules(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
+    registerHotspotRepository();
     registerNetworkRepository();
     registerReminderRepository();
     registerWaterRepository();

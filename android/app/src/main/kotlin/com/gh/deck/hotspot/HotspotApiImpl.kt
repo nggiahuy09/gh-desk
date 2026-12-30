@@ -67,7 +67,7 @@ class HotspotApiImpl(private val context: Context) : HotspotApi {
         val service = HotspotAccessibilityService.current
         when {
             service != null -> onService(service)
-            SystemClock.elapsedRealtime() >= deadline -> finish(failure("accessDenied", "The accessibility service is not running"))
+            SystemClock.elapsedRealtime() >= deadline -> finish(failure("serviceNotRunning", "The accessibility service is on but has not started"))
             else -> handler.postDelayed({ whenServiceRuns(deadline, finish, onService) }, POLL_MILLIS)
         }
     }
@@ -100,7 +100,7 @@ class HotspotApiImpl(private val context: Context) : HotspotApi {
             SystemClock.elapsedRealtime() < deadline -> handler.postDelayed({ tapWhenReady(isEnabled, settingsPackage, deadline, finish) }, POLL_MILLIS)
             tap == SwitchTap.ALREADY_SET -> waitForState(isEnabled, deadlineIn(SWITCH_TIMEOUT_MILLIS), finish)
             tap == SwitchTap.LOCKED -> finish(failure("switchLocked", "Settings does not let the hotspot be switched now"))
-            else -> finish(failure("unavailable", "No hotspot switch was found"))
+            else -> finish(failure("pageTimeout", "No hotspot switch showed in time"))
         }
     }
 

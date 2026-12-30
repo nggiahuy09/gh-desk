@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'helpers/fake_battery_repo.dart';
 import 'helpers/fake_clock_repo.dart';
 import 'helpers/fake_feature_registry.dart';
+import 'helpers/fake_hotspot_repo.dart';
 import 'helpers/fake_locale_repo.dart';
 import 'helpers/fake_network_repo.dart';
 import 'helpers/fake_reminder_repo.dart';
@@ -25,6 +26,7 @@ void main() {
   setUp(() {
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
+    registerHotspotRepository();
     registerNetworkRepository();
     registerReminderRepository();
     registerWaterRepository();

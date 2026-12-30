@@ -42,6 +42,22 @@ void main() {
     expect(exception.getMessage(lookupGDLocalizations(const Locale('vi'))), 'Hãy cho phép truy cập dữ liệu sử dụng trong cài đặt điện thoại để xem dung lượng di động.');
   });
 
+  test('hotspot failures show their own message in en and vi', () {
+    final en = lookupGDLocalizations(const Locale('en'));
+    final vi = lookupGDLocalizations(const Locale('vi'));
+
+    expect(GDHotspotAccessException(error, StackTrace.empty).getMessage(en), "Switch on GH Deck in the phone's Accessibility settings to use the hotspot button.");
+    expect(GDHotspotAccessException(error, StackTrace.empty).getMessage(vi), 'Hãy bật GH Deck trong Hỗ trợ tiếp cận của điện thoại để dùng nút điểm phát.');
+    expect(GDHotspotNotChangedException(error, StackTrace.empty).getMessage(en), "The hotspot didn't change. Please try again.");
+    expect(GDHotspotNotChangedException(error, StackTrace.empty).getMessage(vi), 'Điểm phát chưa thay đổi. Vui lòng thử lại.');
+    expect(GDHotspotPhoneLockedException(error, StackTrace.empty).getMessage(en), 'Unlock the phone, then try again.');
+    expect(GDHotspotPhoneLockedException(error, StackTrace.empty).getMessage(vi), 'Hãy mở khóa điện thoại rồi thử lại.');
+    expect(GDHotspotSwitchLockedException(error, StackTrace.empty).getMessage(en), "The phone won't let the hotspot be switched right now. If Data Saver is on, turn it off.");
+    expect(GDHotspotSwitchLockedException(error, StackTrace.empty).getMessage(vi), 'Điện thoại đang không cho đổi điểm phát. Nếu Trình tiết kiệm dữ liệu đang bật, hãy tắt đi.');
+    expect(GDHotspotUnavailableException(error, StackTrace.empty).getMessage(en), "GH Deck can't switch the hotspot on this phone.");
+    expect(GDHotspotUnavailableException(error, StackTrace.empty).getMessage(vi), 'GH Deck không đổi được điểm phát trên máy này.');
+  });
+
   test('failures of different kinds with the same error are not equal', () {
     expect(GDNetworkException(error, StackTrace.empty), isNot(GDServerException(error, StackTrace.empty)));
   });

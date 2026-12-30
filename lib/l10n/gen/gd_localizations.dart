@@ -140,6 +140,36 @@ abstract class GDLocalizations {
   /// **'Allow usage access in the phone settings to see mobile data.'**
   String get appUsageAccessError;
 
+  /// Shown when the hotspot cannot be switched because the app's accessibility service is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch on GH Deck in the phone\'s Accessibility settings to use the hotspot button.'**
+  String get appHotspotAccessError;
+
+  /// Shown when the hotspot stayed as it was after the app tried to switch it.
+  ///
+  /// In en, this message translates to:
+  /// **'The hotspot didn\'t change. Please try again.'**
+  String get appHotspotNotChangedError;
+
+  /// Shown when the hotspot cannot be switched because the phone is locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the phone, then try again.'**
+  String get appHotspotPhoneLockedError;
+
+  /// Shown when system Settings has disabled its hotspot switch, usually because Data Saver is on. Data Saver is named as Android names it.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone won\'t let the hotspot be switched right now. If Data Saver is on, turn it off.'**
+  String get appHotspotSwitchLockedError;
+
+  /// Shown when the phone has no hotspot page the app can use.
+  ///
+  /// In en, this message translates to:
+  /// **'GH Deck can\'t switch the hotspot on this phone.'**
+  String get appHotspotUnavailableError;
+
   /// An amount of data below 1 GB, e.g. 350 MB; the number is already formatted. The unit is not translated.
   ///
   /// In en, this message translates to:
@@ -709,6 +739,24 @@ abstract class GDLocalizations {
   /// In en, this message translates to:
   /// **'Reminders show as notifications when the screen is off or another app is open.'**
   String get permissionPostNotificationsBody;
+
+  /// Name of the app's accessibility service, exactly as Android lists it in Settings › Accessibility (hotspot_accessibility_label in strings.xml).
+  ///
+  /// In en, this message translates to:
+  /// **'GH Deck hotspot switch'**
+  String get permissionHotspotControlLabel;
+
+  /// Heading of the steps to switch on the accessibility service that taps the hotspot switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GH Deck switch the hotspot'**
+  String get permissionHotspotControlTitle;
+
+  /// Why GH Deck needs its accessibility service.
+  ///
+  /// In en, this message translates to:
+  /// **'Android lets no app switch the hotspot directly, so GH Deck opens its page in Settings, taps the switch and comes back. It is used for nothing else.'**
+  String get permissionHotspotControlBody;
 
   /// Top-left button on the permission steps screen; goes back without granting.
   ///
