@@ -51,12 +51,14 @@ final class GDDatabase extends _$GDDatabase {
     await migrator.createTable(schema.cacheItems);
   }
 
+  static final OnUpgrade _upgrade = stepByStep(from1To2: _from1To2, from2To3: _from2To3);
+
   static final _log = Logger('Database');
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (migrator) => migrator.createAll(),
-    onUpgrade: stepByStep(from1To2: _from1To2, from2To3: _from2To3),
+    onCreate: (migrator) => _migrate(migrator, schemaVersion),
+    onUpgrade: (migrator, _, to) => _migrate(migrator, to),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       _log.info('Database opened at v${details.versionNow} (was ${details.versionBefore ?? 'new'})');
@@ -65,6 +67,26 @@ final class GDDatabase extends _$GDDatabase {
 
   @override
   int get schemaVersion => 3;
+
+  // All or nothing, version included. Drift alone runs each statement by itself and stores the version last,
+  // so an app killed in between would leave a file that no later start can open.
+  Future<void> _migrate(Migrator migrator, int to) => transaction(() async {
+    // A write that changes nothing takes the write lock, waiting for the other engine, which may have migrated the file since drift read the version.
+    await customStatement('PRAGMA application_id = 0');
+    final from = (await customSelect('PRAGMA user_version').getSingle()).read<int>('user_version');
+    if (from == to) return;
+
+    if (from == 0) {
+      // Left by an app killed while creating the file, before this was one transaction. Nothing was ever stored in it.
+      for (final entity in allSchemaEntities.toList().reversed) {
+        await migrator.drop(entity);
+      }
+      await migrator.createAll();
+    } else {
+      await _upgrade(migrator, from, to);
+    }
+    await customStatement('PRAGMA user_version = $to');
+  });
 
   // For a transaction that reads before it writes. The no-op write takes the write lock first, waiting for the other engine;
   // without it, SQLite fails the later write at once with "database is locked" if the other engine wrote after the read.
