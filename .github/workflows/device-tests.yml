@@ -85,6 +85,7 @@ jobs:
           arch: x86_64
           # The network run needs usage access, which Android keeps when the test installs over this build.
           # The battery run fakes the battery (USB, not charging, 42%, 41.5°C, overheat) and checks BatteryApi maps each value.
+          # The kiosk run makes GH Deck the launcher first, which Android also keeps when the test installs over the build.
           # Each line runs in its own shell, so a failed run lists its failed tests on the same line.
           script: |
             flutter test integration_test -d emulator-5554 --file-reporter "json:$RUNNER_TEMP/device.json" || { dart run tool/test_summary.dart "$RUNNER_TEMP/device.json"; exit 1; }
@@ -99,3 +100,6 @@ jobs:
             adb shell dumpsys battery set status 4
             flutter test integration_test/pigeon/battery_api_test.dart -d emulator-5554 --dart-define=GD_BATTERY_FIXTURE=true --file-reporter "json:$RUNNER_TEMP/battery.json" || { dart run tool/test_summary.dart "$RUNNER_TEMP/battery.json"; exit 1; }
             adb shell dumpsys battery reset
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            adb shell cmd role add-role-holder android.app.role.HOME com.gh.deck
+            flutter test integration_test/pigeon/kiosk_api_test.dart -d emulator-5554 --dart-define=GD_DEFAULT_LAUNCHER=true --file-reporter "json:$RUNNER_TEMP/kiosk.json" || { dart run tool/test_summary.dart "$RUNNER_TEMP/kiosk.json"; exit 1; }
