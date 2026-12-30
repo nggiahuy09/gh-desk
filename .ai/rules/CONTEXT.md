@@ -198,6 +198,16 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - The Home network tile (`_NetworkTile` in `home_info_panel_widget.dart`) shows the download speed, the upload speed in its top right corner, and today's and this month's mobile data below. Until a part is known it shows `--` or says it is reading; missing usage access or a failed read says so in the caption. Amounts go through `GDFormatters.dataSize`, in the 1024-based units Android Settings uses.
 - Tests register `FakeNetworkRepository` with `registerNetworkRepository()` (`test/helpers/fake_network_repo.dart`): 48.2 Mb/s down, 4.1 Mb/s up, 1.4 GB today and 38 GB this month until the test sends something else.
 
+## Hotspot
+
+- `HotspotRepository` (`lib/src/features/hotspot/`) reads and switches the Wi-Fi hotspot over `HotspotApi` through `HotspotPlatformDatasource`.
+- `watchEnabled()` reads the state at once, every 3 s while the app shows and each time it shows again, because the hotspot can also be switched outside the app, for example from Quick Settings. It sends every read, changed or not, so a listener that has set its own state after a switch is put right by the next read.
+- `setEnabled()` sends each code of `HotspotApi` as its own failure: `GDHotspotAccessException` (the accessibility service is off), `GDHotspotPhoneLockedException`, `GDHotspotSwitchLockedException` (Data Saver) and `GDHotspotUnavailableException`; `busy`, `notChanged` and `stateUnknown` are all `GDHotspotNotChangedException`, since the user can only try again. A reply that never comes ends after 40 s, longer than all the timeouts on the Kotlin side together.
+- `HotspotBloc` holds the last state read, null while it is unknown. `HotspotSwitchEvent` shows `HotspotSwitchingState` until the switch is over and ignores further ones meanwhile. Missing access becomes `HotspotAccessMissingState`; any other failure becomes `HotspotSwitchErrorState` with its message.
+- The Home button (`HomeHotspotActionWidget`) is filled while the hotspot is on. Without access it opens the permission guide for `PermissionKind.hotspotControl`; other failures show in a snack bar. After a grant the user taps the button again: switching at once opened Settings while it was still closing, and on a slow emulator that ran out of time.
+- The guide names the service as Android lists it, so `permissionHotspotControlLabel` in the ARB files and `hotspot_accessibility_label` in `strings.xml` must stay the same in each language.
+- Tests register `FakeHotspotRepository` with `registerHotspotRepository()` (`test/helpers/fake_hotspot_repo.dart`): off until the test sends a read, and a switch waits for `finishSwitch()`.
+
 ## Plan Path Mapping
 
 The task plan was written before this layout. Read its paths as:
