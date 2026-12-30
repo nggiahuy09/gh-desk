@@ -37,6 +37,22 @@ final class _ManualBatteryRepository extends BatteryRepository {
   Stream<Either<GDException, BatteryEntity>> watchBattery() => _readings.stream;
 }
 
+// Fails on listen and again each time a paused listener resumes, as a failed drift query does and as the battery poller reads.
+final class _FailingBatteryRepository extends BatteryRepository {
+  int readCount = 0;
+
+  void _fail(MultiStreamController<Either<GDException, BatteryEntity>> controller) {
+    // Enough to show a loop without hanging the test.
+    if (++readCount <= 10) controller.add(Left(GDUnknownException(StateError('channel-error'), StackTrace.empty)));
+  }
+
+  @override
+  Stream<Either<GDException, BatteryEntity>> watchBattery() => Stream.multi((controller) {
+    controller.onResume = () => _fail(controller);
+    _fail(controller);
+  });
+}
+
 void main() {
   late _ManualBatteryRepository battery;
   late FakeBatteryAlertRepository alerts;
@@ -171,6 +187,17 @@ void main() {
     await pumpEventQueue();
 
     expect(alerts.shown, [(BatteryAlert.hot, _hot)]);
+  });
+
+  test('a source that fails again on every resume is not read in a loop', () async {
+    final failing = _FailingBatteryRepository();
+    await getIt.unregister<BatteryRepository>();
+    getIt.registerSingleton<BatteryRepository>(failing);
+
+    await _openBloc();
+    await pumpEventQueue(times: 100);
+
+    expect(failing.readCount, 1);
   });
 }
 
