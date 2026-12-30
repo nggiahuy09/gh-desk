@@ -21,7 +21,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import java.lang.ref.WeakReference
 
 class MainActivity : FlutterActivity() {
-    // Started by the Home button, not opened as a normal app.
+    // Started or last reached by the Home button, not only opened as a normal app.
     private val isHome get() = intent.hasCategory(Intent.CATEGORY_HOME)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +31,14 @@ class MainActivity : FlutterActivity() {
         current.get()?.takeUnless { it.isDestroyed }?.finishAndRemoveTask()
         current = WeakReference(this)
         if (isHome) setFrameworkHandlesBack(true)
+    }
+
+    // Home pressed with the app already on top lands here, not in onCreate; from then on it is the launcher's screen too.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (!intent.hasCategory(Intent.CATEGORY_HOME)) return
+        setIntent(intent)
+        setFrameworkHandlesBack(true)
     }
 
     // Back at the launcher's root has nowhere to go: Android would close the activity and start it again. So Flutter always gets it, then popSystemNavigator().
