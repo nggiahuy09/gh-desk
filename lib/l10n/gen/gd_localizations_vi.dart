@@ -33,6 +33,21 @@ class GDLocalizationsVi extends GDLocalizations {
   String get appUsageAccessError => 'Hãy cho phép truy cập dữ liệu sử dụng trong cài đặt điện thoại để xem dung lượng di động.';
 
   @override
+  String get appHotspotAccessError => 'Hãy bật GH Deck trong Hỗ trợ tiếp cận của điện thoại để dùng nút điểm phát.';
+
+  @override
+  String get appHotspotNotChangedError => 'Điểm phát chưa thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get appHotspotPhoneLockedError => 'Hãy mở khóa điện thoại rồi thử lại.';
+
+  @override
+  String get appHotspotSwitchLockedError => 'Điện thoại đang không cho đổi điểm phát. Nếu Trình tiết kiệm dữ liệu đang bật, hãy tắt đi.';
+
+  @override
+  String get appHotspotUnavailableError => 'GH Deck không đổi được điểm phát trên máy này.';
+
+  @override
   String appDataMegabytes(String amount) {
     return '$amount MB';
   }
@@ -394,6 +409,16 @@ class GDLocalizationsVi extends GDLocalizations {
 
   @override
   String get permissionPostNotificationsBody => 'Lời nhắc hiện thành thông báo khi màn hình tắt hoặc bạn đang mở app khác.';
+
+  @override
+  String get permissionHotspotControlLabel => 'Công tắc điểm phát của GH Deck';
+
+  @override
+  String get permissionHotspotControlTitle => 'Cho GH Deck bật tắt điểm phát';
+
+  @override
+  String get permissionHotspotControlBody =>
+      'Android không cho app tự bật điểm phát, nên GH Deck mở trang điểm phát trong Cài đặt, bấm công tắc rồi quay lại. Quyền này không dùng cho việc nào khác.';
 
   @override
   String get permissionGuideBackAction => 'Quay lại';

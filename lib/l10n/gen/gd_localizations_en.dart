@@ -33,6 +33,21 @@ class GDLocalizationsEn extends GDLocalizations {
   String get appUsageAccessError => 'Allow usage access in the phone settings to see mobile data.';
 
   @override
+  String get appHotspotAccessError => 'Switch on GH Deck in the phone\'s Accessibility settings to use the hotspot button.';
+
+  @override
+  String get appHotspotNotChangedError => 'The hotspot didn\'t change. Please try again.';
+
+  @override
+  String get appHotspotPhoneLockedError => 'Unlock the phone, then try again.';
+
+  @override
+  String get appHotspotSwitchLockedError => 'The phone won\'t let the hotspot be switched right now. If Data Saver is on, turn it off.';
+
+  @override
+  String get appHotspotUnavailableError => 'GH Deck can\'t switch the hotspot on this phone.';
+
+  @override
   String appDataMegabytes(String amount) {
     return '$amount MB';
   }
@@ -394,6 +409,16 @@ class GDLocalizationsEn extends GDLocalizations {
 
   @override
   String get permissionPostNotificationsBody => 'Reminders show as notifications when the screen is off or another app is open.';
+
+  @override
+  String get permissionHotspotControlLabel => 'GH Deck hotspot switch';
+
+  @override
+  String get permissionHotspotControlTitle => 'Let GH Deck switch the hotspot';
+
+  @override
+  String get permissionHotspotControlBody =>
+      'Android lets no app switch the hotspot directly, so GH Deck opens its page in Settings, taps the switch and comes back. It is used for nothing else.';
 
   @override
   String get permissionGuideBackAction => 'Back';

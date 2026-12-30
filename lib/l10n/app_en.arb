@@ -32,6 +32,26 @@
   "@appUsageAccessError": {
     "description": "Shown when the mobile data used is needed but Android's usage access permission is not granted."
   },
+  "appHotspotAccessError": "Switch on GH Deck in the phone's Accessibility settings to use the hotspot button.",
+  "@appHotspotAccessError": {
+    "description": "Shown when the hotspot cannot be switched because the app's accessibility service is off."
+  },
+  "appHotspotNotChangedError": "The hotspot didn't change. Please try again.",
+  "@appHotspotNotChangedError": {
+    "description": "Shown when the hotspot stayed as it was after the app tried to switch it."
+  },
+  "appHotspotPhoneLockedError": "Unlock the phone, then try again.",
+  "@appHotspotPhoneLockedError": {
+    "description": "Shown when the hotspot cannot be switched because the phone is locked."
+  },
+  "appHotspotSwitchLockedError": "The phone won't let the hotspot be switched right now. If Data Saver is on, turn it off.",
+  "@appHotspotSwitchLockedError": {
+    "description": "Shown when system Settings has disabled its hotspot switch, usually because Data Saver is on. Data Saver is named as Android names it."
+  },
+  "appHotspotUnavailableError": "GH Deck can't switch the hotspot on this phone.",
+  "@appHotspotUnavailableError": {
+    "description": "Shown when the phone has no hotspot page the app can use."
+  },
   "appDataMegabytes": "{amount}\u00a0MB",
   "@appDataMegabytes": {
     "description": "An amount of data below 1 GB, e.g. 350 MB; the number is already formatted. The unit is not translated.",
@@ -579,6 +599,18 @@
   "permissionPostNotificationsBody": "Reminders show as notifications when the screen is off or another app is open.",
   "@permissionPostNotificationsBody": {
     "description": "Why GH Deck needs the permission to show notifications."
+  },
+  "permissionHotspotControlLabel": "GH Deck hotspot switch",
+  "@permissionHotspotControlLabel": {
+    "description": "Name of the app's accessibility service, exactly as Android lists it in Settings › Accessibility (hotspot_accessibility_label in strings.xml)."
+  },
+  "permissionHotspotControlTitle": "Let GH Deck switch the hotspot",
+  "@permissionHotspotControlTitle": {
+    "description": "Heading of the steps to switch on the accessibility service that taps the hotspot switch."
+  },
+  "permissionHotspotControlBody": "Android lets no app switch the hotspot directly, so GH Deck opens its page in Settings, taps the switch and comes back. It is used for nothing else.",
+  "@permissionHotspotControlBody": {
+    "description": "Why GH Deck needs its accessibility service."
   },
   "permissionGuideBackAction": "Back",
   "@permissionGuideBackAction": {
