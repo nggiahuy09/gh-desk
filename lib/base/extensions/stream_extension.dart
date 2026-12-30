@@ -8,6 +8,10 @@ extension GDStreamExtension<A> on Stream<A> {
   // Follows only the stream made from the latest event; a new event cancels the one before.
   // Errors pass through; it ends when this stream and the latest inner one have ended.
   Stream<R> switchMap<R>(Stream<R> Function(A event) convert) => _SwitchMap<A, R>(this, convert).stream;
+
+  // Keeps this stream running while its listener is paused; events and errors wait for the listener to resume.
+  // For asyncMap, which pauses after every event, on a source that reads again when resumed: a drift query that failed would fail again at once, for ever.
+  Stream<A> get unpaused => _Unpaused<A>(this).stream;
 }
 
 final class _CombineLatest<A, B, R> {
@@ -120,4 +124,21 @@ final class _SwitchMap<A, R> {
   Future<void> _onCancel() async {
     await Future.wait([?_sourceSubscription?.cancel(), ?_innerSubscription?.cancel()]);
   }
+}
+
+final class _Unpaused<A> {
+  _Unpaused(this._source) {
+    _controller = StreamController<A>(onListen: _onListen, onCancel: _onCancel);
+  }
+
+  final Stream<A> _source;
+
+  late final StreamController<A> _controller;
+  StreamSubscription<A>? _subscription;
+
+  Stream<A> get stream => _controller.stream;
+
+  void _onListen() => _subscription = _source.listen(_controller.add, onError: _controller.addError, onDone: _controller.close);
+
+  Future<void> _onCancel() async => _subscription?.cancel();
 }

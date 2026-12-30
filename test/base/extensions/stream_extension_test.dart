@@ -67,6 +67,39 @@ void main() {
     expect(cancelled, 2);
   });
 
+  test('unpaused keeps the source running while its listener is paused, and holds every event back', () async {
+    final received = <int>[];
+    final subscription = numbers.stream.unpaused.listen(received.add);
+    numbers.add(1);
+    await pumpEventQueue();
+
+    subscription.pause();
+    numbers
+      ..add(2)
+      ..add(3);
+    await pumpEventQueue();
+    expect(numbers.isPaused, isFalse);
+    expect(received, [1]);
+
+    subscription.resume();
+    await pumpEventQueue();
+    expect(received, [1, 2, 3]);
+
+    await subscription.cancel();
+    expect(numbers.hasListener, isFalse);
+  });
+
+  test('unpaused passes errors and the end through', () async {
+    final emitted = expectLater(numbers.stream.unpaused, emitsInOrder([emitsError(isStateError), 1, emitsDone]));
+
+    numbers
+      ..addError(StateError('boom'))
+      ..add(1);
+    await numbers.close();
+
+    await emitted;
+  });
+
   group('switchMap', () {
     late Map<int, StreamController<String>> inners;
 
