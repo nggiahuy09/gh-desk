@@ -13,6 +13,7 @@ import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/fake_battery_repo.dart';
 import '../../../../../helpers/fake_clock_repo.dart';
 import '../../../../../helpers/fake_feature_registry.dart';
+import '../../../../../helpers/fake_hotspot_repo.dart';
 import '../../../../../helpers/fake_locale_repo.dart';
 import '../../../../../helpers/fake_network_repo.dart';
 import '../../../../../helpers/fake_reminder_repo.dart';
@@ -33,6 +34,7 @@ void main() {
     registerLocaleRepository(FakeLocaleRepository());
     registerFeatureRegistry(const [], FakeFeatureRegistryRepository());
     registerClockRepository();
+    registerHotspotRepository();
     registerNetworkRepository();
     registerReminderRepository();
     registerWaterRepository();
