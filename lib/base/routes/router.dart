@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:go_router/go_router.dart';
 
+import '../../src/features/apps/presentation/views/apps_page.dart';
 import '../../src/features/onboarding/presentation/views/keep_alive_page.dart';
 import '../../src/features/settings/presentation/views/settings_page.dart';
 import '../../src/features/shell/presentation/views/shell_page.dart';
@@ -11,6 +12,7 @@ import '../../src/shared/permissions/presentation/views/permission_guide_page.da
 
 abstract final class GDRoutes {
   static const home = '/';
+  static const apps = '/apps';
   static const settings = '/settings';
   static const keepAlive = '/settings/keep-alive';
   static const citySearch = '/settings/city';
@@ -28,6 +30,7 @@ GoRouter createRouter([String initialLocation = GDRoutes.home]) => GoRouter(
   initialLocation: initialLocation,
   routes: [
     GoRoute(path: GDRoutes.home, builder: (_, _) => const ShellPage()),
+    GoRoute(path: GDRoutes.apps, builder: (_, _) => const AppsPage()),
     GoRoute(path: GDRoutes.settings, builder: (_, _) => const SettingsPage()),
     GoRoute(
       path: GDRoutes.keepAlive,

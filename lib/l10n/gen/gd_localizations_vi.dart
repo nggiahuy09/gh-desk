@@ -282,6 +282,39 @@ class GDLocalizationsVi extends GDLocalizations {
   String get homeSettingsAction => 'Cài đặt';
 
   @override
+  String get appsBackAction => 'Home';
+
+  @override
+  String get appsTitle => 'Ứng dụng';
+
+  @override
+  String appsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ứng dụng',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsLoading => 'Đang đọc danh sách ứng dụng…';
+
+  @override
+  String get appsEmptyBody => 'Máy này không có ứng dụng nào khác.';
+
+  @override
+  String get appsLoadError => 'Không đọc được danh sách ứng dụng.';
+
+  @override
+  String get appsRetryAction => 'Thử lại';
+
+  @override
+  String appsOpenError(String app) {
+    return 'Không mở được $app. Có thể ứng dụng đã bị gỡ.';
+  }
+
+  @override
   String shellPageIndicatorLabel(int current, int total) {
     return 'Trang $current trên $total';
   }

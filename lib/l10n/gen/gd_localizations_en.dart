@@ -282,6 +282,40 @@ class GDLocalizationsEn extends GDLocalizations {
   String get homeSettingsAction => 'Settings';
 
   @override
+  String get appsBackAction => 'Home';
+
+  @override
+  String get appsTitle => 'Apps';
+
+  @override
+  String appsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsLoading => 'Reading your apps…';
+
+  @override
+  String get appsEmptyBody => 'No other apps on this phone.';
+
+  @override
+  String get appsLoadError => 'Can\'t read the apps on this phone.';
+
+  @override
+  String get appsRetryAction => 'Try again';
+
+  @override
+  String appsOpenError(String app) {
+    return 'Can\'t open $app. It may have been removed.';
+  }
+
+  @override
   String shellPageIndicatorLabel(int current, int total) {
     return 'Page $current of $total';
   }

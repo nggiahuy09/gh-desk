@@ -414,6 +414,48 @@
   "@homeSettingsAction": {
     "description": "Home quick action button that opens Settings."
   },
+  "appsBackAction": "Home",
+  "@appsBackAction": {
+    "description": "Apps screen: button that goes back to the Home page of GH Deck."
+  },
+  "appsTitle": "Apps",
+  "@appsTitle": {
+    "description": "Title of the screen that lists every app on the phone."
+  },
+  "appsCount": "{count, plural, =1{1 app} other{{count} apps}}",
+  "@appsCount": {
+    "description": "Apps screen: how many apps are listed, under the title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsLoading": "Reading your apps…",
+  "@appsLoading": {
+    "description": "Apps screen: shown for the moment before the list is read."
+  },
+  "appsEmptyBody": "No other apps on this phone.",
+  "@appsEmptyBody": {
+    "description": "Apps screen: shown when the phone has no app to list besides GH Deck."
+  },
+  "appsLoadError": "Can't read the apps on this phone.",
+  "@appsLoadError": {
+    "description": "Apps screen: shown above the Try again button when the list cannot be read."
+  },
+  "appsRetryAction": "Try again",
+  "@appsRetryAction": {
+    "description": "Apps screen: button that reads the list again after it failed."
+  },
+  "appsOpenError": "Can't open {app}. It may have been removed.",
+  "@appsOpenError": {
+    "description": "Apps screen: message shown briefly when the tapped app did not open.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "shellPageIndicatorLabel": "Page {current} of {total}",
   "@shellPageIndicatorLabel": {
     "description": "Screen-reader label of the dots at the bottom of the lock screen that show which swipeable page is open.",
