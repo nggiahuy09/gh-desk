@@ -7,9 +7,13 @@ import '../base/gateway/database/gd_database.dart';
 import '../base/gateway/foreground/gd_foreground_service.dart';
 import '../base/gateway/notification/gd_notification_service.dart';
 import '../base/gateway/platform/pigeon/app_settings_api.g.dart';
+import '../base/gateway/platform/pigeon/apps_api.g.dart';
 import '../base/gateway/platform/pigeon/battery_api.g.dart';
 import '../base/gateway/platform/pigeon/hotspot_api.g.dart';
 import '../base/gateway/platform/pigeon/network_api.g.dart';
+import '../src/features/apps/data/datasources/apps_platform_datasrc.dart';
+import '../src/features/apps/data/repositories/apps_repo_impl.dart';
+import '../src/features/apps/domain/repositories/apps_repo.dart';
 import '../src/features/battery/data/datasources/local/battery_alert_settings_local_datasrc.dart';
 import '../src/features/battery/data/datasources/platform/battery_alert_notification_datasrc.dart';
 import '../src/features/battery/data/datasources/platform/battery_platform_datasrc.dart';
@@ -107,6 +111,8 @@ abstract final class GDInjection {
       ..registerLazySingleton<NetworkRepository>(NetworkRepositoryImpl.new)
       ..registerLazySingleton(() => HotspotPlatformDatasource(HotspotApi()))
       ..registerLazySingleton<HotspotRepository>(HotspotRepositoryImpl.new)
+      ..registerLazySingleton(() => AppsPlatformDatasource(AppsApi()))
+      ..registerLazySingleton<AppsRepository>(AppsRepositoryImpl.new)
       ..registerLazySingleton(KeepAlivePlatformDatasource.new)
       ..registerLazySingleton<KeepAliveRepository>(KeepAliveRepositoryImpl.new)
       ..registerLazySingleton(() => ReminderForegroundDatasource(GDForegroundService().watchMessages()))

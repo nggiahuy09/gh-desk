@@ -2,12 +2,14 @@ package com.gh.deck
 
 import android.content.Intent
 import android.os.Bundle
+import com.gh.deck.apps.AppsApiImpl
 import com.gh.deck.battery.BatteryApiImpl
 import com.gh.deck.hotspot.HotspotApiImpl
 import com.gh.deck.keepalive.KeepAliveApiImpl
 import com.gh.deck.kiosk.KioskApiImpl
 import com.gh.deck.network.NetworkApiImpl
 import com.gh.deck.pigeon.AppSettingsApi
+import com.gh.deck.pigeon.AppsApi
 import com.gh.deck.pigeon.BatteryApi
 import com.gh.deck.pigeon.HotspotApi
 import com.gh.deck.pigeon.KeepAliveApi
@@ -56,6 +58,7 @@ class MainActivity : FlutterActivity() {
         HotspotApi.setUp(messenger, HotspotApiImpl(applicationContext))
         AppSettingsApi.setUp(messenger, AppSettingsApiImpl(applicationContext))
         KioskApi.setUp(messenger, KioskApiImpl(applicationContext))
+        AppsApi.setUp(messenger, AppsApiImpl(applicationContext))
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -67,6 +70,7 @@ class MainActivity : FlutterActivity() {
         HotspotApi.setUp(messenger, null)
         AppSettingsApi.setUp(messenger, null)
         KioskApi.setUp(messenger, null)
+        AppsApi.setUp(messenger, null)
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

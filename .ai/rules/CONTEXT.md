@@ -126,6 +126,7 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - `KioskApi` is about GH Deck as the phone's launcher, so the Home button always comes back to it, also from system Settings. `MainActivity` has a HOME intent filter for that; only the user can choose the launcher: `openLauncherSettings()` opens Android's page for it (and for going back to another launcher), `isDefaultLauncher()` tells the result. It needs the HOME entry under `<queries>`: with the other launchers hidden, Android 11+ would name GH Deck even when it is not the launcher.
 - Android runs the launcher in a task of its own, beside an app opened by its icon. So `MainActivity` closes an instance still open when a new one starts; otherwise two Flutter engines would run after the user has made GH Deck the launcher. Back at the root of the launcher does nothing, because Android would close the activity and start it again; opened as a normal app, or once another launcher is chosen, Back leaves as usual. The launch intent (notifications, the way back from the hotspot page) reaches the launcher's instance, checked on Android 17.
 - To try it on an emulator: `adb shell cmd role add-role-holder android.app.role.HOME com.gh.deck` (Android 10+), then run `kiosk_api_test.dart` with `--dart-define=GD_DEFAULT_LAUNCHER=true`. On your own phone choose it by hand in Settings.
+- `AppsApi` lists the phone's apps and opens one. `readApps()` gives one entry per launcher icon, so an app can come twice with another `activityName`, sorted on the Kotlin side because Dart has no alphabetical order for Vietnamese. It needs the LAUNCHER entry under `<queries>`, without which Android 11+ hides most apps; apps of a work profile or cloned apps are not listed. `readIcon()` draws one icon as a PNG, apart from the list, so the list never waits for every icon. `openApp()` and `readIcon()` throw when the app was removed meanwhile.
 
 ## Notifications
 
@@ -212,6 +213,10 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - The Home button (`HomeHotspotActionWidget`) is filled while the hotspot is on. Off Android it is a disabled button and `HotspotBloc` never starts. Without access it opens the permission guide for `PermissionKind.hotspotControl`; other failures show in a snack bar. After a grant the user taps the button again: switching at once opened Settings while it was still closing, and on a slow emulator that ran out of time.
 - The guide names the service as Android lists it, so `permissionHotspotControlLabel` in the ARB files and `hotspot_accessibility_label` in `strings.xml` must stay the same in each language.
 - Tests register `FakeHotspotRepository` with `registerHotspotRepository()` (`test/helpers/fake_hotspot_repo.dart`): off until the test sends a read, and a switch waits for `finishSwitch()`.
+
+## Apps
+
+- `AppsRepository` (`lib/src/features/apps/`) reads the phone's apps through `AppsPlatformDatasource`: `getApps()` keeps the order of `AppsApi`, `getIcon()` reads one icon at the size asked, `open()` opens an app. Nothing is cached or watched, so an app installed or removed shows at the next `getApps()`. An app without a name shows its package name.
 
 ## Plan Path Mapping
 
