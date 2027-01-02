@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gh_deck/app.dart';
 import 'package:gh_deck/base/domain/exceptions/gd_exception.dart';
+import 'package:gh_deck/base/gateway/platform/pigeon/kiosk_api.g.dart';
 import 'package:gh_deck/base/routes/router.dart';
 import 'package:gh_deck/di/di.dart';
 import 'package:gh_deck/l10n/gd_strings.dart';
 import 'package:gh_deck/src/features/home/presentation/views/home_page.dart';
+import 'package:gh_deck/src/features/launcher/data/datasources/launcher_platform_datasrc.dart';
+import 'package:gh_deck/src/features/launcher/data/repositories/launcher_repo_impl.dart';
+import 'package:gh_deck/src/features/launcher/domain/repositories/launcher_repo.dart';
 import 'package:gh_deck/src/features/settings/presentation/views/settings_page.dart';
 import 'package:gh_deck/src/shared/feature_registry/domain/entities/feature_module_entity.dart';
 import 'package:gh_deck/src/shared/locale/domain/entities/locale_preference_enum.dart';
@@ -153,6 +158,13 @@ void main() {
   }
 
   group('Display', () {
+    late _FakeKioskApi kiosk;
+
+    setUp(() {
+      kiosk = _FakeKioskApi();
+      _registerLauncher(kiosk);
+    });
+
     testWidgets('opens from the side menu with the language following the phone', (tester) async {
       registerFeatureRegistry(_modules, repository);
       await _pumpSettings(tester);
@@ -199,6 +211,7 @@ void main() {
 
     testWidgets('a language that fails to save stays as it was and shows a message', (tester) async {
       await getIt.reset();
+      _registerLauncher(kiosk);
       localeRepository = FakeLocaleRepository(writeFailure: _failure);
       registerLocaleRepository(localeRepository);
       registerFeatureRegistry(_modules, repository);
@@ -224,11 +237,63 @@ void main() {
           await _openDisplay(tester);
 
           expect(tester.takeException(), isNull);
-          // Six menu items (back, Modules, Display, Reminders, Weather, Battery) and the three language segments.
-          expect(find.byType(InkWell), findsNWidgets(9));
+          // Six menu items (back, Modules, Display, Reminders, Weather, Battery), the Home button row and the three language segments.
+          expect(find.byType(InkWell), findsNWidgets(10));
         });
       }
     }
+
+    testWidgets('the Home button row opens the phone page, and shows the choice made there on the way back', (tester) async {
+      registerFeatureRegistry(_modules, repository);
+      await _pumpSettings(tester);
+      await _openDisplay(tester);
+      expect(find.text('Opens another app'), findsOneWidget);
+      expect(tester.getSemantics(find.text('Home button')), containsSemantics(hasTapAction: true, label: 'Home button\nOpens another app'));
+
+      await tester.tap(find.text('Home button'));
+      await tester.pumpAndSettle();
+      expect(kiosk.openCount, 1);
+
+      kiosk.isDefault = true;
+      _leaveAndResume(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Opens GH Deck'), findsOneWidget);
+      expect(find.text('Opens another app'), findsNothing);
+    });
+
+    testWidgets('a launcher that cannot be read shows no value, and the row still opens the phone page', (tester) async {
+      kiosk.failure = PlatformException(code: 'channel-error');
+      registerFeatureRegistry(_modules, repository);
+      await _pumpSettings(tester);
+      await _openDisplay(tester);
+      expect(find.text('Home button'), findsOneWidget);
+      expect(find.textContaining('Opens'), findsNothing);
+
+      // The same failure twice: the message shows each time.
+      for (var tries = 0; tries < 2; tries++) {
+        await tester.tap(find.text('Home button'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text("Couldn't open the phone's settings. Please try again."), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+        expect(find.text("Couldn't open the phone's settings. Please try again."), findsNothing);
+      }
+
+      kiosk.failure = null;
+      await tester.tap(find.text('Home button'));
+      await tester.pumpAndSettle();
+      expect(kiosk.openCount, 1);
+    });
+
+    testWidgets('off Android there is no Home button row', (tester) async {
+      registerFeatureRegistry(_modules, repository);
+      await _pumpSettings(tester);
+      await _openDisplay(tester);
+
+      expect(find.text('Language'), findsOneWidget);
+      expect(find.text('Home button'), findsNothing);
+      expect(kiosk.checkCount, 0);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });
 
   group('a module that needs a permission', () {
@@ -351,6 +416,19 @@ Future<void> _openDisplay(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+void _registerLauncher(_FakeKioskApi api) => getIt
+  ..registerSingleton(LauncherPlatformDatasource(api))
+  ..registerLazySingleton<LauncherRepository>(LauncherRepositoryImpl.new);
+
+void _leaveAndResume(WidgetTester tester) => [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+  AppLifecycleState.paused,
+  AppLifecycleState.hidden,
+  AppLifecycleState.inactive,
+  AppLifecycleState.resumed,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
+
 // The label of the language segment marked selected for screen readers.
 String _selectedLanguage(WidgetTester tester) {
   final selected = find.byWidgetPredicate((widget) => widget is Semantics && (widget.properties.inMutuallyExclusiveGroup ?? false) && (widget.properties.selected ?? false));
@@ -367,6 +445,27 @@ Switch _switchOf(WidgetTester tester, String moduleTitle) => tester.widget<Switc
 void _setPhoneLocales(WidgetTester tester, List<Locale> locales) {
   tester.platformDispatcher.localesTestValue = locales;
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+}
+
+// Another app is the launcher until the test says otherwise; failure is thrown while there is one.
+final class _FakeKioskApi extends KioskApi {
+  PlatformException? failure;
+  int checkCount = 0;
+  int openCount = 0;
+  bool isDefault = false;
+
+  @override
+  Future<bool> isDefaultLauncher() async {
+    checkCount++;
+    if (failure case final failure?) throw failure;
+    return isDefault;
+  }
+
+  @override
+  Future<void> openLauncherSettings() async {
+    if (failure case final failure?) throw failure;
+    openCount++;
+  }
 }
 
 String _clockTitle(GDLocalizations strings) => 'Clock & weather';

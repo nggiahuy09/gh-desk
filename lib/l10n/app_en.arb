@@ -521,6 +521,26 @@
   "@settingsDisplayTitle": {
     "description": "Heading of the Settings section with screen and language options."
   },
+  "settingsAlwaysOnLabel": "Always on",
+  "@settingsAlwaysOnLabel": {
+    "description": "Label in Settings › Display above the options that keep GH Deck on screen, such as what the Home button opens."
+  },
+  "settingsHomeButtonLabel": "Home button",
+  "@settingsHomeButtonLabel": {
+    "description": "Settings › Display: row for what the phone's Home button opens; a tap opens the Android page for choosing it. Shares a line with one of the two values below."
+  },
+  "settingsHomeButtonOwnLabel": "Opens GH Deck",
+  "@settingsHomeButtonOwnLabel": {
+    "description": "Value of the Home button row while GH Deck is the phone's launcher."
+  },
+  "settingsHomeButtonOtherLabel": "Opens another app",
+  "@settingsHomeButtonOtherLabel": {
+    "description": "Value of the Home button row while another app is the phone's launcher, or none is chosen."
+  },
+  "settingsHomeButtonOpenError": "Couldn't open the phone's settings. Please try again.",
+  "@settingsHomeButtonOpenError": {
+    "description": "Brief message when the Android page for choosing the launcher does not open."
+  },
   "settingsLanguageLabel": "Language",
   "@settingsLanguageLabel": {
     "description": "Label above the choice of app language in Settings › Display."
