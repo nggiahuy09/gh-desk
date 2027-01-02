@@ -222,6 +222,12 @@ tool/                      # pigeon.dart: regenerates every Pigeon API
 - `AppsBloc` loads an icon when its cell first comes into view (`AppsIconLoadEvent`) and keeps it while the page is open. An app that does not open shows a message and the list is read again. The log never names an app.
 - Tests register `FakeAppsRepository` with `registerAppsRepository()` (`test/helpers/fake_apps_repo.dart`); only a test that opens the page needs it.
 
+## Launcher
+
+- `LauncherRepository` (`lib/src/features/launcher/`) tells whether GH Deck is the phone's launcher and opens Android's page for choosing it, over `KioskApi` through `LauncherPlatformDatasource`.
+- The Home button row in Settings › Display shows it ("Opens GH Deck" or "Opens another app") and a tap opens that page. The row asks `LauncherBloc` to check when it shows and on every app resume, since the choice is made outside the app. A failed check leaves the value empty and the row still works. Off Android there is no row.
+- A test that opens Settings › Display registers a `LauncherPlatformDatasource` and the `LauncherRepository`; see `_registerLauncher` in `settings_page_test.dart`.
+
 ## Plan Path Mapping
 
 The task plan was written before this layout. Read its paths as:

@@ -614,6 +614,36 @@ abstract class GDLocalizations {
   /// **'Display'**
   String get settingsDisplayTitle;
 
+  /// Label in Settings › Display above the options that keep GH Deck on screen, such as what the Home button opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on'**
+  String get settingsAlwaysOnLabel;
+
+  /// Settings › Display: row for what the phone's Home button opens; a tap opens the Android page for choosing it. Shares a line with one of the two values below.
+  ///
+  /// In en, this message translates to:
+  /// **'Home button'**
+  String get settingsHomeButtonLabel;
+
+  /// Value of the Home button row while GH Deck is the phone's launcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens GH Deck'**
+  String get settingsHomeButtonOwnLabel;
+
+  /// Value of the Home button row while another app is the phone's launcher, or none is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens another app'**
+  String get settingsHomeButtonOtherLabel;
+
+  /// Brief message when the Android page for choosing the launcher does not open.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone\'s settings. Please try again.'**
+  String get settingsHomeButtonOpenError;
+
   /// Label above the choice of app language in Settings › Display.
   ///
   /// In en, this message translates to:

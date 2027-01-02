@@ -355,6 +355,21 @@ class GDLocalizationsEn extends GDLocalizations {
   String get settingsDisplayTitle => 'Display';
 
   @override
+  String get settingsAlwaysOnLabel => 'Always on';
+
+  @override
+  String get settingsHomeButtonLabel => 'Home button';
+
+  @override
+  String get settingsHomeButtonOwnLabel => 'Opens GH Deck';
+
+  @override
+  String get settingsHomeButtonOtherLabel => 'Opens another app';
+
+  @override
+  String get settingsHomeButtonOpenError => 'Couldn\'t open the phone\'s settings. Please try again.';
+
+  @override
   String get settingsLanguageLabel => 'Language';
 
   @override

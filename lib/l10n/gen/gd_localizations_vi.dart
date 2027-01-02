@@ -354,6 +354,21 @@ class GDLocalizationsVi extends GDLocalizations {
   String get settingsDisplayTitle => 'Hiển thị';
 
   @override
+  String get settingsAlwaysOnLabel => 'Luôn bật';
+
+  @override
+  String get settingsHomeButtonLabel => 'Nút Home';
+
+  @override
+  String get settingsHomeButtonOwnLabel => 'Mở GH Deck';
+
+  @override
+  String get settingsHomeButtonOtherLabel => 'Mở app khác';
+
+  @override
+  String get settingsHomeButtonOpenError => 'Không mở được cài đặt của máy. Vui lòng thử lại.';
+
+  @override
   String get settingsLanguageLabel => 'Ngôn ngữ';
 
   @override

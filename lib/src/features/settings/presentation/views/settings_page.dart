@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../base/define/theme/gd_theme.dart';
 import '../../../battery/presentation/blocs/battery_settings/battery_settings_bloc.dart';
+import '../../../launcher/presentation/blocs/launcher_bloc.dart';
 import '../../../reminders/presentation/blocs/reminder_settings/reminder_settings_bloc.dart';
 import '../../../water/presentation/blocs/water_bloc.dart';
 import '../../../weather/presentation/blocs/weather_settings/weather_settings_bloc.dart';
@@ -23,6 +24,7 @@ final class SettingsPage extends StatelessWidget {
         BlocProvider(create: (_) => WaterBloc()),
         BlocProvider(create: (_) => WeatherSettingsBloc()),
         BlocProvider(create: (_) => BatterySettingsBloc()),
+        BlocProvider(create: (_) => LauncherBloc()),
       ],
       child: const SettingsView(),
     ),
