@@ -157,10 +157,14 @@ void main() {
     expect(find.byType(WaterCardWidget), findsNothing);
   });
 
-  testWidgets('the Settings quick action opens Settings; Apps does nothing yet', (tester) async {
+  testWidgets('off Android the Apps quick action is disabled', (tester) async {
     await _pumpHome(tester, const Locale('en'));
 
     expect(_quickAction(tester, 'Apps').onPressed, isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('the Settings quick action opens Settings', (tester) async {
+    await _pumpHome(tester, const Locale('en'));
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

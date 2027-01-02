@@ -84,7 +84,12 @@ final class HomeInfoPanelWidget extends StatelessWidget {
                   : HomeQuickActionWidget(icon: RemixIcons.wifi_line, label: strings.homeHotspotAction),
             ),
             Expanded(
-              child: HomeQuickActionWidget(icon: RemixIcons.apps_line, label: strings.homeAppsAction),
+              // Only Android lets an app list and open the others.
+              child: HomeQuickActionWidget(
+                icon: RemixIcons.apps_line,
+                label: strings.homeAppsAction,
+                onPressed: defaultTargetPlatform == TargetPlatform.android ? () => context.push(GDRoutes.apps) : null,
+              ),
             ),
             Expanded(
               child: HomeQuickActionWidget(icon: RemixIcons.settings_3_line, label: strings.homeSettingsAction, onPressed: () => context.push(GDRoutes.settings)),

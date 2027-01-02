@@ -500,6 +500,54 @@ abstract class GDLocalizations {
   /// **'Settings'**
   String get homeSettingsAction;
 
+  /// Apps screen: button that goes back to the Home page of GH Deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get appsBackAction;
+
+  /// Title of the screen that lists every app on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get appsTitle;
+
+  /// Apps screen: how many apps are listed, under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app} other{{count} apps}}'**
+  String appsCount(int count);
+
+  /// Apps screen: shown for the moment before the list is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your apps…'**
+  String get appsLoading;
+
+  /// Apps screen: shown when the phone has no app to list besides GH Deck.
+  ///
+  /// In en, this message translates to:
+  /// **'No other apps on this phone.'**
+  String get appsEmptyBody;
+
+  /// Apps screen: shown above the Try again button when the list cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t read the apps on this phone.'**
+  String get appsLoadError;
+
+  /// Apps screen: button that reads the list again after it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get appsRetryAction;
+
+  /// Apps screen: message shown briefly when the tapped app did not open.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t open {app}. It may have been removed.'**
+  String appsOpenError(String app);
+
   /// Screen-reader label of the dots at the bottom of the lock screen that show which swipeable page is open.
   ///
   /// In en, this message translates to:

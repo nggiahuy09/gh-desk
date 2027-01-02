@@ -41,6 +41,8 @@ class MainActivity : FlutterActivity() {
         if (!intent.hasCategory(Intent.CATEGORY_HOME)) return
         setIntent(intent)
         setFrameworkHandlesBack(true)
+        // Like any launcher, Home goes back to the first screen: the router takes it as go('/').
+        flutterEngine?.navigationChannel?.pushRouteInformation("/")
     }
 
     // Back at the launcher's root has nowhere to go: Android would close the activity and start it again. So Flutter always gets it, then popSystemNavigator().
